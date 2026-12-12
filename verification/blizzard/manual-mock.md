@@ -804,8 +804,9 @@ board of chunks across every derived status, with the hub daemon never restarted
    questions.
 7. Open the chunk page of "Add rate limiting to /api/search" and confirm its one question sits under Answered questions,
    reading `Delivered · agent resumed`.
-8. On the hub's Runners page, open host `rack-a` and confirm its `rack-a-ws` workspace lists a held line for "Serve
-   responsive product images", held by `build-box-1` and reading `2 envs`.
+8. On the hub's Fleet page at `http://localhost:${BZ_HUB_WEB_PORT}/fleet`, open host `rack-a` and confirm its
+   `rack-a-ws` workspace lists a line held by `build-box-1`, reading `2 envs`. The line shows no title: match its
+   `C-xxxx` id to the one "Product images load at full resolution on mobile" carries on the board.
 
 **Passes when.** Every rendered check holds against the same hub process `service up` started, with no restart, reset,
 or re-init between the seed command and the view.
@@ -842,9 +843,10 @@ tick.
 
    The runner id is `$BZ_RUNNER_RUNTIME/blizzard-host.toml`'s `[[runner]] id`; a chunk id is in its board URL.
 
-   Read the session-redis segment at `.../transcripts/<segment-id>`: one `tool` turn, an `Agent` call, carries a
-   `sidechain` linked `agent-id`. Selecting that chunk on the board, its transcript renders the call with a nested
-   subagent card holding the subagent's own turns.
+   Read the session-redis segment at `.../transcripts/<segment-id>`: the one `tool` turn that is an `Agent` call carries
+   a `sidechain` linked `agent-id`. Select that chunk on the board, open its chunk page from the chunk name in the dock,
+   and pick Segment 1 in the Transcripts tab. Expanding the `Agent` row shows a nested subagent card holding the
+   subagent's own turns.
 
 5. Wait for one `tick end` in the runner's log, then re-check: the fact log's `runner.locally_paused` reads
    `flushed to hub`, the host page shows HUB `CONNECTED` and STATE `PAUSED HERE`, every panel above renders unchanged,
