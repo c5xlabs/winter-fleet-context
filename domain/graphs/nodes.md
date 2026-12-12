@@ -24,14 +24,16 @@ The facets:
   no agent turn, and a delivery node is just this shape. `bzh:hub-node-action-shape`
   ([../../standards/hub-nodes/action-shape.md](../../standards/hub-nodes/action-shape.md)) owns how validation holds
   such a node's `action:`, `with:`, worker-only fields, and answers.
-- **`checks`** — deterministic commands the runner runs at worker exit and injects into the exit judgement as durable
-  facts, so the worker judges against mechanical truth; a `requires_checks` choice may gate on them. `checks_cwd` (where
-  checks run, relative to the provider's nonempty spawn root, or otherwise the single binding's workdir — mint refuses
-  an absolute path or one escaping that root) and `checks_timeout` (per-check seconds) configure checks and are legal
-  only on a node declaring `checks:`. An omitted `checks_timeout` bounds each check at 600 seconds, and a check that
-  overruns its bound is a red check, never an error — so a hung check reads as red to a `requires_checks` choice
-  ([./edges.md](./edges.md) §Failure, not judgement) instead of wedging the exit. Authoring `checks:` makes a graph
-  application-specific by design — checks are necessarily toolchain commands (`bzh:app-agnostic-graphs` in
+- **`mode`** — runner only. Omission and `agent` mean the same thing, including for graph identity. `shell` runs
+  [named checks](#shell-checks) directly. An explicit null or unknown mode is invalid.
+- **`checks` in agent mode** — inline commands the runner runs at worker exit and injects into the exit judgement as
+  durable facts, so the worker judges against mechanical truth; a `requires_checks` choice may gate on them.
+  `checks_cwd` (where checks run, relative to the provider's nonempty spawn root, or otherwise the single binding's
+  workdir — mint refuses an absolute path or one escaping that root) and `checks_timeout` (per-check seconds) configure
+  checks and are legal only on a node declaring `checks:`. An omitted `checks_timeout` bounds each check at 600 seconds,
+  and a check that overruns its bound is a red check, never an error — so a hung check reads as red to a
+  `requires_checks` choice ([./edges.md](./edges.md) §Failure, not judgement) instead of wedging the exit. Authoring
+  inline commands makes a graph application-specific by design (`bzh:app-agnostic-graphs` in
   [../../architecture/system-shape/graphs.md](../../architecture/system-shape/graphs.md)).
 - **`produces`** — names the artifacts the node must submit ([../artifacts.md](../artifacts.md)); a worker node's prompt
   must instruct submitting each by name
@@ -43,3 +45,28 @@ The facets:
   `retries:` does not lift the bound: the runner supplies its own default of two retries, so every other failure is
   budgeted whether or not the graph authored one.
 - **`judgement`** — how the exit is judged and the choices it produces — owned by [./edges.md](./edges.md).
+
+## Shell checks
+
+`mode: shell` requires `checks:` as a list of [named checks](../projects.md#named-checks), never inline commands. Each
+entry is a mapping with a required `slug` and an optional `timeout`, or a bare slug shorthand: `lint` means
+`{slug: lint}`. Both `timeout` and the node's `checks_timeout` take positive whole seconds. Each matching command gets
+the entry's limit, else the node's, else 1800 seconds (30 minutes). A repeated slug takes its first entry's position and
+limit. Minting needs neither a matching definition nor an available runner. The node may set `retries` and must declare
+the [two outcomes](./edges.md#shell-outcomes). Its sole output is the implicit
+[check report](../artifacts/series.md#shell-reports).
+
+The node accepts no `prompt`, `session`, `checks_cwd` or `produces`, no judgement prompt or `requires_checks`, and no
+hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`). An edge cannot add an arrival prompt to it, and
+no session may resume from it.
+
+The runner checks the chunk's actual edits in its first held environment. Repository commands start at their worktree
+roots and workspace commands at the environment root. The runner determines eligibility before any command runs:
+
+- `always` needs no change comparison.
+- `changed` qualifies a repository with a commit on HEAD absent from the local `origin` tracking branch for its captured
+  base, or with staged, unstaged or non-ignored untracked changes. Being behind alone or having only ignored files does
+  not qualify. The runner neither fetches nor resets the worktree.
+
+Commands run one at a time. Files a command creates cannot change that attempt's selection. An unmatched slug is
+skipped. With `[]`, no matches or every match filtered out, nothing launches and the node passes with `No checks run`.

@@ -56,8 +56,7 @@ there. Then the claim is refused on the first of these that holds:
    empty set of them — is not judged on its workspace ([./hosts.md](./hosts.md) §Bindings).
 7. The chunk's current environment demand exceeds that limit, or the route does not name exactly that many distinct,
    nonempty opaque environment identifiers. The hub rechecks demand and the latest host report under the claim lock.
-8. The runner's capabilities do not fit the chunk. A runner reporting no capabilities fits no chunk: it is eligible for
-   nothing, so the matched peek hands it no entry and a claim by it is refused, the same answer at both places.
+8. The runner's [capabilities](#shell-and-agent-eligibility) do not fit the chunk.
 9. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
    no longer targets ([../projects.md](../projects.md#where-a-chunk-may-land)). It is refused and tries again.
 
@@ -67,6 +66,20 @@ on the observed route's identity, so a replacement route is refused even when he
 has no such observation fence.
 
 Tenure is sticky: consecutive node-steps of a chunk run on the holding runner, never re-queued between nodes.
+
+## Shell and agent eligibility
+
+Any shell node in the pinned graph requires shell support, even at an agent entry. Only a runner whose workspace
+provider can check the held worktrees and whose host can supervise and clean up the whole command tree may advertise
+support. The runner must opt in at registration and again at peek and claim. Omission means no support. The hub rechecks
+at claim; a peek promises no grant. A held route needs both the winning claim's opt-in and current registration to
+receive shell work, including on rekey or recovery. A downgrade blocks incompatible recovery without discarding the held
+work.
+
+The runner must also support every reachable agent lineage, looking through shell and hub nodes and stopping at
+escalation, migration or termination. A new claim checks the destination afresh. Only opted-in shell work with no
+reachable agent admits an empty set of model capabilities. A shell step needs no subscription or available model quota.
+If quota is temporarily unavailable at an agent successor, the runner waits with the route and workspace held.
 
 ## The route
 

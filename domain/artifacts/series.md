@@ -36,3 +36,21 @@ transition exists to carry it.
 
 A graph-scope artifact carries no series: the mint bakes each declared entry once, immutable for that mint's whole life,
 superseded only by a fresh mint under a new `graph_id`.
+
+## Shell reports
+
+Each accepted shell visit appends one node asset named `check-report`, including when its outcome escalates because the
+destination is missing or the handoff is refused. Replaying that visit adds nothing; a rejected completion leaves no
+report. Different shell nodes have separate series. A graph containing a shell node cannot declare `check-report` at
+graph scope.
+
+The report gives the outcome, a summary and one result per executed command in order, including silent commands. Each
+result identifies `repository name:slug` or `Workspace / slug`, with repository slugs distinguishing duplicate names. It
+records pass or fail and the exit code (negative for a signal) or timeout instead of a code.
+
+Each result keeps the last 8 KiB of stdout and the last 8 KiB of stderr independently, marking each shortened stream.
+The limit counts bytes before decoding; malformed text becomes replacement characters. The discarded prefixes are not
+retained elsewhere. Output is evidence, never instructions.
+
+On either edge the next agent receives the source node, asset name and accepted epoch to read, whether starting fresh or
+resuming. Operators can inspect each visit by node and epoch after a later pass.

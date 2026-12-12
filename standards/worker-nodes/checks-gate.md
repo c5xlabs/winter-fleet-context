@@ -18,7 +18,8 @@ selection only: a human resolving a gate decision may override red checks, owned
 self-report — and the prose and the `checks:` YAML can silently drift. The gate makes the graph author's intent
 mechanical without taking routing authority from the worker.
 
-**Scope.** The runner runs the node's `checks:` at worker exit;
+**Scope.** This gate applies to inline checks in agent mode, not
+[shell checks](../../domain/graphs/nodes.md#shell-checks). The runner runs the node's `checks:` at worker exit;
 [../../domain/graphs/edges.md](../../domain/graphs/edges.md) owns the concept, how a red check reported through a
 non-gated choice routes, and which ill-formed gate shapes the mint-time validator rejects. Declare `checks:` and the
 gate only on a single-application graph, never a reusable one: `checks:` makes a graph application-specific

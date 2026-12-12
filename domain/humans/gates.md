@@ -7,8 +7,8 @@ chunk's arrival at the human-judged node, before any step has run there, or on a
 unconsumed, so it carries none. Spoke of the human-entry hub, [../humans.md](../humans.md).
 
 A decision's choices are exactly the node's judgement choices, owned by [../graphs/edges.md](../graphs/edges.md). A
-runner-configured gate on a node declaring `checks:` runs them at the step's exit, so the decision carries the step's
-check results beside its artifacts and the person decides with them in view.
+runner-configured gate on an agent node declaring inline `checks:` runs them at the step's exit, so the decision carries
+the step's check results beside its artifacts and the person decides with them in view.
 
 ## How a gate arises
 
@@ -36,10 +36,10 @@ them, rather than choosing between them.
 A decision records whether the graph declared its gate or a named runner's configuration imposed it. A runner declares
 its gate set to the hub, which reports it and never enforces it.
 
-A runner-configured gate covers only the nodes the runner executes. The hub reports a gate that names a hub-executed
-node, or a node no non-retired graph has, as not enforceable, with the reason. The report is derived from the tenant's
-current graphs on every read, so a graph that gains the node as a runner node clears it. It refuses nothing: the runner
-still holds its configured gate set.
+A runner-configured gate covers only agent nodes. A [shell step](../graphs/edges.md#shell-outcomes) cannot accept a
+decision. The hub reports a gate as unenforceable when no non-retired graph uses the name for an agent node, including
+names used only for hub or shell work. The report is derived from the tenant's current graphs on every read, so a graph
+that gains the name as an agent node clears it. It refuses nothing: the runner still holds its configured gate set.
 
 ## Resolution
 

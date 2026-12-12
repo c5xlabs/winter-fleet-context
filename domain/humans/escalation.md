@@ -35,6 +35,7 @@ Every escalation records its cause, from a closed vocabulary, and a short detail
 | the chunk's spend cap is reached                                                                                                                              | `spend-cap`                     |
 | a node's bounce cap is crossed (hub-authored)                                                                                                                 | `bounce-cap`                    |
 | a migrating choice's target graph fails to resolve (hub-authored)                                                                                             | `migration-target-unresolvable` |
+| a [shell handoff](../graphs/edges.md#shell-outcomes) would lose the workspace or retain an incompatible holder (hub-authored)                                 | `shell-handoff-refused`         |
 | a worker's taken choice or a gate's resolved choice targets the reserved `escalate` (hub-authored)                                                            | `escalate-choice`               |
 | a hub step's last three turns were all cut off at their deadline (hub-authored)                                                                               | `hub-action-stuck`              |
 | a hub node names no action its hub knows — a stored `run:` no migration could translate (hub-authored)                                                        | `hub-action-missing`            |

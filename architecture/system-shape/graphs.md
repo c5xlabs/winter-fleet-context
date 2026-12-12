@@ -15,12 +15,12 @@ anything that would stop it belongs in the workspace the work happens in.
 no model of any application. The repo is also the only place a toolchain answer stays correct, changing with that repo's
 toolchain with no graph re-mint and no fleet-wide edit.
 
-**Exception.** A graph may deliberately opt out of reusability by authoring `checks:` (necessarily toolchain commands):
-the engine executes them at worker exit and gates a `requires_checks` choice on their results — real enforcement instead
-of trusting the worker's self-report — at the price of forking per application and per differently-built repo, a trade
-fit only for a single-application deployment, never for a graph meant for reuse. In a single-application graph a
-deliberate `checks:` is the sanctioned opt-in, not a violation; what still violates there is toolchain specifics in
-prompt prose rather than the `checks:` field, or naming an application file path.
+**Exception.** A graph may deliberately opt out of reusability by authoring inline agent `checks:`: the engine executes
+them at worker exit and gates a `requires_checks` choice on their results — real enforcement instead of trusting the
+worker's self-report — at the price of forking per application and per differently-built repo, a trade fit only for a
+single-application deployment, never for a graph meant for reuse. In a single-application graph a deliberate inline
+check is the sanctioned opt-in, not a violation; what still violates there is toolchain specifics in prompt prose rather
+than the `checks:` field, or naming an application file path.
 
 **Scope.** Authored graph YAML, its prompts, and the `artifacts:` content a mint bakes in — authored text that reaches
 the worker verbatim, fetched by name rather than carried in the prompt, and held to the same reusability bar as prompt
@@ -41,12 +41,12 @@ prose ties it to one application; a node instructing a specific file path inside
 command, flag, or run-state spelling (a rerun flag, a `completed` status); or a baked `artifacts:` entry doing any of
 the same.
 
-**Do.** Instruct the obligation and let the repo supply the specifics — "verify the change through the methods this
-repository declares, and treat a missing method as a gap to surface" — while a single-application deployment wanting
-enforced checks authors `checks:` on the node and gates its pass choice with `requires_checks: true`. Spell a command
-out only when the exact predicate is the instruction and plausible alternatives answer a different question
-(`git merge-base --is-ancestor`), or when it encodes a policy rather than a mechanic (`--force-with-lease` over a bare
-`--force`).
+**Do.** Use [shell checks](../../domain/graphs/nodes.md#shell-checks) to enforce named checks across applications. For
+agent instructions, let the repo supply the specifics — "verify the change through the methods this repository declares,
+and treat a missing method as a gap to surface" — while a single-application deployment wanting enforced checks authors
+`checks:` on the node and gates its pass choice with `requires_checks: true`. Spell a command out only when the exact
+predicate is the instruction and plausible alternatives answer a different question (`git merge-base --is-ancestor`), or
+when it encodes a policy rather than a mechanic (`--force-with-lease` over a bare `--force`).
 
 **Don't.** Author toolchain `checks:` — or toolchain-naming prompt prose — on a graph meant to be reused: the graph then
 forks per application, which is the violation the rule exists to prevent. Don't spell a forge's commands, flags, or run
