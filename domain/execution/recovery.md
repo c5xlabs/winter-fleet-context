@@ -52,8 +52,9 @@ inverse of a per-chunk pause's park, which keeps the same session for a later re
 
 Release is the holding runner's own giving back of a running chunk mid-graph, so that another runner — or the same one,
 later — claims it from the queue. Tenure goes back as with detach: the route is freed, nothing is superseded, and no
-epoch is bumped, so the chunk re-derives `ready` at its current node and the next claim's reserved epoch fences the old
-holder out; the next holder enters the node cold, in fresh environments, and no retry is spent.
+epoch is bumped. The chunk re-derives on its remaining facts at its current node, `ready` only when nothing else holds
+it; an escalation can leave it `needs_human`. The next claim's reserved epoch fences the old holder out; the next holder
+enters the node cold, in fresh environments, and no retry is spent.
 
 After tenant and applicable route authorization, release judges the first applicable refusal in this order:
 
