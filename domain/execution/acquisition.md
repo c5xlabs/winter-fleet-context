@@ -61,7 +61,10 @@ there. Then the claim is refused on the first of these that holds:
 9. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
    no longer targets ([../projects.md](../projects.md#where-a-chunk-may-land)). It is refused and tries again.
 
-Rekeying a route token is refused once the chunk has ended, as a claim on it is.
+Only the current route holder may rekey its token, and a retired runner or an ended chunk is refused. The holder is
+judged against the current route at the write, not the route seen when rekey was requested. Recovery rekey also fences
+on the observed route's identity, so a replacement route is refused even when held by the same runner; ordinary rekey
+has no such observation fence.
 
 Tenure is sticky: consecutive node-steps of a chunk run on the holding runner, never re-queued between nodes.
 
