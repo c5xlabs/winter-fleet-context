@@ -85,10 +85,11 @@ The exception lifts the ownership check for that one write and nothing else of t
 
 Holding the chunk is a prerequisite separate from owning the epoch, judged ahead of the fence and on its own. A claim
 hands its claimant a route token for the route it grants, and these chunk-scoped writes a runner submits — a completion,
-a gate decision, a release, a lease's mint, an escalation, an ask — are authorized only when they present the live
-route's token and come from the runner that route names. A chunk with no live route authorizes none of them. A runner's
-reports about a chunk — the usage it spent, the events it records — are not route-authorized: a fenced-out or dying
-worker's report is still worth keeping.
+a gate decision, a release, a lease's mint, an escalation, an ask — are authorized when they present the live route's
+token and come from the runner that route names. Release's token exceptions are in
+[./recovery.md](./recovery.md#release). A chunk with no live route authorizes none of them. A runner's reports about a
+chunk — the usage it spent, the events it records — are not route-authorized: a fenced-out or dying worker's report is
+still worth keeping.
 
 Authorization answers who holds the chunk, never which attempt may advance it: a write that passes it is still read
 against the fence, and passing it admits nothing the fence refuses.

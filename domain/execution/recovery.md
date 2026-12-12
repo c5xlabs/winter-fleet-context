@@ -55,11 +55,23 @@ later — claims it from the queue. Tenure goes back as with detach: the route i
 epoch is bumped, so the chunk re-derives `ready` at its current node and the next claim's reserved epoch fences the old
 holder out; the next holder enters the node cold, in fresh environments, and no retry is spent.
 
-Release has four refusals, and each guards only who holds the chunk at which epoch: the caller does not hold the chunk's
-route, the chunk is not `running`, the chunk has moved past the epoch the caller last saw, or the chunk is not the
-tenant's. None judges whether letting go is wise — that is the caller's judgement, made on its own runner before it
-asks. Each caller brings a reason, an open string the hub records and never interprets, so a new caller needs no change
-to the release itself.
+After tenant and applicable route authorization, release judges the first applicable refusal in this order:
+
+1. The caller does not hold the route. An ordinary or throttled release also requires a claim-holding route, so a
+   terminal finisher's leftover route is not held for this purpose.
+2. The chunk's status or recovery eligibility does not admit the release.
+3. The observed epoch is not the chunk's latest.
+4. The required route or binding observation has changed.
+
+Ordinary and throttled release require `running`; throttled release also fences on the observed route's identity.
+Recovery for an incomplete binding admits `running` or `needs_human`; active-dormant recovery admits only `running`.
+Both recovery releases require no open pause and no decision for the current visit. They fence on the observed route's
+identity, workspace, and environment identifiers, comparing the identifiers without regard to order. Incomplete-binding
+recovery additionally requires the local environments or their workspaces to differ from the route's binding.
+
+Ordinary release uses the configured route-token mode; throttled and incomplete-binding release enforce the token, and
+active-dormant release requires no route token. None judges whether letting go is wise — that is the caller's judgement.
+An ordinary release carries a reason the hub records and never interprets.
 
 ## Reassignment
 
