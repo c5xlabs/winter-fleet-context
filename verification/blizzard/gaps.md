@@ -445,18 +445,18 @@ runs an adoption or a host retire through `HostRegistryStore` there, and leaves 
 
 ## Runner settings under Postgres
 
-Runner and host settings seed, revision-conditioned writes, history and spawn metadata have SQLite coverage, but no
-runner tier exercises their migrations or concurrent writes on Postgres. In particular, the revision compare-and-set and
-its history transaction, and the host record's serialization on its single row, have not been proven under Postgres
-concurrency. The runner Postgres migration and runtime gap below applies; no Postgres evidence is implied by the SQLite
-tests.
+Runner and host settings seed, revision-conditioned writes, history and spawn metadata have SQLite coverage. On
+Postgres, `blizzard:postgres-migration-fixtures` applies their revisions to an empty runner store, and nothing writes
+through them there. In particular, the revision compare-and-set and its history transaction, and the host record's
+serialization on its single row, have not been proven under Postgres concurrency.
 
 ## The runner store under Postgres
 
 The runner store runs on SQLite or Postgres by configuration (`bzh:sql-portable`), and every tier runs it on SQLite, so
 its runner key and counters hold there by construction. `blizzard:store-baseline` builds the runner baseline from an
-empty Postgres store and holds it to `contracts/store/runner.json`; what that proof and the hand runs under
-`blizzard:manual-postgres-runner-migrations` leave unverified:
+empty Postgres store and holds it to `contracts/store/runner.json`; what that proof,
+`blizzard:postgres-migration-fixtures`, and the hand runs under `blizzard:manual-postgres-runner-migrations` leave
+unverified:
 
 - **The counter allocation.** `insert_outbox_rows` (`src/blizzard/runner/store/internal/base.py`) advances a runner's
   lane under READ COMMITTED by the number of rows it inserts, seeding a new lane's counter at that count; the one-row
@@ -468,8 +468,7 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
   five. No repeatable method runs either race.
 - **The usage-limit floor tables.** The revision creating the empty `subscription_usage_limits`,
   `subscription_floor_clears`, `runner_usage_limits`, and `runner_floor_clears` tables, whose downgrade drops them, has
-  run on Postgres only inside the empty-store chain runs the execution observations and empty-store upgrade bullets
-  record; it creates four tables of portable column types and writes no data.
+  run on Postgres only over an empty store; it creates four tables of portable column types and writes no data.
 - **The fact append sequence.** The revision adding a nullable `seq` to `env_bindings`, `binding_releases`,
   `pause_parks`, `pause_park_resumes`, `requeues` and `leases` creates `fact_counters` and numbers every existing row
   per runner, openers before closers at a tied instant. The hand run seeded its parent shape with two runners holding
@@ -479,9 +478,8 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
   numbered store, which changed nothing. Two writers racing the first allocation of a new runner's fact counter were not
   run on Postgres; the allocation is the outbox counter's, which that run covers.
 - **The takeover entries.** The revision creating `takeover_entries`, with a foreign key to `takeovers`, inserts an
-  entry for every takeover open at that moment; its downgrade drops the table. On Postgres it has run only inside the
-  empty-store chain runs the execution observations and empty-store upgrade bullets record, over no takeover; its
-  colocated test walks it forward, back and forward again on SQLite only, and it uses portable column types and
+  entry for every takeover open at that moment; its downgrade drops the table. On Postgres it has run over no takeover;
+  its colocated test walks it forward, back and forward again on SQLite only, and it uses portable column types and
   `INSERT … SELECT`. SQLite leaves foreign keys off, so the foreign key is enforced on Postgres alone, and no run has
   bound a row to it.
 - **The lease-row lock of a declaration.** A declaration's admission and an outcome's capture each run as one write
@@ -496,10 +494,9 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
   downgrade drops the table, creates one table of portable column types and writes no data, so no seeded or concurrent
   run was made.
 - **The runner hub tokens table.** The revision creating the host-scoped `runner_hub_tokens`, whose downgrade drops it,
-  has run on Postgres only inside the empty-store chain run the empty-store upgrade bullet records; its colocated test
-  walks it forward, back and forward again on SQLite only. It creates one table of portable column types, its sealed
-  values base64 `Text`, and writes no data; the seed's insert-where-absent and a replacement's locked revision read have
-  run on SQLite alone.
+  has run on Postgres only over an empty store; its colocated test walks it forward, back and forward again on SQLite
+  only. It creates one table of portable column types, its sealed values base64 `Text`, and writes no data; the seed's
+  insert-where-absent and a replacement's locked revision read have run on SQLite alone.
 - **The buffered payload size.** The revision adding `transcript_outbound_buffer.payload_bytes`, `NOT NULL` with a
   server default of `0`, fills every existing row from `length(payload)` in bounded pages keyed by runner and seq; its
   downgrade drops the column. A hand run on Postgres 16 seeded its parent shape with two runners holding 2,707 buffered
@@ -508,8 +505,9 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
   the schema matched the empty-store chain's head, and the invariants held. The revision then went down, dropping the
   column with every row kept, and up again, filling every row once more; a rerun of the upgrade over the filled store
   changed nothing. No run has raced a runner's writes against the fill.
-- **The empty-store upgrade.** `blizzard:store-baseline` applies the baseline alone. A hand run carried an empty
-  Postgres 16 store through every revision to the head of its day, the one adding
+- **The empty-store upgrade.** `blizzard:store-baseline` applies the baseline alone, and
+  `blizzard:postgres-migration-fixtures` carries an empty store to head without returning it to base. A hand run carried
+  an empty Postgres 16 store through every revision to the head of its day, the one adding
   `transcript_outbound_buffer.payload_bytes`, down to base, and up again, with the schema after the second upgrade
   matching the first. That run wrote no rows, so a revision above the baseline has run on Postgres over data only where
   a bullet above says so.
@@ -517,10 +515,10 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
 Standing in for a tier: `blizzard:store-baseline` for the baseline, the colocated migration tests of the revisions above
 it and the seam's component tests on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to. The hand
 runs the bullets above record are not repeatable from a durable script, since the matrix carries the method and no
-driver, so no repeatable method runs the runner store on Postgres past its baseline; `blizzard:postgres-uow-concurrency`
-proves the hub store alone. The gap closes when a repeatable method carries a Postgres runner store from the baseline to
-head and races the counter allocation and the lease-row lock there; a bullet leaves in the change whose method runs its
-mechanism.
+driver. `blizzard:postgres-migration-fixtures` writes no row into the runner's tables on the Postgres stores it
+migrates, and races no writer there. `blizzard:postgres-uow-concurrency` proves the hub store alone. The gap closes when
+a repeatable method races the counter allocation and the lease-row lock on a Postgres runner store; a bullet leaves in
+the change whose method runs its mechanism.
 
 ## Hub actions' columns under Postgres
 
@@ -587,9 +585,8 @@ only the `BEGIN` branch runs there.
 
 - **What the hand run reaches.** `blizzard:manual-postgres-invariants` runs the hub on Postgres, so the hub half's
   `REPEATABLE READ` read runs there, across tenants. It runs the runner host on its default SQLite store.
-- **What no run reaches.** No run has carried the runner chain from an empty Postgres store to head
-  ([§The runner store under Postgres](#the-runner-store-under-postgres)), so no method hosts a runner on Postgres, and
-  the runner route's `REPEATABLE READ` branch is unexercised.
+- **What no run reaches.** No method hosts a runner on Postgres, so the runner route's `REPEATABLE READ` branch is
+  unexercised.
 
 Standing in for a tier: the hub half's run of the same opener under `blizzard:manual-postgres-invariants`, and the
 runner half's single-read component tests on SQLite. The gap closes the day a method hosts a runner on Postgres, or some
