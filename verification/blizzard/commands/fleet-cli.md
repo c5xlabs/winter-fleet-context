@@ -1,0 +1,94 @@
+# Rust Fleet client checks
+
+<!-- rumdl-disable MD001 -->
+
+From the [matrix](../../blizzard.md), see [commands](../commands.md) for other tiers. Run from Blizzard with rustup on
+PATH; `rust-toolchain.toml` pins Rust, rustfmt and Clippy. For comparisons provision the Python CLI, use Node from
+mise.toml and point `WINTER_SOURCE` at a local Winter git repository containing the commit in `scripts/fleet-cli-setup`,
+or let setup fetch it. For full checks provision sibling blizzard-mock too and run `npm ci` under `tests/`. Use only
+synthetic sessions and disposable loopback fixtures.
+
+### fleet-cli:bootstrap
+
+`cargo test --workspace --all-targets` compiles both role targets and generated bindings and executes Rust unit tests.
+Require zero failures. It does not exercise launcher or service behavior.
+
+Run `cargo test --locked --offline -p fleet-cli-domain` for pure client policies and use cases. This `no_std` crate uses
+`alloc` and defines the ports it calls. Keep CLI input, generated models, HTTP, files, time-zone conversion and output
+formatting in adapters. The full gate checks Cargo metadata for new dependencies or a domain build script. Test
+operation ordering with fake ports, including failures before token rotation or a state change.
+
+### fleet-cli:slice
+
+`./scripts/fleet-cli-check slice` builds locked clients, runs Clippy and Rust tests and compares scripted peers for both
+roles. Append `hub` or `runner` for a change confined to that role. Shared or uncertain changes need both. Require
+matching calls, effects, streams and exits; this omits real servers.
+
+### fleet-cli:full
+
+`./scripts/fleet-cli-check full` adds formatting, independent generation, packaging, handoff and CI routing checks and
+real service acceptance. Require 195 Hub and 60 Runner commands, 58 hidden aliases and 22 exclusions. `refusals.py`
+compares each non-session spelling with Click on a refused operation or local validation error. `successes.py` checks
+447 successful command and output-mode cases. Both run in every slice. `admin_commands.py` checks login and logout with
+a synthetic browser callback. The service tests exercise all four Python/Rust client pairings through ingestion, claim,
+questions, resumption, artifact staging and completion. Host packages do not establish minimum OS support.
+
+For binding changes, follow `commands` in `projects/{hub,runner}-cli/bindings.json` to the pinned method, path and
+operation ID in `operations`. The build generates a port for each concept and a request shape and response contract for
+each bound operation. `adapters` records the named convenience calls. `legacy_empty_object` names the bodyless
+operations where Click still sends `{}`. `compatible_read_schema` lets the legacy config export use the same decoder as
+`/api/config/export/full`. Check that only a plain 404 triggers the legacy request. A typed or legacy-coded refusal must
+stop the export.
+
+Use `Client::with_transport` to exercise command bindings, credentials and decoding in memory. The Hub
+`authority_tests.rs` fixture checks that unbound and malformed requests never reach `Transport::send`. Keep URL
+encoding, Unix socket and streaming checks on scripted HTTP peers: the in-memory transport bypasses `http.rs`.
+
+Runner enrollment deliberately adds a registration read before the token-rotating POST. `successes.py` compares that
+read against `runner get` and the remaining exchange against Python enrollment. `work_commands.py` verifies that refusal
+of the read prevents the POST. Host enrollment is POST-only.
+
+For manual dispatch, run `./scripts/fleet-cli-setup`, then `target/debug/winter-hub status --help` and
+`target/debug/winter-runner start --help`. In a temporary home set `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` to empty
+subdirectories. Run `./scripts/fleet-cli-package hub` and `./scripts/fleet-cli-package runner` with that cache. Set
+`[versions]` in the temporary working directory's `.winterrc` with each role set to the package version printed by
+setup. From there use the absolute path of `target/fleet/launcher/debug/winter` with `hub status --help` and
+`runner start --help`. Expect direct and launched usage prefixes respectively, exit zero and no service access.
+`--version` names the binary either way.
+
+On clean runners follow `upper-tiers.yml`: check out Blizzard and resolve sibling blizzard-mock with `resolve-mock-ref`,
+use Python 3.12, uv and Node from mise.toml and configure a synthetic git name and email for fixtures. From Blizzard
+run:
+
+```sh
+uv sync
+(cd ../blizzard-mock && uv sync)
+(cd tests && npm ci)
+rustup show active-toolchain
+./scripts/fleet-cli-setup
+```
+
+Repeat per job. From Blizzard, select `service/{hub,runner,fleet}/fleet-cli.spec.ts` individually with
+`mise run playwright -- --project=service-ROLE service/ROLE/fleet-cli.spec.ts`. Run for N from 1 through 6:
+
+```sh
+mise run playwright-shard -- --project='service-*' --project=harness --project=harness-auth \
+  --project=harness-runner --project=harness-actions --shard=N/6
+```
+
+Require each case once. For `isolation-cross-check.yml` run:
+
+```sh
+export CI=1
+report_dir=tests/test-results
+report="$report_dir/report.json"
+mise run playwright -- --project='service-*' --workers=4
+mkdir -p reports/declared reports/raised
+cp "$report" reports/declared/
+BLIZZARD_ISOLATION_RAISE=1 mise run playwright -- --project='service-*' --workers=4
+cp "$report" reports/raised/
+node tests/harness/scripts/cross-check.ts reports/declared/report.json reports/raised/report.json
+```
+
+Require both suites green and the same passing cases. A missing report fails. For a scoped reproduction append the three
+spec paths to each Playwright invocation.

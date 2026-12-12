@@ -6,7 +6,7 @@ Each row below is one way a skill or agent may assert a blizzard change is corre
 concept at `winter-canon:/verifiability-matrix.md`, and method ids follow its scheme
 (`winter-canon:/verifiability-matrix.md#method-identifiers`). The scopes here: `blizzard` for the app repo's Python QA
 and the daemon-level tiers, `web` for the Angular workspace — its checks, and its two apps driven in a browser — and
-`blizzard-mock` for the mock-fleet repo.
+`blizzard-mock` for the mock-fleet repo, and `fleet-cli` for the Rust clients.
 
 A row holds the id and its command. Its detail — what the command runs, asserts, and cannot see — is the
 `### <method-id>` section of the file named in the line above its table; [`commands.md`](./blizzard/commands.md) routes
@@ -35,11 +35,12 @@ is filled by the plan that binds the row: it names the paths beside the id.
 
 ### Whole-suite runs CI owns
 
-CI runs each of these in full on every pull request. A fleet node never runs one in full: on a shared runner host none
-reliably fits a node's foreground cap, and the pull request its delivery opens is where the full run happens. A plan
-binds the change to the rows in the last column instead, each scoped to what the change touches.
-`bzh:ci-job-local-command` ([`pre-release.md`](./blizzard/pre-release.md)) owns the rule, and when a person working by
-hand runs one of these whole. Detail: `blizzard:gate` and `blizzard:gate-full` are in
+CI runs these on ordinary pull requests. Same-repository `hotfix/` branches into `master` skip upper tiers including the
+crash sweep and still run `fleet-cli:full`. A fleet node never runs one in full: on a shared runner host none reliably
+fits a node's foreground cap, and the pull request its delivery opens is where the full run happens. A plan binds the
+change to the rows in the last column instead, each scoped to what the change touches. `bzh:ci-job-local-command`
+([`pre-release.md`](./blizzard/pre-release.md)) owns the rule, and when a person working by hand runs one of these
+whole. Detail: `blizzard:gate` and `blizzard:gate-full` are in
 [`commands/packaging.md`](./blizzard/commands/packaging.md), and each tier is in the file that holds its scoped row.
 
 | Method                    | Command                                                                    | A fleet node binds instead                     |
@@ -51,6 +52,17 @@ hand runs one of these whole. Detail: `blizzard:gate` and `blizzard:gate-full` a
 | `blizzard:service-test`   | `mise run playwright -- --project='service-*'` and `mise run service-test` | `blizzard:service-test-scoped`                 |
 | `blizzard:ui`             | `mise run ui`                                                              | `blizzard:ui-scoped`                           |
 | `blizzard:crash-sweep`    | `mise run crash-sweep`                                                     | `blizzard:crash-sweep-ci`                      |
+
+### Rust Fleet clients
+
+Detail: [Fleet commands](./blizzard/commands/fleet-cli.md). Choose bootstrap for initial compilation, slice for affected
+branches and full for acceptance.
+
+| Method                | Command                                |
+| --------------------- | -------------------------------------- |
+| `fleet-cli:bootstrap` | `cargo test --workspace --all-targets` |
+| `fleet-cli:slice`     | `./scripts/fleet-cli-check slice`      |
+| `fleet-cli:full`      | `./scripts/fleet-cli-check full`       |
 
 ### Static checks
 
