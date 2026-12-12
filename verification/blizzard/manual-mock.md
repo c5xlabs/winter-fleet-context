@@ -804,6 +804,8 @@ board of chunks across every derived status, with the hub daemon never restarted
    questions.
 7. Open the chunk page of "Add rate limiting to /api/search" and confirm its one question sits under Answered questions,
    reading `Delivered · agent resumed`.
+8. On the hub's Runners page, open host `rack-a` and confirm its `rack-a-ws` workspace lists a held line for "Serve
+   responsive product images", held by `build-box-1` and reading `2 envs`.
 
 **Passes when.** Every rendered check holds against the same hub process `service up` started, with no restart, reset,
 or re-init between the seed command and the view.
