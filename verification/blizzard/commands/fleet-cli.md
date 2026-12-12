@@ -27,9 +27,9 @@ matching calls, effects, streams and exits; this omits real servers.
 ### fleet-cli:full
 
 `./scripts/fleet-cli-check full` adds formatting, independent generation, packaging, handoff and CI routing checks and
-real service acceptance. Require 195 Hub and 60 Runner commands, 58 hidden aliases and 22 exclusions. `refusals.py`
+real service acceptance. Require 205 Hub and 60 Runner commands, 62 hidden aliases and 22 exclusions. `refusals.py`
 compares each non-session spelling with Click on a refused operation or local validation error. `successes.py` checks
-447 successful command and output-mode cases. Both run in every slice. `admin_commands.py` checks login and logout with
+467 successful command and output-mode cases. Both run in every slice. `admin_commands.py` checks login and logout with
 a synthetic browser callback. The service tests exercise all four Python/Rust client pairings through ingestion, claim,
 questions, resumption, artifact staging and completion. Host packages do not establish minimum OS support.
 
