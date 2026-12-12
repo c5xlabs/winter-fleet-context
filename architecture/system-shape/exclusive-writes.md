@@ -204,9 +204,10 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   first mint declares `graph_name_lock` through `lock_set`. A pointer's key comes from `work_ref_lock`.
 - **The runner's store.** The runner's store has no `keyed_locks` table, and the rule's scope names the hub; the runner
   applies the lock-a-row-known-to-exist form by analogy. The operator's pause and lift, the ceiling's self-engagement,
-  and the takeover open each take a no-op `UPDATE` on their own runner's `runner_identity` row before reading their
-  guard on that same transaction (`runner/store/internal/pause_store.py`, `runner/store/internal/takeover_store.py`); a
-  runner holding no identity row yet has no neighbour to race.
+  the takeover open, the operator's requeue, a worker's ask, a lease-less binding release and its completion, and a
+  binding recovery's admission each take a no-op `UPDATE` on their own runner's `runner_identity` row before reading
+  their guard on that same transaction (`runner/store/internal/pause_store.py`,
+  `runner/store/internal/takeover_store.py`); a runner holding no identity row yet has no neighbour to race.
 - **An epoch-fenced write.** An epoch-fenced write takes the lock-then-guard form through `fence`
   (`hub/store/internal/chunk_rows.py`), normally called on the caller's locked unit after the replay probe and before
   the first insert. It applies the caller's terminal verdict — decided by the domain from chunk facts read under the

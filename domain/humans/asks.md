@@ -6,11 +6,12 @@ of the human-entry hub, [../humans.md](../humans.md).
 A question is free-form or carries options, which a board or bot renders as buttons. The reap clock stops while a
 question is open and restarts when the answer's resume runs.
 
-A worker may ask on any lease still open, an attempt parked or backing off included. An ask is protected from
-supersession once the runner parks on it and durably commits it for forwarding, which may precede the hub receiving it.
-While the hub is unreachable, an older parked ask stays open locally beside a newer ask on the same lease, and several
-locally committed asks may survive. An ask the runner never parked on is superseded for good by any newer ask on the
-same lease: it never reads as open again, even once the newer ask is answered.
+A worker may ask on any lease still open, an attempt parked or backing off included. While the runner is recovering or
+releasing the chunk's environment binding, an ask is refused, for a reason distinct from a closed lease. An ask is
+protected from supersession once the runner parks on it and durably commits it for forwarding, which may precede the hub
+receiving it. While the hub is unreachable, an older parked ask stays open locally beside a newer ask on the same lease,
+and several locally committed asks may survive. An ask the runner never parked on is superseded for good by any newer
+ask on the same lease: it never reads as open again, even once the newer ask is answered.
 
 ## Answering
 

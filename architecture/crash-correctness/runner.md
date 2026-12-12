@@ -412,12 +412,12 @@ runner durably recorded the resume carrying the answer, not that the launch surv
 ## The operator requeue
 
 `record_requeue` (`IWriteRequeueRepository`, `blizzard/src/blizzard/runner/leases/operator_requests.py`) is a
-**no-window** write: the `requeues` fact and its sequence-counter advance commit in one transaction, before anything
-else the requeue drives runs, so the hold-clearing fact is durable before claim or spawn reads it. Its consumption
-writes nothing of its own: `_UNCONSUMED_REQUEUE` (`blizzard/src/blizzard/runner/store/internal/requeue_store.py`)
-derives a mark as consumed once a later lease mint for the chunk supersedes it, so there is no second half a crash could
-separate from the insert. A crash before the insert leaves the chunk held and the operator re-runs the requeue; a crash
-after it is already at the intended state.
+**no-window** write: the `requeues` fact and its sequence-counter advance commit in one transaction, the identity-locked
+unit that judged the requeue, before anything else the requeue drives runs, so the hold-clearing fact is durable before
+claim or spawn reads it. Its consumption writes nothing of its own: `UNCONSUMED_REQUEUE`
+(`blizzard/src/blizzard/runner/store/internal/base.py`) derives a mark as consumed once a later lease mint for the chunk
+supersedes it, so there is no second half a crash could separate from the insert. A crash before the insert leaves the
+chunk held and the operator re-runs the requeue; a crash after it is already at the intended state.
 
 ## The selftest result
 
