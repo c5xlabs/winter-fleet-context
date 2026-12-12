@@ -108,9 +108,11 @@ problem variants and its observation test.
 
 ## Decode a daemon's answer against its model (`bzh:clients-decode-answers`)
 
-**Rule.** Every CLI tree reads a daemon's success answer only through its tree's wrapper over
-`blizzard/src/blizzard/cli/answer.py::decode_answer`, validated against the route's served response model. The verb
-reads the typed value, never an indexed dict. `--json` prints the raw body the decoder returns, not a dump of the model.
+**Rule.** Every Python CLI tree reads a daemon's success answer only through its tree's wrapper over
+`blizzard/src/blizzard/cli/answer.py::decode_answer`, validated against the route's served response model. For Rust, use
+the generated role decoder from `projects/fleet-cli-core/codegen/` through `fleet_cli_core::Client::call` for each
+single JSON answer. The verb reads the typed value, never an indexed dict. `--json` prints the raw body the decoder
+returns, not a dump of the model.
 
 **Why.** A verb that indexes a raw body fails with a `KeyError` or `TypeError` traceback when the answer's shape skews
 from what the verb expects. The decoder turns that into one sanitized line naming the operation and the daemon, and the
@@ -123,7 +125,10 @@ model.
 
 **Detect.** `hub-cli-answer-decoded` (`blizzard:structural-gate`) fails any `.json()` call under
 `blizzard/src/blizzard/hub/cli/`. It is a floor for that one tree: search the runner and dev CLI trees for a raw
-`.json()` read of a success answer, and compare each decoded call's model with the route's declared response model.
+`.json()` read of a success answer, and compare each decoded call's model with the route's declared response model. For
+Rust, follow `projects/{hub,runner}-cli/bindings.json` to the role OpenAPI document, check that success projections use
+`Answer.value` and only JSON output uses paired raw values. Run `fleet-cli:full` for schema drift and malformed-answer
+comparisons.
 
 **Do.** A verb gets the `(raw, value)` pair from the wrapper, prints `raw` under `--json`, and formats from `value`.
 

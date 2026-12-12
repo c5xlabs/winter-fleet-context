@@ -9,6 +9,11 @@ Read [`../../blizzard.md`](../../blizzard.md) first for the short command and th
 
 ### blizzard:gate
 
+Install Rust via rustup, provision both Blizzard and blizzard-mock, install Node from mise.toml and run `npm ci` under
+`tests/`. [Fleet CLI](./fleet-cli.md) gives the pinned launcher setup. The local script runs
+`./scripts/fleet-cli-check full` unconditionally, as does `gate.yml` in `repo-checks`. Each upper-tier Playwright shard
+and both isolation jobs provision their own clients.
+
 `mise run gate` (`./scripts/ci-gate.sh`) reproduces CI's shared `gate` job locally, the one the `pr` and `push`
 workflows both call: ruff format --check, ruff check, the import boundaries (`blizzard:import-boundaries`), pyright, the
 ast-grep structural gate (`blizzard:structural-gate`), the repo-path pointer check (`blizzard:pointer-check`), the
@@ -171,10 +176,11 @@ workflows and the watch loop are documented in the `blizzard` app repo's `docs/c
 **Required checks on `master`.** The checks below are every job `pr.yml` runs for a `master` base — `line provenance`
 runs only on a release-line base, so it is not among them. The jobs a pull request skips by condition (the store
 baseline, the rehearsal) are required through always-running result jobs that pass when the guarded job was skipped by
-its condition. A same-repository `hotfix/` pull request into `master` runs only the gate's lint-class jobs and skips the
-other gate and upper-tier jobs by condition, and a skipped job passes its required check, so the one set merges both
-lanes. The set is what an operator applies and verifies via `blizzard:manual-branch-protection`; it binds admins and
-requires a pull request, with no approving review, since the sole maintainer cannot approve their own:
+its condition. A same-repository `hotfix/` pull request into `master` runs the gate's lint-class jobs and full Fleet CLI
+acceptance in `repo-checks` and skips the other gate and upper-tier jobs by condition, and a skipped job passes its
+required check, so the one set merges both lanes. The set is what an operator applies and verifies via
+`blizzard:manual-branch-protection`; it binds admins and requires a pull request, with no approving review, since the
+sole maintainer cannot approve their own:
 
 ```bash
 gh api -X PUT repos/paul-gross/blizzard/branches/master/protection --input - <<'EOF'
