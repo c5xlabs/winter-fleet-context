@@ -517,10 +517,11 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
 Standing in for a tier: `blizzard:store-baseline` for the baseline, the colocated migration tests of the revisions above
 it and the seam's component tests on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to. The hand
 runs the bullets above record are not repeatable from a durable script, since the matrix carries the method and no
-driver, so no repeatable method runs the runner store on Postgres past its baseline; `blizzard:postgres-uow-concurrency`
-proves the hub store alone. The gap closes when a repeatable method carries a Postgres runner store from the baseline to
-head and races the counter allocation and the lease-row lock there; a bullet leaves in the change whose method runs its
-mechanism.
+driver. `blizzard:postgres-migration-fixtures` carries a Postgres runner store from empty to head, and walks it down and
+up across the one revision its converted test proves; it writes no row into the runner's tables there and races no
+writer. `blizzard:postgres-uow-concurrency` proves the hub store alone. The gap closes when a repeatable method races
+the counter allocation and the lease-row lock on a Postgres runner store; a bullet leaves in the change whose method
+runs its mechanism.
 
 ## Hub actions' columns under Postgres
 
@@ -587,9 +588,8 @@ only the `BEGIN` branch runs there.
 
 - **What the hand run reaches.** `blizzard:manual-postgres-invariants` runs the hub on Postgres, so the hub half's
   `REPEATABLE READ` read runs there, across tenants. It runs the runner host on its default SQLite store.
-- **What no run reaches.** No run has carried the runner chain from an empty Postgres store to head
-  ([§The runner store under Postgres](#the-runner-store-under-postgres)), so no method hosts a runner on Postgres, and
-  the runner route's `REPEATABLE READ` branch is unexercised.
+- **What no run reaches.** No method hosts a runner on Postgres, so the runner route's `REPEATABLE READ` branch is
+  unexercised.
 
 Standing in for a tier: the hub half's run of the same opener under `blizzard:manual-postgres-invariants`, and the
 runner half's single-read component tests on SQLite. The gap closes the day a method hosts a runner on Postgres, or some

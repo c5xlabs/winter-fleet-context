@@ -67,9 +67,11 @@ rather than with the change under test.
   two-sided: a real runner host enrolled in the test's own tenant on a real hub, its harness and work-source seams bound
   to the mock coding harness and the mock forge.
 - A diagnostic driving a real external tool runs against the mock fleet's own CLI-surface artifact instead.
-- The Python test tiers run against SQLite. The focused `blizzard:postgres-uow-concurrency` command is an exception: it
-  checks hub unit-of-work lock ordering on Postgres, not a second general test matrix. Other Postgres behavior still
-  rests on the portable SQL surface (`bzh:sql-portable`) and the named gaps.
+- The Python test tiers run against SQLite. Two focused commands are exceptions, neither a second general test matrix:
+  `blizzard:postgres-uow-concurrency` checks hub unit-of-work lock ordering on Postgres, and
+  `blizzard:postgres-migration-fixtures` runs on Postgres the tests that take a migration store from the
+  backend-selecting fixtures. Other Postgres behavior still rests on the portable SQL surface (`bzh:sql-portable`) and
+  the named gaps.
 - Test data: in Python tiers, stand it up through the mock-data CLI and its fixtures (`tool:mock-data`), never through
   ad-hoc SQL; where a Playwright service spec's test data comes from is owned by `bzh:service-public-surfaces`
   ([`./service-tests/surfaces.md`](./service-tests/surfaces.md)).
