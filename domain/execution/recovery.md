@@ -34,8 +34,8 @@ driver; one requeued at a human-judged node runs no step there, and whether it w
 takeover ([../humans/takeover.md](../humans/takeover.md)) — keeps route, environments, and tenure, re-attempting the
 current node in place against its existing retry budget, and carries no note. The runner refuses its own requeue of a
 chunk holding no environment there; that chunk is requeued at the hub instead. A requeue asked while one is already
-pending changes nothing. A later re-attempt waits until the complete local environment binding agrees with the
-authoritative route; a mismatch is reconciled safely before work continues.
+pending changes nothing. A later re-attempt waits until the local binding matches the authoritative route
+([./acquisition.md](./acquisition.md#the-route)); a mismatch is reconciled safely before work continues.
 
 ## Detach
 

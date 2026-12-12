@@ -87,6 +87,9 @@ The route is the locator fact making every held chunk findable: chunk to runner 
 workspace being the one the runner binds the chunk's project to ([./hosts.md](./hosts.md) §Bindings). Route liveness is
 not a proxy for being worked: a consumer folding routes into live occupancy must key on status.
 
+For a held chunk to continue, its local binding must match the route's workspace and name exactly the same environments,
+each once, regardless of their order. A binding with duplicate environments never matches.
+
 ## Giving tenure back
 
 Four writes release a route by giving tenure back: detach, the hub's requeue of an escalated chunk, a migration that
