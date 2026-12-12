@@ -107,20 +107,6 @@ Standing in for a tier: `blizzard:unit-test` covers the chosen `unreadable` defa
 parser can name; a live `opencode export` against a genuinely absent session id would be the evidence for a narrower
 `not_found` path, and does not exist yet. Do not add a stderr-string match invented rather than captured from a run.
 
-## A bare node's chunk-declared default at spawn
-
-`tests/service/runner/mixed-harness-dispatch.spec.ts` records a proof the mock hub's fidelity leaves unreachable: a bare
-node honoring the chunk's own declared default all the way through spawn. `blizzard-mock-hub`'s own `envelope()` route,
-unlike the real hub's `EffectiveSession.of`, never bakes the chunk's `default_harnesses` back onto the node before
-handing the envelope to the runner, so while a bare node's matched peek does honor the chunk's own declared default
-(proven), the SPAWN that follows falls through to `Spawner.spawn`'s own no-`session_harnesses` fallback — this runner's
-own configured default, never the chunk's declared one. Baking `default_harnesses` onto the envelope's node the way
-`EffectiveSession.of` does would close it.
-
-Standing in for a tier: none. Do not invent the behavior at the unit or component tier: it is a hub-side routing
-decision this suite means to prove against the real production `HttpHubClient`/`Spawner.spawn` path, never a hand-built
-substitute.
-
 ## The worker deny list
 
 `WorkerSettings.document`'s `permissions.deny` list travels to the harness as a JSON settings file on every worker

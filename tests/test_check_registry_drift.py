@@ -699,6 +699,8 @@ class RunEffectivenessGateTests(unittest.TestCase):
         self._write_stub_interpreter()
         _write(self.blizzard / "docs" / "bound.md", "The gate runs four sweeps today.\n")
         _write(self.blizzard / "src" / "blizzard" / "static" / "README.md", "Also four sweeps here.\n")
+        _write(self.blizzard / "tests" / ".run" / "run-id" / "snapshot.md", "Also four sweeps here.\n")
+        _write(self.blizzard / "tests" / "authored.md", "Also four sweeps here.\n")
         _write(
             self.repo_root / "scripts" / "registry-copies.json",
             '{"registries": [{"id": "sweeps", "what": "the sweeps", "noun": "sweeps",'
@@ -711,6 +713,8 @@ class RunEffectivenessGateTests(unittest.TestCase):
         files = {f.file for f in f_fails}
         self.assertIn("blizzard/docs/bound.md", files)
         self.assertNotIn("blizzard/src/blizzard/static/README.md", files)
+        self.assertNotIn("blizzard/tests/.run/run-id/snapshot.md", files)
+        self.assertIn("blizzard/tests/authored.md", files)
 
     def test_a_fully_effective_run_names_no_skipped_checks(self):
         self._write_stub_interpreter()
