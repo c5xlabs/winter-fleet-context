@@ -842,6 +842,10 @@ tick.
 
    The runner id is `$BZ_RUNNER_RUNTIME/blizzard-host.toml`'s `[[runner]] id`; a chunk id is in its board URL.
 
+   Read the session-redis segment at `.../transcripts/<segment-id>`: one `tool` turn, an `Agent` call, carries a
+   `sidechain` linked `agent-id`. Selecting that chunk on the board, its transcript renders the call with a nested
+   subagent card holding the subagent's own turns.
+
 5. Wait for one `tick end` in the runner's log, then re-check: the fact log's `runner.locally_paused` reads
    `flushed to hub`, the host page shows HUB `CONNECTED` and STATE `PAUSED HERE`, every panel above renders unchanged,
    and each chunk's status on the hub board at `http://localhost:${BZ_HUB_WEB_PORT}/` is unchanged.

@@ -64,31 +64,34 @@ each presence and brake, a host's runners under it, and the declared-roster dist
 before writes of a too-recent offline `last_seen` against a raised cutoff, a subscription outside the host's roster, and
 a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
 (`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
-issue thread, pass the invariant CLI, keep a ready chunk ready in a tenant the env's runner does not serve, report a
-changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes. A delivery
-world in a tenant no runner serves reads a two-repository `delivering` chunk back with one repository landed at its pull
-request's merge commit and one pull request open, each branch on its origin at the pull request's head, held in place
-across hub polls; a `done` chunk's landing on the base branch; bounces in one chunk's history; and a `bounce-cap`
-escalation past the cap, with one at the cap refused. It passes the invariant CLI before and after the polls, applies a
-second time with no writes beside a codebase fixture for a repository holding a merged pull request, and reports a pull
-request declared in another state unreconciled without writing. The `self` cases
+issue thread, a resumed `running` chunk's answered question as delivered, and a live route holding its declared
+environments with a matching `environment_count`; they pass the invariant CLI, keep a ready chunk ready in a tenant the
+env's runner does not serve, report a changed status unreconciled, finish an interrupted hub-item adoption, and apply a
+second time with no writes. A delivery world in a tenant no runner serves reads a two-repository `delivering` chunk back
+with one repository landed at its pull request's merge commit and one pull request open, each branch on its origin at
+the pull request's head, held in place across hub polls; a `done` chunk's landing on the base branch; bounces in one
+chunk's history; and a `bounce-cap` escalation past the cap, with one at the cap refused. It passes the invariant CLI
+before and after the polls, applies a second time with no writes beside a codebase fixture for a repository holding a
+merged pull request, and reports a pull request declared in another state unreconciled without writing. The `self` cases
 (`tests/test_fixture_activity_self_e2e.py`) step a live runner around an apply: every `self` chunk keeps its status, no
-ready chunk is claimed, the dashboard and transcript reads serve what was declared, both invariant checks pass, a second
-apply writes nothing, the hub learns of the local pause, the pause is engaged before `config apply`, and a stop on
-either side of each store commit is finished by a rerun. An event naming `self` reads back under the env runner's id
-through the events API and is written once. The scale script (`tests/test_fixture_scale_e2e.py`) builds ten copies, each
-with its own project and issues, in a run killed partway and finished by a rerun, and one generated world of 1,000
-chunks each on its own forge issue; a further rerun of either writes nothing. Usage and the event log are read back as a
-generated week of hourly usage rows with costs in range, a chunk reading cost-partial through the chunks API, and
-written-out and generated events through the events API, told apart by `detail`, with an empty message reading its
-kind's phrase. The same cases cover an unchanged rerun, a changed `message` reported unreconciled, events inserted and
-appended around a keyed one, a copy per prefix, another seed into a fresh tenant, a rerun finishing an apply stopped on
-either side of the store commit without doubling a row, and the invariant CLI. A world setting every field of the
-fixture models (`tests/test_fixture_full_format_e2e.py`) applies beside a live runner and its rerun writes nothing.
-`starter` (`tests/test_fixture_starter_e2e.py`) runs against a scratch env it can reset, with the runner a winter
-service: a census finds each edge state of the starter world through the hub API, the forge and the runner, before and
-after runner ticks and hub polls; a rerun over a changed env repeats the generated text; with the hub, forge or runner
-down it exits 2 naming the service and changes nothing; and the library's files apply one by one.
+ready chunk is claimed, the dashboard and transcript reads serve what was declared, a spawning tool turn carrying its
+subagent's sidechain linked by `agent-id` through the real Claude Code reader, both invariant checks pass, a second
+apply writes nothing, a lost session file or subagent sidecar is written again, the hub learns of the local pause, the
+pause is engaged before `config apply`, and a stop on either side of each store commit is finished by a rerun. An event
+naming `self` reads back under the env runner's id through the events API and is written once. The scale script
+(`tests/test_fixture_scale_e2e.py`) builds ten copies, each with its own project and issues, in a run killed partway and
+finished by a rerun, and one generated world of 1,000 chunks each on its own forge issue; a further rerun of either
+writes nothing. Usage and the event log are read back as a generated week of hourly usage rows with costs in range, a
+chunk reading cost-partial through the chunks API, and written-out and generated events through the events API, told
+apart by `detail`, with an empty message reading its kind's phrase. The same cases cover an unchanged rerun, a changed
+`message` reported unreconciled, events inserted and appended around a keyed one, a copy per prefix, another seed into a
+fresh tenant, a rerun finishing an apply stopped on either side of the store commit without doubling a row, and the
+invariant CLI. A world setting every field of the fixture models (`tests/test_fixture_full_format_e2e.py`) applies
+beside a live runner and its rerun writes nothing. `starter` (`tests/test_fixture_starter_e2e.py`) runs against a
+scratch env it can reset, with the runner a winter service: a census finds each edge state of the starter world through
+the hub API, the forge and the runner, before and after runner ticks and hub polls; a rerun over a changed env repeats
+the generated text; with the hub, forge or runner down it exits 2 naming the service and changes nothing; and the
+library's files apply one by one.
 
 ### blizzard-mock:gate
 
