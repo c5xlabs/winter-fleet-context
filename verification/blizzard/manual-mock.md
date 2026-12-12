@@ -802,6 +802,8 @@ board of chunks across every derived status, with the hub daemon never restarted
    long-named artifact, so the spread reaches a second chunk.
 6. Open "Move the session store from signed cookies to Redis" and confirm its ASKS section renders three unanswered
    questions.
+7. Open the chunk page of "Add rate limiting to /api/search" and confirm its one question sits under Answered questions,
+   reading `Delivered · agent resumed`.
 
 **Passes when.** Every rendered check holds against the same hub process `service up` started, with no restart, reset,
 or re-init between the seed command and the view.
