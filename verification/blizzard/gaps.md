@@ -426,8 +426,9 @@ store there. What stays unverified on Postgres:
 - **The host column added above the baseline.** The revision adding the nullable `hosts.urls` column is a
   `batch_alter_table` rebuild on SQLite and a native `ALTER` on Postgres. A hand run under
   `blizzard:manual-postgres-migrations` took it to head, down to base and up again, and walked it down and up over a
-  populated host row, which kept its `url` and read `NULL` in the new column; no tier repeats that run. The rebuild has
-  never run over a `hosts` table that rows in other tables bind where foreign keys are enforced.
+  populated host row, which kept its `url` and read `NULL` in the new column. The local migration-fixture proof also
+  exercises populated host rows. The rebuild has never run over a `hosts` table that rows in other tables bind where
+  foreign keys are enforced.
 - **A live host name's uniqueness.** `HostRegistryStore.add` reads the tenant's live host names and inserts under the
   scoped write's tenant-row lock, so two adds of one name queue on that row. That the lock alone keeps a name unique
   among live hosts is unverified on Postgres; SQLite's writer lock serializes every add. A report reads the other live
@@ -439,16 +440,16 @@ store there. What stays unverified on Postgres:
 Standing in for a tier: the registration-column revisions' colocated tests, the adoption and name tests on SQLite, and
 the portable SQL `bzh:sql-portable` holds each statement to. The name-uniqueness, adoption, and upsert bullets each
 leave this entry in the change that adds a case racing its mechanism on the migrated schema to
-`blizzard:postgres-uow-concurrency`. The two column-revision bullets leave when a repeatable method, not a hand run,
-takes those revisions up and down over populated, key-bound rows on Postgres. The host-key bullet narrows when a method
-runs an adoption or a host retire through `HostRegistryStore` there, and leaves once both have run.
+`blizzard:postgres-uow-concurrency`. The two column-revision bullets leave when a repeatable method takes those
+revisions up and down over populated, key-bound rows on Postgres. The host-key bullet narrows when a method runs an
+adoption or a host retire through `HostRegistryStore` there, and leaves once both have run.
 
 ## Runner settings under Postgres
 
 Runner and host settings seed, revision-conditioned writes, history and spawn metadata have SQLite coverage. On
-Postgres, `blizzard:postgres-migration-fixtures` applies their revisions to an empty runner store, and nothing writes
-through them there. In particular, the revision compare-and-set and its history transaction, and the host record's
-serialization on its single row, have not been proven under Postgres concurrency.
+Postgres, `blizzard:postgres-migration-fixtures` runs the migration cases with their seeded scenarios. In particular,
+the revision compare-and-set and its history transaction, and the host record's serialization on its single row, have
+not been proven under Postgres concurrency.
 
 ## The runner store under Postgres
 
@@ -467,8 +468,9 @@ unverified:
   invariants held. On a seeded lane, a one-row write took the seq above the counter, and a five-row run took the next
   five. No repeatable method runs either race.
 - **The usage-limit floor tables.** The revision creating the empty `subscription_usage_limits`,
-  `subscription_floor_clears`, `runner_usage_limits`, and `runner_floor_clears` tables, whose downgrade drops them, has
-  run on Postgres only over an empty store; it creates four tables of portable column types and writes no data.
+  `subscription_floor_clears`, `runner_usage_limits`, and `runner_floor_clears` tables, whose downgrade drops them,
+  creates four tables of portable column types and writes no data; application writes through them remain distinct from
+  migration-case coverage.
 - **The fact append sequence.** The revision adding a nullable `seq` to `env_bindings`, `binding_releases`,
   `pause_parks`, `pause_park_resumes`, `requeues` and `leases` creates `fact_counters` and numbers every existing row
   per runner, openers before closers at a tied instant. The hand run seeded its parent shape with two runners holding
@@ -478,10 +480,9 @@ unverified:
   numbered store, which changed nothing. Two writers racing the first allocation of a new runner's fact counter were not
   run on Postgres; the allocation is the outbox counter's, which that run covers.
 - **The takeover entries.** The revision creating `takeover_entries`, with a foreign key to `takeovers`, inserts an
-  entry for every takeover open at that moment; its downgrade drops the table. On Postgres it has run over no takeover;
-  its colocated test walks it forward, back and forward again on SQLite only, and it uses portable column types and
-  `INSERT … SELECT`. SQLite leaves foreign keys off, so the foreign key is enforced on Postgres alone, and no run has
-  bound a row to it.
+  entry for every takeover open at that moment; its downgrade drops the table. No shipped runner migration case seeds a
+  takeover for this change on Postgres. SQLite leaves foreign keys off, so the foreign key is enforced on Postgres
+  alone; the populated backfill and its key remain unverified there.
 - **The lease-row lock of a declaration.** A declaration's admission and an outcome's capture each run as one write
   transaction whose first statement is a no-op update of the lease's `leases` row (`LeaseLockStore.locked`,
   `src/blizzard/runner/store/internal/lease_lock_store.py`), so the admission either commits before the capture and is
@@ -493,10 +494,8 @@ unverified:
   base and up again: the schema after the second upgrade matched the first and the table read empty. The revision, whose
   downgrade drops the table, creates one table of portable column types and writes no data, so no seeded or concurrent
   run was made.
-- **The runner hub tokens table.** The revision creating the host-scoped `runner_hub_tokens`, whose downgrade drops it,
-  has run on Postgres only over an empty store; its colocated test walks it forward, back and forward again on SQLite
-  only. It creates one table of portable column types, its sealed values base64 `Text`, and writes no data; the seed's
-  insert-where-absent and a replacement's locked revision read have run on SQLite alone.
+- **The runner hub tokens table.** The seed's insert-where-absent and a replacement's locked revision read have run on
+  SQLite alone; migration-case coverage does not exercise those runtime writes on Postgres.
 - **The buffered payload size.** The revision adding `transcript_outbound_buffer.payload_bytes`, `NOT NULL` with a
   server default of `0`, fills every existing row from `length(payload)` in bounded pages keyed by runner and seq; its
   downgrade drops the column. A hand run on Postgres 16 seeded its parent shape with two runners holding 2,707 buffered
@@ -505,66 +504,53 @@ unverified:
   the schema matched the empty-store chain's head, and the invariants held. The revision then went down, dropping the
   column with every row kept, and up again, filling every row once more; a rerun of the upgrade over the filled store
   changed nothing. No run has raced a runner's writes against the fill.
-- **The empty-store upgrade.** `blizzard:store-baseline` applies the baseline alone, and
-  `blizzard:postgres-migration-fixtures` carries an empty store to head without returning it to base. A hand run carried
-  an empty Postgres 16 store through every revision to the head of its day, the one adding
-  `transcript_outbound_buffer.payload_bytes`, down to base, and up again, with the schema after the second upgrade
-  matching the first. That run wrote no rows, so a revision above the baseline has run on Postgres over data only where
-  a bullet above says so.
+- **The empty-store round trip.** A hand run carried an empty Postgres 16 store through the runner chain to head, down
+  to base, and up again, with matching head schemas. The shipped migration cases exercise individual revision paths;
+  they do not repeat the full-chain head-to-base-to-head round trip on Postgres.
 
-Standing in for a tier: `blizzard:store-baseline` for the baseline, the colocated migration tests of the revisions above
-it and the seam's component tests on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to. The hand
-runs the bullets above record are not repeatable from a durable script, since the matrix carries the method and no
-driver. `blizzard:postgres-migration-fixtures` writes no row into the runner's tables on the Postgres stores it
-migrates, and races no writer there. `blizzard:postgres-uow-concurrency` proves the hub store alone. The gap closes when
-a repeatable method races the counter allocation and the lease-row lock on a Postgres runner store; a bullet leaves in
-the change whose method runs its mechanism.
+The local `blizzard:postgres-migration-fixtures` proof exercises the shipped migration cases, including populated
+scenarios, on both backends; it does not race writers. `blizzard:postgres-uow-concurrency` proves the hub store alone.
+The counter and lease-row races above remain unverified by a repeatable Postgres runner method.
 
 ## Hub actions' columns under Postgres
 
-Every tier runs the two hub action revisions on SQLite only: the first adds `graph_nodes.action` and
-`graph_nodes.action_args`, and the second adds `graph_nodes.legacy_run` and carries each stored hub row with no action
-onto one.
+The first hub action revision adds `graph_nodes.action` and `graph_nodes.action_args`, and the second adds
+`graph_nodes.legacy_run` and carries each stored hub row with no action onto one.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, the chain
   reached head, returned to base, and reached head again, with one translatable and one untranslatable hub row seeded at
   the first of the two revisions: the first came out carrying its script's action, the second keeping its `run:` in
   `legacy_run`.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to either revision is unverified on Postgres
-  until someone runs it again, and neither revision's backfill has run there over more than those two rows.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof; the hand run above exercised two rows.
 
-Standing in for a tier: the second revision's colocated migration test and `blizzard:store-contract`, both on SQLite,
-and the portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
+for the hand-run scenario above.
 
 ## The flow tables under Postgres
 
-Every tier runs the revision creating the flow tables on SQLite only. It creates `flows`, `flow_submissions`,
-`flow_submission_flows`, `flow_submission_closures`, `hub_turns`, and `flow_facts`, with their indexes, and writes no
-row.
+The migration creating the flow tables creates `flows`, `flow_submissions`, `flow_submission_flows`,
+`flow_submission_closures`, `hub_turns`, and `flow_facts`, with their indexes, and writes no row.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head at the revision, returned to base leaving only `alembic_version`, and reached head again. It then
   stepped down to the revision's parent, which left none of the six tables, and up to head once more.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to the revision is unverified on Postgres until
-  someone runs it again. No row was written through the tables there either, so the foreign keys SQLite never enforces
-  have not met a submission, a closure, or a turn on Postgres.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof. No row was written through the tables in
+  the hand run, so its foreign keys did not meet a submission, a closure, or a turn on Postgres.
 
-Standing in for a tier: the revision's colocated migration test and `blizzard:store-contract`, both on SQLite, and the
-portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
+for the hand-run scenario above.
 
 ## The hub-execution slot's drop under Postgres
 
-Every tier runs the revision dropping the hub-execution slot table on SQLite only. It drops the table, its tenant index
-and its rows; its downgrade recreates the table empty, with its index and both foreign keys.
+The migration dropping the hub-execution slot table drops the table, its tenant index and its rows; its downgrade
+recreates the table empty, with its index and both foreign keys.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head at the revision with no slot table, stepped down to the revision's parent leaving the table empty
   with its primary key, its tenant index, and both foreign keys, and reached head again with the table gone.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to the revision is unverified on Postgres until
-  someone runs it again. No slot row was seeded there, so the drop of a populated table has not met Postgres.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
 
-Standing in for a tier: the revision's colocated migration test, which seeds a row, and `blizzard:store-contract`, both
-on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
 
 ## Landing-policy operator guidance
 
@@ -580,8 +566,8 @@ or the manual orphan-branch pruning step.
 ## The runner host's invariant read under Postgres
 
 The runner host's invariant route opens its single read through the same dialect-aware opener as the hub's, which on
-Postgres sets `REPEATABLE READ` and read-only before the first statement. Every tier runs the runner store on SQLite, so
-only the `BEGIN` branch runs there.
+Postgres sets `REPEATABLE READ` and read-only before the first statement. The runner invariant route is exercised on
+SQLite, so only the `BEGIN` branch runs in its tests.
 
 - **What the hand run reaches.** `blizzard:manual-postgres-invariants` runs the hub on Postgres, so the hub half's
   `REPEATABLE READ` read runs there, across tenants. It runs the runner host on its default SQLite store.
@@ -592,33 +578,13 @@ Standing in for a tier: the hub half's run of the same opener under `blizzard:ma
 runner half's single-read component tests on SQLite. The gap closes the day a method hosts a runner on Postgres, or some
 tier gains a Postgres-backed runner run.
 
-## The no-CI opt-in columns under Postgres
-
-The migration adds non-null, default-false `allow_no_ci` columns to repositories and frozen flow submission terms. On a
-disposable Postgres cluster, the hub chain passed head → base → head, and a seeded parent store passed upgrade →
-downgrade → upgrade. No CI tier repeats those Postgres runs; the colocated migration test runs on SQLite.
-
-## Transition reasons under Postgres
-
-The nullable transition reason's migration has passed an upgrade, downgrade, and upgrade over populated transitions on a
-disposable database in the assigned environment's Postgres service. The colocated migration test exercises the same
-directions on SQLite. No CI tier repeats the populated Postgres exercise, so a later change to the migration needs a
-fresh run there.
-
-## Subscription fingerprint columns under Postgres
-
-The revision adding the nullable `fingerprint` columns to `host_external_usage` and `runner_external_usage` has passed a
-hand run under `blizzard:manual-postgres-migrations` on a disposable Postgres 16 database: head, base, head, then down
-to its parent, one row seeded in each table, and up, down, and up again, the rows surviving and the column reading null.
-No CI tier repeats the populated Postgres exercise, so a later change to the revision needs a fresh run there.
-
 ## Landing policies' columns under Postgres
 
-Every tier runs the revision adding landing policies on SQLite only. It adds `repositories.landing_policy` and
-`hub_node_poll.kind`, each added nullable with its server default, filled in bounded pages, and tightened to `NOT NULL`
-keeping that default. It adds nullable `repositories.park_timeout_hours` and `hub_node_poll.last_polled_at`, and creates
-`project_repository_positions` and `flow_submission_terms` empty. On SQLite each tightening is a `batch_alter_table`
-rebuild; on Postgres it is a native `ALTER`.
+The migration adding landing policies adds `repositories.landing_policy` and `hub_node_poll.kind`, each added nullable
+with its server default, filled in bounded pages, and tightened to `NOT NULL` keeping that default. It adds nullable
+`repositories.park_timeout_hours` and `hub_node_poll.last_polled_at`, and creates `project_repository_positions` and
+`flow_submission_terms` empty. On SQLite each tightening is a `batch_alter_table` rebuild; on Postgres it is a native
+`ALTER`.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head, returned to base leaving only `alembic_version`, and reached head again. It then stepped down to
@@ -626,19 +592,18 @@ rebuild; on Postgres it is a native `ALTER`.
   Every row read `merge-on-checks` and `pending`, both columns read `NOT NULL` with their defaults, and a row inserted
   without either column read its default. A second step down kept every seeded row and dropped the four columns and both
   tables.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to the revision is unverified on Postgres until
-  someone runs it again. No row was written through the two new tables there, so their foreign keys onto a link and a
-  submission have not been enforced against a row.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof. No row was written through the two new
+  tables in the hand run, so their foreign keys onto a link and a submission did not meet a row there.
 
-Standing in for a tier: the revision's colocated migration test and `blizzard:store-contract`, both on SQLite, and the
-portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
+for the hand-run scenario above.
 
 ## Routines' slug under Postgres
 
-Every tier runs the revision adding a routine's slug on SQLite only. It adds `routines.slug` nullable with a server
-default, fills it from `name` in bounded pages, and tightens it to `NOT NULL` keeping that default. It replaces
-`uq_routines_project_name` with `uq_routines_project_slug` and rebuilds the tenant-wide handle index on the slug. On
-SQLite the tightening and the constraint swap are one `batch_alter_table` rebuild; on Postgres they are native `ALTER`s.
+The migration adding a routine's slug adds `routines.slug` nullable with a server default, fills it from `name` in
+bounded pages, and tightens it to `NOT NULL` keeping that default. It replaces `uq_routines_project_name` with
+`uq_routines_project_slug` and rebuilds the tenant-wide handle index on the slug. On SQLite the tightening and the
+constraint swap are one `batch_alter_table` rebuild; on Postgres they are native `ALTER`s.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head, returned to base leaving only `alembic_version`, and reached head again. It then stepped down to
@@ -647,18 +612,15 @@ SQLite the tightening and the constraint swap are one `batch_alter_table` rebuil
   constraint and index stood in place of the name's, the finding row was unchanged, and a second routine of an
   already-held slug was refused by the constraint. A step down after one routine was renamed restored the name
   constraint and index, dropped the column, and read every name as its slug, so the rename was the only loss.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to the revision is unverified on Postgres until
-  someone runs it again.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
 
-Standing in for a tier: the revision's colocated migration test and `blizzard:store-contract`, both on SQLite, and the
-portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
 
 ## Cadences under Postgres
 
-Every tier runs the revision adding the cadence tables on SQLite only. It creates `cadences`, `cadence_chores`,
-`cadence_chore_scopes`, and `cadence_lifecycle_facts`, each tenant-keyed with its foreign keys and a tenant-led index,
-and backfills nothing. On Postgres, foreign keys are enforced, DDL is transactional, and identifiers stop at 63
-characters.
+The migration adding the cadence tables creates `cadences`, `cadence_chores`, `cadence_chore_scopes`, and
+`cadence_lifecycle_facts`, each tenant-keyed with its foreign keys and a tenant-led index, and backfills nothing. On
+Postgres, foreign keys are enforced, DDL is transactional, and identifiers stop at 63 characters.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head with the four tables and their primary, unique, and foreign-key constraints, returned to base
@@ -669,12 +631,12 @@ characters.
 
 ## Credentials under Postgres
 
-Every tier runs the revision adding the credential tables on SQLite only. It creates `credentials`,
-`credential_former_slugs`, and `credential_lifecycle_facts`, each tenant-keyed with its foreign keys, and adds a
-nullable `credential_id` to `repositories` and `work_sources`, and backfills nothing. A later revision requires that
-column, keys it to `credentials` on `(tenant_id, credential_id)`, and drops `secret_name` from both tables, refusing a
-store holding a referrer whose credential is null, unknown, or another tenant's. On Postgres, foreign keys are enforced,
-DDL is transactional, and identifiers stop at 63 characters.
+The migration adding the credential tables creates `credentials`, `credential_former_slugs`, and
+`credential_lifecycle_facts`, each tenant-keyed with its foreign keys, and adds a nullable `credential_id` to
+`repositories` and `work_sources`, and backfills nothing. A later revision requires that column, keys it to
+`credentials` on `(tenant_id, credential_id)`, and drops `secret_name` from both tables, refusing a store holding a
+referrer whose credential is null, unknown, or another tenant's. On Postgres, foreign keys are enforced, DDL is
+transactional, and identifiers stop at 63 characters.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster, an empty store reached head under
   `blizzard hub init`. A hub hosted over it held two tenants, each with a secret, a forge, a repository, and a
@@ -686,45 +648,27 @@ DDL is transactional, and identifiers stop at 63 characters.
   through the credential revisions, including the carry-over, and reads the journey's repository and work source and the
   credential each names through the routes, then ingests and lands with the carried-over credential.
 - **What no tier repeats.** No CI tier runs the invariant pass under Postgres, and none writes a credential, or a
-  referrer's `credential_id`, through the credential routes there, or walks the required, keyed column's revision up and
-  down there outside `blizzard:rehearsal`.
+  referrer's `credential_id`, through the credential routes there.
 
-Standing in for those: the revision's colocated migration test, `blizzard:store-contract`, and the credential
-invariants' component tests, all on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to.
+The local `blizzard:postgres-migration-fixtures` proof covers the shipped migration cases on both backends; credential
+invariant route coverage remains separate.
 
 The revision admitting GitHub App installation credentials changes no table. Its downgrade reads the credentials and
-refuses, naming each one and before any write, while a credential bound to `github.app-installation` exists. Only its
-colocated migration test, on SQLite, runs that read. No tier runs it on Postgres. The hand run that stands in is
+refuses, naming each one and before any write, while a credential bound to `github.app-installation` exists. The local
+migration-fixture proof runs its colocated cases on Postgres. An operator-oriented hand run is
 `blizzard:manual-postgres-migrations`: take a Postgres store to head, write an App credential through `ConfigAuthoring`,
 and confirm the downgrade is refused naming it; then remove the credential by the direct store edit the refusal names,
 downgrade to base, and upgrade to head again.
 
-## Errand marks under Postgres
-
-Every tier runs the revision adding the errand marks on SQLite only. It adds nullable `cadence_id` and `chore_id` to
-`work_item_runs` with a tenant-led index over its tenant, chore, and scope, and a nullable `linked_at` to
-`routine_scopes`, and backfills nothing: a run minted by hand and a link made before the stamp both read null. Its
-upgrade is native `ADD COLUMN`s on either backend; its downgrade is a `batch_alter_table` rebuild of each table on
-SQLite and native `ALTER`s on Postgres.
-
-- **What a hand run reached.** None yet: `blizzard:manual-postgres-migrations` has not been run over this revision, so
-  head, base, and head again, and a step from its parent with seeded `work_item_runs` and `routine_scopes` rows, are
-  each unverified on Postgres.
-- **What no tier repeats.** No CI tier runs that pass, so the revision stays unverified on Postgres until someone runs
-  it.
-
-Standing in for a tier: the revision's colocated migration test and `blizzard:store-contract`, both on SQLite, and the
-portable SQL `bzh:sql-portable` holds each statement to.
-
 ## Forge references required under Postgres
 
-Every tier runs the revision that keys repositories and work sources on their forge on SQLite only. It refuses, before
-any write, a record whose `forge_id` is null, names no forge, or names another tenant's forge. It then drops
-`repositories.forge_api_url` and `work_sources.api_base` and `web_base`, tightens both `forge_id` columns to `NOT NULL`
-under a foreign key onto `forges`, and rekeys `uq_repositories_tenant_coordinate` and
-`uq_work_sources_tenant_provider_locator` on the forge. Its downgrade refuses a tenant holding one locator on two
-forges, then refills the address columns from each record's forge and restores the address-keyed constraints. On SQLite
-each table is one `batch_alter_table` rebuild; on Postgres the same batch is native `ALTER`s.
+The migration that keys repositories and work sources on their forge refuses, before any write, a record whose
+`forge_id` is null, names no forge, or names another tenant's forge. It then drops `repositories.forge_api_url` and
+`work_sources.api_base` and `web_base`, tightens both `forge_id` columns to `NOT NULL` under a foreign key onto
+`forges`, and rekeys `uq_repositories_tenant_coordinate` and `uq_work_sources_tenant_provider_locator` on the forge. Its
+downgrade refuses a tenant holding one locator on two forges, then refills the address columns from each record's forge
+and restores the address-keyed constraints. On SQLite each table is one `batch_alter_table` rebuild; on Postgres the
+same batch is native `ALTER`s.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head, returned to base leaving only `alembic_version`, and reached head again. It then stepped down to
@@ -735,11 +679,9 @@ each table is one `batch_alter_table` rebuild; on Postgres the same batch is nat
   sources, with nothing written. Once the locator was changed by hand, the step down refilled every address from its
   forge, a null `web_base` included, read `forge_api_url` `NOT NULL` again, and restored both address-keyed constraints
   with the foreign keys dropped. A work source set back to no forge at the parent made the step up refuse, naming it.
-- **What no tier repeats.** No CI tier runs that pass, so a later change to the revision is unverified on Postgres until
-  someone runs it again.
+- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
 
-Standing in for a tier: the revision's colocated migration test and `blizzard:store-contract`, both on SQLite, and the
-portable SQL `bzh:sql-portable` holds each statement to.
+`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
 
 ## The project lens is not an access boundary
 

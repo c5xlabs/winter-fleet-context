@@ -1065,8 +1065,8 @@ plan.
 ### `blizzard:manual-postgres-migrations`
 
 **Surface.** The hub store's migration chain, driven by `blizzard hub init` and `blizzard hub migrate` against a
-throwaway local Postgres cluster. SQLite runs every tier; this is the one place the chain runs where DDL is
-transactional, identifiers stop at 63 characters, and foreign keys are enforced.
+throwaway local Postgres cluster. This exercises the operator CLI; `blizzard:postgres-migration-fixtures` supplies
+repeatable local migration-case coverage on Postgres independently of the CLI.
 
 **Setup.** From the `blizzard` worktree: `initdb -A trust -D <dir>/data`, then `pg_ctl` on a private port with a short
 `-k` socket directory (the socket path is capped near 100 bytes) and `listen_addresses=''`, then `createdb hub`. Point
@@ -1092,8 +1092,8 @@ unfilled and its column required.
 ### `blizzard:manual-postgres-runner-migrations`
 
 **Surface.** The runner store's migration chain, driven by `blizzard runner migrate --dir` against a throwaway local
-Postgres cluster. Every tier runs the runner store on SQLite; this is the one place the revisions above the runner
-baseline and its outbox counters run where DDL is transactional and a sequence never reuses a value.
+Postgres cluster. This exercises the operator CLI and a counter race; `blizzard:postgres-migration-fixtures` supplies
+repeatable local migration-case coverage independently of the CLI and does not race writers.
 
 **Setup.** As `blizzard:manual-postgres-migrations`: a private cluster on loopback (`initdb -A trust`, `pg_ctl` on a
 private port, `createdb`), and every `blizzard` command run under `uv run --no-sync --with 'psycopg[binary]==3.3.4'`. A

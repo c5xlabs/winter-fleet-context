@@ -7,14 +7,17 @@ The migration-fixtures proof spoke of [`../test-tiers.md`](../test-tiers.md). Re
 
 ### blizzard:postgres-migration-fixtures
 
-`mise run postgres-migration-fixtures` runs every case that takes its store from the backend-selecting fixtures, their
-own component proofs among them, once on SQLite and once on Postgres, under `-n auto`, with retired revisions included.
-It selects them by the `store_backends` marker collection puts on each. `BLIZZARD_TEST_POSTGRES_URL` names a disposable
-Postgres server whose role may create and drop databases; `blizzard/docs/ci.md` carries the commands that start and
-remove one. Missing prerequisites end the session with a usage error, never a skip.
+`mise run postgres-migration-fixtures` runs the complete shipped hub and runner migration test trees with both backends
+and retired revisions included. A census reconciles collected cases and their expected backend executions, including
+explicitly classified exceptions; a second pass runs all `store_backends`-marked cases, including fixture proofs outside
+those trees. Both passes run even when the first fails. The census requires both complete trees without selection.
+`BLIZZARD_TEST_POSTGRES_URL` names a disposable Postgres server whose role may create and drop databases;
+`blizzard/docs/ci.md` carries the local procedure. Missing prerequisites end the session with a usage error, never a
+skip.
 
-It asserts that each case holds a database of its own, revision stamp included, that a store stands at the revision the
-case asked for, and that a case that raises still has its database dropped.
+The fixture proofs check database isolation, requested revision stamps and cleanup after a case raises. Migration cases
+exercise their own seeded scenarios subject to their census classifications. The command does not prove invariant routes
+or concurrent writers.
 
-Hand-run: no workflow runs it, and no pull request is gated on it. The fixtures' SQLite path runs in the default suite;
-their Postgres path runs only here. A migration test that takes its store another way is not reached.
+Hand-run: no workflow runs this command, and no pull request is gated on it. The default suite runs on SQLite; other
+Postgres proofs have their own CI triggers and scope.
