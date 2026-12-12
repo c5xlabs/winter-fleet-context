@@ -2057,6 +2057,7 @@ SWEPT_EXCLUDED_PREFIXES = {
         ("src", "blizzard", "static"),
         ("web", "projects", "fleet", "src", "lib", "api"),
         ("tests", "harness", "client", "wire"),
+        ("tests", ".run"),
     ),
     "blizzard-mock": (),
 }
