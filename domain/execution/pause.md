@@ -37,14 +37,17 @@ stays as it was recorded. So an operator's pause over a brake the ceiling engage
 no operator pause, and a second operator pause adds nothing to the first. Clearing a brake that is not engaged records
 nothing either.
 
+For shell work the local brake lets a command already running finish, but blocks each subsequent launch until lifted.
+
 ## Per-chunk pause
 
 Per-chunk pause is a third independent lever: it interrupts the target chunk's in-flight worker, killing only a survivor
 of that interrupt, while keeping its claim — detach's counterpart, the lever that retains the route. Which statuses
 admit a pause, what survives one, and how resume recovers it are owned by [../work/statuses.md](../work/statuses.md)
-(`paused`); resume respawns the parked session under its unchanged session id. A paused chunk starts no worker by any
-path: a step the hub applied into a next node, or a pending requeue, holds the binding instead, and the node is entered
-once the pause lifts.
+(`paused`); resume respawns a parked agent session under its unchanged session id. Shell work has no session: pause
+cancels the active command, and [shell recovery](./fencing.md#shell-attempts) governs retry or delivery on resume. A
+paused chunk starts no worker by any path: a step the hub applied into a next node, or a pending requeue, holds the
+binding instead, and the node is entered once the pause lifts.
 
 Pause does not freeze the chunk: an operator restart recorded while paused still mints its own epoch, and resume then
 re-enters the moved node instead of the parked session ([../work/restart.md](../work/restart.md)). The pause outranks

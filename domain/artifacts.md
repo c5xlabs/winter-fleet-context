@@ -7,12 +7,12 @@ Full detail lives under [./artifacts/](./artifacts/), one file per reader questi
 
 ## Routing
 
-| File                                         | Read when…                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [`model.md`](./artifacts/model.md)           | …you need what an artifact is — its kinds and scopes, and what a graph declares beside its nodes to be read. |
-| [`never-code.md`](./artifacts/never-code.md) | …you need which artifact kinds the hub validates and what agents are guided never to attach.                 |
-| [`series.md`](./artifacts/series.md)         | …you need what a chunk accumulates across its nodes, or how a later node addresses an earlier one's output.  |
-| [`delivery.md`](./artifacts/delivery.md)     | …you need how a chunk's work lands, and why landing is not itself terminal.                                  |
+| File                                         | Read when…                                                                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`model.md`](./artifacts/model.md)           | …you need what an artifact is — its kinds and scopes, and what a graph declares beside its nodes to be read.            |
+| [`never-code.md`](./artifacts/never-code.md) | …you need which artifact kinds the hub validates and what agents are guided never to attach.                            |
+| [`series.md`](./artifacts/series.md)         | …you need what a chunk retains, how to read a shell `check-report` on either edge, or how to address an earlier output. |
+| [`delivery.md`](./artifacts/delivery.md)     | …you need how a chunk's work lands, and why landing is not itself terminal.                                             |
 
 ## See also
 

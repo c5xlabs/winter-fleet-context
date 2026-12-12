@@ -18,7 +18,7 @@ A choice is one selectable outcome of one node's judgement, scoped to it, never 
 sharpens a worker's judgement and is a gate's button text. Its `to:` names a sibling node, one of two reserved targets —
 the terminal `done` and `escalate` — or `graph:<name>`, a cross-graph migration target. A choice may declare
 `requires_checks: true` to demand green checks before its edge is accepted; validation rejects it on a node without
-`checks:` and on hub- or human-judged nodes.
+inline `checks:` and on hub- or human-judged nodes.
 
 ### Escalation choices
 
@@ -44,6 +44,19 @@ Worker judgement is the default: elicited when the worker declares done, informe
 worker selecting exactly one of the node's choices. Human judgement is the structural mark of a gate: the person picks
 from the same choices, presented as buttons ([../humans/gates.md](../humans/gates.md)). A hub-executed node's action
 judges for it, answering one of its authored choices — the same fused choice/edge shape.
+
+## Shell outcomes
+
+A shell node declares exactly two worker choices. The runner selects `pass` when every selected command exits zero and
+`fail` on any nonzero exit, signal or timeout. It runs the remaining commands after a failure. Neither output text nor a
+later success can reverse a failure. Both outcomes follow their authored targets without spending a retry. Failure to
+prepare, inspect, launch or read a check instead consumes the attempt budget and escalates at exhaustion.
+
+Consecutive steps keep the same working files. If a migration would release the route and either endpoint is shell, the
+chunk escalates at the source and keeps its route and workspace: a new checkout cannot carry uncommitted edits. This
+applies to authored migrations, migration intent and following the latest graph, including moves from hub nodes. A
+migration retaining a route into a graph containing shell work also escalates at source if the holder lacks
+[shell eligibility](../execution/acquisition.md#shell-and-agent-eligibility), even when landing on a hub node.
 
 ## Failure, not judgement
 

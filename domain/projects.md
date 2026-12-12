@@ -65,8 +65,8 @@ project's own:
 
 - **A source link** says the project draws from that source. Closing and annotating an item still go through its source,
   whichever project carried the work.
-- **A repository link** says the project's chunks may land in that repository, and grants nothing else. A repository no
-  project links receives nothing.
+- **A repository link** makes the repository available for named checks and landing. A repository no project links
+  receives nothing.
 - **A repository link may name its own branch.** The link's branch is the one the project's chunks start from and land
   into in that repository. A link that names none inherits the repository's branch, and follows it when the repository's
   changes; clearing a link's branch makes it inherit again. Everything else about the repository — where it lives, its
@@ -115,6 +115,33 @@ every write from what the credential is granted, sending none. Each operation en
 reads neither branch protection nor review requirements. What a credential refused mid-landing does to its chunk, and
 how the chunk recovers, is [humans/escalation.md](./humans/escalation.md#a-refused-credential)'s.
 
+### Named checks
+
+A repository's checks are defaults for every project that links it. A check runs `always` by default; `changed` limits
+it to [changed worktrees](./graphs/nodes.md#shell-checks). A standing link may add a check or replace a same-slug
+default for that project alone. The replacement supplies the whole command and policy: an omitted policy means `always`,
+even over `changed`. Removing it exposes the repository's current definition. A project's own checks run in the
+workspace, independently of its links, and accept only `always`. Retired repositories and unlinked repositories
+contribute no checks.
+
+Each owner has its own checks revision. A change records the new revision and actor in configuration history in the same
+transaction, without command text. A fleet viewer can read local and effective checks; only a configuration editor can
+edit them. Neither operation admits a runner, an inactive owner or another tenant's records. A missing or stale
+revision, duplicate local slug, invalid policy, blank or NUL-containing command, or malformed slug leaves the collection
+untouched. A slug starts with a lowercase ASCII letter or digit and continues with those characters, underscores or
+hyphens. An edit cannot rename a check, and replacing or removing an inherited check requires a local override first.
+
+Each admitted shell attempt takes one selection from the project's current definitions and active links. In order of
+first request for each distinct slug, it takes exact matches in repository slug order (repository id breaks ties), then
+the workspace match once. Each repository uses the [chunk's captured branch](#where-a-chunk-may-land). A retry or
+revisit refreshes the selection, not that branch.
+
+The runner records workspace and worktree identities at acquisition and retains them across restarts. It must identify
+exactly one worktree by its configured clone origin in the primary held environment and confirm its identity again
+before launch. A missing, ambiguous, replaced or inaccessible worktree, an unreadable selection or an uncertain
+comparison (including missing history or an incomplete status) fails the attempt with the target and cause. None counts
+as a clean repository or an empty selection.
+
 ## A chunk belongs to exactly one project
 
 A chunk's project is set once, when its items are ingested, and never changes.
@@ -152,10 +179,10 @@ retry or a restart, so a reorder reaches the next visit, never one already under
 does for any chunk.
 
 A chunk starts from and lands into each repository's effective branch — its project's link branch, else the repository's
-— and captures it with the repository's required history the first time anything needs it: at its claim, or at its first
-landing for a repository it had not captured. It keeps both across every lease, retry and restart, so an edit reaches
-only chunks that have not captured the repository. Chunks of any projects landing on one branch take turns; different
-branches of one repository land independently.
+— and captures it with the repository's required history the first time anything needs it: at claim, check selection or
+landing. It keeps both across every lease, retry and restart, so an edit reaches only chunks that have not captured the
+repository. Chunks of any projects landing on one branch take turns; different branches of one repository land
+independently.
 
 A runner starts the chunk's work on the same branches: each repository a chunk targets arrives on its branch, and every
 other repository on the runner's own. A branch the repository does not have keeps the chunk from being claimed, never

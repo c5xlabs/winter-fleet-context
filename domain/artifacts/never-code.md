@@ -4,9 +4,9 @@ What an artifact may and may not carry. A spoke of the [artifacts hub](../artifa
 
 ## Never code (`bzh:never-code`)
 
-Agents attach references to work, never the work: the hub validates commit pointers, findings, and garden proposal
-candidates, and stores every other asset as agent-authored content, which its consumer reads as such. Never-code is
-guidance that prompts and authored prose carry, not a content check the hub runs.
+Agents attach references to work, never the work: the hub validates commit pointers, findings, garden proposal
+candidates and runner-produced shell reports. Other agent assets are stored as authored content. Never-code is guidance
+that prompts and authored prose carry, not a content check the hub runs.
 
 The forge already durably owns code, so a pointer keeps the hub small and safe to centralize and expose to the board.
 The hub validates only what has a required structure; policing free-form content would need a scanner that cannot tell a
@@ -34,6 +34,7 @@ hub holds, and its read gates bound who reads it.
 
 The validated kinds, and what each check covers:
 
+- A [shell report](./series.md#shell-reports) must be well formed, bounded and consistent with the selected outcome.
 - A commit pointer (`git_commit`) is refused unless it names a repository, a branch free of `:`, and a full lowercase
   40- or 64-hex commit hash; the forge is optional.
 - A finding — the garden finding delta and the review finding delta — is refused when malformed, duplicated, or carrying

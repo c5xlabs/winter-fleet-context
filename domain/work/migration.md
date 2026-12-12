@@ -37,15 +37,18 @@ transition-borne trigger — authored choice, standing intent, or follow-latest 
 or mints an epoch: the verdict is accepted as an ordinary one, and a fresh epoch comes only from a later claim, as for
 any route-released re-queue.
 
+All three triggers respect the [shell handoff rule](../graphs/edges.md#shell-outcomes). A refused handoff escalates at
+the source without a transition, migration or route release. Any standing intent remains set.
+
 ### Authored choice
 
 A node's authored judgement choice may target another graph (`to: graph:<name>`,
-[../graphs/edges.md](../graphs/edges.md)); taking it is the trigger — the verdict ends the attempt there and records one
-migration fact re-pinning the chunk. The landing anchors the departed node's name — that node diverted rather than
-completed its own destination — falling back to the target's entry node when nothing matches. A choice whose target
-names no enabled graph escalates the chunk to `needs_human` rather than dropping the movement, and a different verdict
-submitted after it is refused, so the movement is never dropped by a later one. A migrating choice naming a model
-re-pins that too, as the chunk's default model preference.
+[../graphs/edges.md](../graphs/edges.md)); taking it is the trigger — on an allowed handoff the verdict ends the attempt
+there and records one migration fact re-pinning the chunk. The landing anchors the departed node's name — that node
+diverted rather than completed its own destination — falling back to the target's entry node when nothing matches. A
+choice whose target names no enabled graph escalates the chunk to `needs_human` rather than dropping the movement, and a
+different verdict submitted after it is refused, so the movement is never dropped by a later one. A migrating choice
+naming a model re-pins that too, as the chunk's default model preference.
 
 When a human gate's resolved choice is the migrating choice, the migration closes the gate's decision — the escalation
 does when the target is unresolvable — since a migration records no transition, nothing else would ever close it
@@ -66,12 +69,12 @@ Setting an intent refuses:
 
 A refused set writes nothing, so whatever intent stood before stands unchanged.
 
-A forced intent anchors its own named node and migrates to it unconditionally, whatever the transition's destination
-would have been. An auto intent anchors the transition's own destination node name with no entry fallback: it migrates
-only when that name also exists on the target graph, landing on the same-named node; an unmatched name leaves the
-transition to apply unchanged on the current graph, and the intent stays set. An intent whose target was retired after
-it was set cannot be resolved at consult time, and is skipped like an auto no-match: the transition applies unchanged
-and the intent stays set, visible to cancel or re-aim.
+A forced intent anchors its own named node and, subject to the shell handoff rule, migrates to it whatever the
+transition's destination would have been. An auto intent anchors the transition's own destination node name with no
+entry fallback: it migrates only when that name also exists on the target graph, landing on the same-named node; an
+unmatched name leaves the transition to apply unchanged on the current graph, and the intent stays set. An intent whose
+target was retired after it was set cannot be resolved at consult time, and is skipped like an auto no-match: the
+transition applies unchanged and the intent stays set, visible to cancel or re-aim.
 
 ### Follow-latest
 

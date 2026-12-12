@@ -3,12 +3,12 @@
 What holds a runner back from starting work without anyone braking it, and what lets it go again. Spoke of the
 [execution hub](../execution.md).
 
-Before each tick's claims, and before every step or continuation of a parked session, a runner asks its gate whether to
-start, and the gate answers from readings, never from a flag anyone set. A reading that turns restrictive stops further
-claims from the next tick, while every step, a claimed chunk's first included, still asks before it starts. The breakers
-answer first: a runner's brakes ([./pause.md](./pause.md)) refuse outright, and only past them is a throttle asked. A
-throttle declines rather than refuses, and lifts of itself once its reading changes. The throttles, asked in this order
-— the floor, then each the operator configures:
+Before each tick's agent claims, and before every agent step or continuation of a parked session, a runner asks its gate
+whether to start, and the gate answers from readings, never from a flag anyone set. A restrictive reading stops further
+agent claims from the next tick. [Eligible shell work](./acquisition.md#shell-and-agent-eligibility) can still proceed.
+The breakers answer first: a runner's brakes ([./pause.md](./pause.md)) refuse outright, and only past them is a
+throttle asked. A throttle declines rather than refuses, and lifts of itself once its reading changes. The throttles,
+asked in this order — the floor, then each the operator configures:
 
 - The subscription floor.
 - A pace against a window's elapsed share: the window the operator names, or with none named the longest one the sample
@@ -85,7 +85,8 @@ hold, have it give the claim back to the queue; [./recovery.md](./recovery.md) �
 what it leaves behind.
 
 - On a decline: the gate declined the chunk's next step — the floor, or a throttle the operator configures. A brake or
-  the chunk's own pause is no decline, and releases nothing.
+  the chunk's own pause is no decline, and releases nothing. An agent successor to a shell visit retains its workspace
+  even on decline ([shell and agent eligibility](./acquisition.md#shell-and-agent-eligibility)).
 - On a usage limit: a usage limit parked the chunk's step part-way, and the floor still declines its continuation. A
   chunk waiting on a person — paused by an operator, or parked on an open ask — is never given back, and a parked step
   whose floor has opened is woken, not released.

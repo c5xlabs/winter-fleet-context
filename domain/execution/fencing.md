@@ -6,16 +6,29 @@ What bounds one node-step attempt, and how a stale attempt is kept from advancin
 ## The lease
 
 Acquisition decides who holds the chunk; a lease records one attempt at one node — the executing party's own uncontended
-single-writer bookkeeping. A lease is one node-step attempt: at a runner node, one agent session, heartbeat-renewed,
-kept dormant while the chunk parks on a human ([../humans.md](../humans.md) owns parking). The heartbeat that keeps a
-lease alive is a side effect of the worker's tool use — no agent cooperation required. The harness's own evidence that
-the lease's current execution is running keeps it alive too: evidence from an earlier spawn of the lease, from another
+single-writer bookkeeping. A lease is one node-step attempt: in agent mode, one agent session, heartbeat-renewed, kept
+dormant while the chunk parks on a human ([../humans.md](../humans.md) owns parking). The heartbeat that keeps a lease
+alive is a side effect of the worker's tool use — no agent cooperation required. The harness's own evidence that the
+lease's current execution is running keeps it alive too: evidence from an earlier spawn of the lease, from another
 session, or an answer that cannot tell renews nothing, and once evidence stops the lease ages out as before. Liveness is
 not progress — an execution observed alive but making no progress is warned about once per stall, never stopped for it.
 A hub-executed node has no session; the hub mints its lease itself, in the same write as the exit it records.
 
 Each lease mints a fresh epoch, a counter that only rises across a chunk's attempts; the epoch is the fence every
 state-advancing write is checked against.
+
+### Shell attempts
+
+A shell lease has no agent session or model. The runner renews it during execution. It must confirm admission before
+requesting checks. A lost answer leaves admission pending; a denial on a live route costs one failure, even across
+restarts. An ended route closes the superseded attempt without charging a retry. Neither rejection launches work. Both
+selection and fresh completion require the current holder's live route token, accepted lease, epoch and current node,
+even under `warn`.
+
+Cancellation or loss of ownership stops the running command and cancels remaining launches. An interrupted attempt may
+retry only after proven cleanup, with a fresh lease, epoch and selection in the same environment. Uncertain cleanup
+quarantines the environment and escalates. No fresh checkout substitutes for a lost binding. Once a result is durably
+queued, recovery delivers that same result ahead of reaping or retrying; a lost acknowledgement never reruns commands.
 
 ## The stale-attempt rule (`bzh:epoch-fencing`)
 
@@ -94,7 +107,8 @@ still worth keeping.
 Authorization answers who holds the chunk, never which attempt may advance it: a write that passes it is still read
 against the fence, and passing it admits nothing the fence refuses.
 
-What a failed authorization costs the write is the operator's `route_token_mode`, `warn` unless set otherwise:
+Except for [shell selection and fresh completion](#shell-attempts), which always require valid authorization, what a
+failed authorization costs the write is the operator's `route_token_mode`, `warn` unless set otherwise:
 
 | Mode      | A write failing authorization                                    |
 | --------- | ---------------------------------------------------------------- |
