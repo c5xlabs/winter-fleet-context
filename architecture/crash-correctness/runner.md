@@ -159,10 +159,10 @@ whose lease has no closure: declaration admission reads such a row as "the outco
 after the retention window would otherwise reopen an acked-but-unclosed lease to declarations nothing would carry; the
 heartbeat and usage-sample prunes keep each lease's or slug's newest row unconditionally, which is the only row
 `latest_heartbeat` and `last_external_usage_attempt_at` ever read; the execution-observation prune keeps each lease's
-newest row and newest warning row — the cadence anchor and the warning dedupe — and drops only evidence far older than
-the liveness window — so a crash losing the retried prune's effect costs nothing beyond a few more rows lingering until
-the next pass, never a wrong answer from either read. `Retention.run` also isolates each lane's own prune in its own
-`try`/`except`, so one lane raising costs that lane's pass, not the others, and it retries at the next floor.
+newest row and newest warning row — the cadence anchor and the warning dedupe — and drops only evidence older than any
+hung cutoff a host admits — so a crash losing the retried prune's effect costs nothing beyond a few more rows lingering
+until the next pass, never a wrong answer from either read. `Retention.run` also isolates each lane's own prune in its
+own `try`/`except`, so one lane raising costs that lane's pass, not the others, and it retries at the next floor.
 
 ## The lease mint
 
