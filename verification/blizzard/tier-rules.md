@@ -70,8 +70,8 @@ rather than with the change under test.
 - The Python test tiers run against SQLite. The focused commands below are exceptions, not a second general test matrix;
   other Postgres behavior still rests on the portable SQL surface (`bzh:sql-portable`) and the named gaps.
   - `blizzard:postgres-uow-concurrency` checks hub unit-of-work lock ordering on Postgres.
-  - `blizzard:postgres-migration-fixtures` runs on Postgres the tests that take a migration store from the
-    backend-selecting fixtures.
+  - `blizzard:postgres-migration-fixtures` runs the shipped migration test trees on both backends with a census, plus
+    fixture-marked cases outside them.
 - Test data: in Python tiers, stand it up through the mock-data CLI and its fixtures (`tool:mock-data`), never through
   ad-hoc SQL; where a Playwright service spec's test data comes from is owned by `bzh:service-public-surfaces`
   ([`./service-tests/surfaces.md`](./service-tests/surfaces.md)).
