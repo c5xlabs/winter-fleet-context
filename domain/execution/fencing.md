@@ -10,9 +10,11 @@ single-writer bookkeeping. A lease is one node-step attempt: in agent mode, one 
 dormant while the chunk parks on a human ([../humans.md](../humans.md) owns parking). The heartbeat that keeps a lease
 alive is a side effect of the worker's tool use — no agent cooperation required. The harness's own evidence that the
 lease's current execution is running keeps it alive too: evidence from an earlier spawn of the lease, from another
-session, or an answer that cannot tell renews nothing, and once evidence stops the lease ages out as before. Liveness is
-not progress — an execution observed alive but making no progress is warned about once per stall, never stopped for it.
-A hub-executed node has no session; the hub mints its lease itself, in the same write as the exit it records.
+session, or an answer that cannot tell renews nothing, and once evidence stops the lease ages out as before. A lease
+silent for longer than the host's hung cutoff, an hour unless configured, counts its worker as hung; a host refuses a
+cutoff of a day or more. Liveness is not progress — an execution observed alive but making no progress is warned about
+once per stall, never stopped for it. A hub-executed node has no session; the hub mints its lease itself, in the same
+write as the exit it records.
 
 Each lease mints a fresh epoch, a counter that only rises across a chunk's attempts; the epoch is the fence every
 state-advancing write is checked against.
