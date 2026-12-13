@@ -196,4 +196,6 @@ document the exporter wrote that is not tracked, which `git diff` does not see: 
 
 `uv run pytest tests/guards/test_operator_docs.py` asserts that every relative link and `#anchor` under `docs/`
 resolves, and that every `blizzard hub` invocation in `docs/deployment/` walks to a command and its options in
-`contracts/cli/hub.json`.
+`contracts/cli/hub.json`. It also checks the required reference sections and entry links, the bidirectional inventory of
+registry passes and sessions including their declared defaults, exhaustive classification of record and node fields, and
+reciprocity of account links and transcript pairs. Isolated seeded offenders exercise the inventory checks.
