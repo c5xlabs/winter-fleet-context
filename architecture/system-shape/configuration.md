@@ -52,15 +52,15 @@ verb set itself:
   and `position` — each appending a position fact only for a link whose position changes, and refusing a repository the
   project does not link with `422 repository_not_linked`.
 - **A repository** carries `landing_policy`, required and never null, which a request takes from the closed policy set
-  and a response reports as an open string, and `park_timeout_hours` and `no_ci_grace_seconds`, the two repository
-  fields an explicit `null` clears. Its required, non-null boolean `allow_no_ci` defaults to `false` and is included in
-  configuration documents and repository reads and writes; its landing meaning belongs to
-  [delivery](../../domain/artifacts/delivery.md). A repository also carries `history`, required and non-null, defaulting
-  to `any`; writes take the closed history set and reads report an open string. Configuration documents carry it too.
-  Its landing meaning and values belong to [delivery](../../domain/artifacts/delivery.md#delivery). A repository write
-  whose policy needs a capability its forge or its credential does not offer is refused `forge_capability_missing` on
-  `landing_policy`, naming each missing capability, the policy, and the forge — on create, on a policy or forge edit,
-  and on every repository write a document apply plans.
+  and a response reports as an open string, and `park_timeout_hours` and `no_ci_grace_seconds`, which an explicit `null`
+  clears. Its required, non-null boolean `allow_no_ci` defaults to `false` and is included in configuration documents
+  and repository reads and writes; its landing meaning belongs to [delivery](../../domain/artifacts/delivery.md). A
+  repository also carries `history`, required and non-null, defaulting to `any`; writes take the closed history set and
+  reads report an open string. Configuration documents carry it too. Its landing meaning and values belong to
+  [delivery](../../domain/artifacts/delivery.md#delivery). A repository write whose policy needs a capability its forge
+  or its credential does not offer is refused `forge_capability_missing` on `landing_policy`, naming each missing
+  capability, the policy, and the forge — on create, on a policy or forge edit, and on every repository write a document
+  apply plans.
 - **A credential** names its `forge` and its `binding` at create and neither ever changes: an edit naming either at all,
   or a declared document entry naming another, is refused `credential_binding_immutable`. A binding is looked up by name
   in `CREDENTIAL_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/credential_bindings.py`); it says whether its
