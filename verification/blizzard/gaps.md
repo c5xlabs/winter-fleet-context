@@ -534,23 +534,11 @@ The migration creating the flow tables creates `flows`, `flow_submissions`, `flo
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head at the revision, returned to base leaving only `alembic_version`, and reached head again. It then
   stepped down to the revision's parent, which left none of the six tables, and up to head once more.
-- **What no tier repeats.** The hand run above. No row was written through the tables in it, so its foreign keys did not
-  meet a submission, a closure, or a turn on Postgres.
+- **What no tier repeats.** The hand run's walk down to base and back. The shipped migration cases write submissions and
+  turns on Postgres, but none writes a flow, a submission's flow, a closure, or a flow fact there.
 
 `blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends; it does not substitute for the
 hand-run scenario above.
-
-## The hub-execution slot's drop under Postgres
-
-The migration dropping the hub-execution slot table drops the table, its tenant index and its rows; its downgrade
-recreates the table empty, with its index and both foreign keys.
-
-- **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
-  store reached head at the revision with no slot table, stepped down to the revision's parent leaving the table empty
-  with its primary key, its tenant index, and both foreign keys, and reached head again with the table gone.
-- **What no tier repeats.** The hand run's walk down to base and back.
-
-`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends.
 
 ## Landing-policy operator guidance
 
@@ -592,8 +580,9 @@ with its server default, filled in bounded pages, and tightened to `NOT NULL` ke
   Every row read `merge-on-checks` and `pending`, both columns read `NOT NULL` with their defaults, and a row inserted
   without either column read its default. A second step down kept every seeded row and dropped the four columns and both
   tables.
-- **What no tier repeats.** The hand run above, over its 2,500 rows a table. No row was written through the two new
-  tables in it, so their foreign keys onto a link and a submission did not meet a row there.
+- **What no tier repeats.** The hand run above, over its 2,500 rows a table. The shipped migration cases write
+  `flow_submission_terms` rows on Postgres, but none writes `project_repository_positions`, so that table's foreign key
+  onto a link meets no row there.
 
 `blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends; it does not substitute for the
 hand-run scenario above.
@@ -612,7 +601,8 @@ constraint swap are one `batch_alter_table` rebuild; on Postgres they are native
   constraint and index stood in place of the name's, the finding row was unchanged, and a second routine of an
   already-held slug was refused by the constraint. A step down after one routine was renamed restored the name
   constraint and index, dropped the column, and read every name as its slug, so the rename was the only loss.
-- **What no tier repeats.** The hand run above, over its 2,500 seeded rows.
+- **What no tier repeats.** The hand run's fill over 2,500 rows, its walk down to base and back, and its refusal of a
+  second routine holding a taken slug.
 
 `blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends.
 
@@ -679,7 +669,7 @@ same batch is native `ALTER`s.
   sources, with nothing written. Once the locator was changed by hand, the step down refilled every address from its
   forge, a null `web_base` included, read `forge_api_url` `NOT NULL` again, and restored both address-keyed constraints
   with the foreign keys dropped. A work source set back to no forge at the parent made the step up refuse, naming it.
-- **What no tier repeats.** The hand run above, over its 1,200 records of each kind.
+- **What no tier repeats.** The hand run's crossing over 1,200 records of each kind, and its walk down to base and back.
 
 `blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends.
 
