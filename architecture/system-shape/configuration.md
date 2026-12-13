@@ -52,7 +52,7 @@ verb set itself:
   and `position` — each appending a position fact only for a link whose position changes, and refusing a repository the
   project does not link with `422 repository_not_linked`.
 - **A repository** carries `landing_policy`, required and never null, which a request takes from the closed policy set
-  and a response reports as an open string, and `park_timeout_hours`, the one repository field an explicit `null`
+  and a response reports as an open string, and `park_timeout_hours` and `no_ci_grace_seconds`, which an explicit `null`
   clears. Its required, non-null boolean `allow_no_ci` defaults to `false` and is included in configuration documents
   and repository reads and writes; its landing meaning belongs to [delivery](../../domain/artifacts/delivery.md). A
   repository also carries `history`, required and non-null, defaulting to `any`; writes take the closed history set and

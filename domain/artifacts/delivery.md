@@ -75,11 +75,11 @@ worker node's judgement ([edges](../graphs/edges.md)).
   outliving the conflict for a later attempt to reconcile against.
 - **Checks and empty results.** `merge-on-checks` and `fast-forward` check the actual candidate revision. A successful
   empty check read is not green by default: the first observation waits, and an empty read of the same revision after
-  ten minutes escalates as missing checks. A different revision starts its own observation. A repository may explicitly
-  opt in to landing with no CI; that permits an empty result, not a failed, pending, or unreadable check result. A later
-  read finding checks on the repository supersedes the observation. If the overall delivery deadline expires with an
-  observation still standing, it escalates as missing checks without claiming a later read confirmed the absence. A
-  parked change remains a person's merge decision.
+  the repository's no-CI grace — ten minutes when the repository sets none — escalates as missing checks. A different
+  revision starts its own observation. A repository may explicitly opt in to landing with no CI; that permits an empty
+  result, not a failed, pending, or unreadable check result. A later read finding checks on the repository supersedes
+  the observation. If the overall delivery deadline expires with an observation still standing, it escalates as missing
+  checks without claiming a later read confirmed the absence. A parked change remains a person's merge decision.
 - **Required history.** Each repository specifies the history required of work delivered by `merge-on-checks`: `any`
   (the default), `linear` (no merge commits), or `single-commit` (one non-merge change commit). The rule applies to
   commits reachable from the submitted head but not its observed base, so a conforming head may be behind. It changes no
