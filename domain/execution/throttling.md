@@ -40,7 +40,8 @@ A runner spending no subscription has a floor of its own, held only by its own m
 
 A mark's expected reset is the one its harness named. A mark naming none takes the soonest pending reset among the
 windows the newest sample shows exhausted, when that sample was taken at or after the mark; with no such sample it
-expects its reset 30 minutes after it was made.
+expects its reset after the subscription's assumed reset — a setting, 30 minutes unless set — counted from when it was
+made.
 
 Whether a sample can confirm the plan open decides how a mark lifts. A mark on a sampled subscription, expecting a reset
 its harness named or a sample supplied, lifts on the first of these:
@@ -50,17 +51,18 @@ its harness named or a sample supplied, lifts on the first of these:
   naming no window is never lifted ahead of its reset.
 - The expected reset has passed, and a sample taken since shows every window in a period still running. A window that
   sample shows exhausted in its new period then holds as an exhausted window, under its own reset.
-- An hour past the expected reset, when no sample has lifted it by either of the above. A sample still reporting the
-  passed period is no evidence either way: it does not lift the mark sooner, and it does not hold it past the hour.
+- The subscription's unconfirmed grace — a setting, an hour unless set — past the expected reset, when no sample has
+  lifted it by either of the above. A sample still reporting the passed period is no evidence either way: it does not
+  lift the mark sooner, and it does not hold it past the grace.
 
-A mark no sample can confirm lifts at its expected reset, on the clock alone and with no further hour: one on a
+A mark no sample can confirm lifts at its expected reset, on the clock alone and with no further grace: one on a
 subscription the host does not sample, one on a runner spending no subscription, and one expecting its reset on the
-30-minute fallback.
+assumed reset. A runner spending no subscription has no settings to read, so it waits the 30 minutes.
 
 An exhausted window holds until a newer sample shows it under 100 percent — in the same period or a later one: with no
-harness having met a limit, the newest reading is all there is to go on — and otherwise until an hour past the window's
-reset: a sample still reporting the passed period does not hold it past that hour. It stands apart from any mark: a mark
-lifting on the clock leaves a window the newest sample shows exhausted holding still.
+harness having met a limit, the newest reading is all there is to go on — and otherwise until the unconfirmed grace past
+the window's reset: a sample still reporting the passed period does not hold it past that grace. It stands apart from
+any mark: a mark lifting on the clock leaves a window the newest sample shows exhausted holding still.
 
 An operator may clear a hold; a cleared hold holds a runner back again only on a mark or a newly exhausted window after
 the clear. The clear names what the floor belongs to: a subscription's floor is cleared by naming the subscription, and
