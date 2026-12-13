@@ -94,5 +94,6 @@ each such table beside the name it was renamed from; nothing else is read away, 
 **Where it runs.** `.github/workflows/store-baseline.yml` is reusable, called by `pr.yml` when a pull request changes
 either tree's `versions/` directory and by `release.yml` on candidate and patch tags, never a stable promotion. It is a
 required check on `master`, reported by the always-running `store baseline (blizzard:store-baseline)` result job (which
-passes when no revision changed), and not in `blizzard:gate`: the gate is token-free and reaches no network beyond
-package installs.
+passes this proof when no revision changed, and also answers for `blizzard:postgres-migration-fixtures` on
+migration-relevant paths), and not in `blizzard:gate`: the gate is token-free and reaches no network beyond package
+installs.

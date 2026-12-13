@@ -23,25 +23,26 @@ first runs.
 
 **Do.** By hand: run `mise run gate-full` ([`blizzard:gate-full`](./commands/packaging.md#blizzardgate-full)), or only
 the tier the change reaches. For changed store revisions, also run `mise run store-baseline`; for a release cut, also
-run `mise run rehearsal`. From a fleet node: the linter-class rows over what changed — `blizzard:format`,
-`blizzard:lint`, `blizzard:import-boundaries`, `blizzard:typecheck`, `blizzard:process-ref-lint`, `web:lint`,
-`web:client-drift` — plus the scoped row of each tier the change reaches, `blizzard:unit-test-scoped` and
-`web:unit-test-scoped` among them, over the paths the change touched; a red `gate / …` job reproduced as
-`uv run pytest <failing test ids>` or the one red step's own command. Every `pr.yml` job and its local command:
+run `mise run rehearsal`; for migration-relevant paths, also run `mise run postgres-migration-fixtures`. From a fleet
+node: the linter-class rows over what changed — `blizzard:format`, `blizzard:lint`, `blizzard:import-boundaries`,
+`blizzard:typecheck`, `blizzard:process-ref-lint`, `web:lint`, `web:client-drift` — plus the scoped row of each tier the
+change reaches, `blizzard:unit-test-scoped` and `web:unit-test-scoped` among them, over the paths the change touched; a
+red `gate / …` job reproduced as `uv run pytest <failing test ids>` or the one red step's own command. Every `pr.yml`
+job and its local command:
 
-| CI job                                                           | Local command                        |
-| ---------------------------------------------------------------- | ------------------------------------ |
-| `gate / …` (every gate job)                                      | `mise run gate`                      |
-| `upper-tiers / service tier (blizzard:service-test)`             | `mise run service-test`              |
-| `upper-tiers / kill-9 crash sweep (blizzard:crash-sweep)`        | `mise run crash-sweep`               |
-| `upper-tiers / ui (blizzard:ui)`                                 | `mise run ui`                        |
-| `upper-tiers / acceptance journey (blizzard:journey)`            | `mise run journey`                   |
-| `upper-tiers / hub image smoke (blizzard:image-smoke)`           | `mise run image-smoke`               |
-| `upper-tiers / reference compose smoke (blizzard:compose-smoke)` | `mise run compose-smoke`             |
-| `upper-tiers / shell sweep (web:shell-sweep)`                    | `mise run web-shell-sweep`           |
-| `store baseline (blizzard:store-baseline)`                       | `mise run store-baseline`            |
-| `upgrade rehearsal (release cut)`                                | `mise run rehearsal`                 |
-| `line provenance` (release-line base only)                       | `./scripts/check-line-provenance.sh` |
+| CI job                                                           | Local command                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `gate / …` (every gate job)                                      | `mise run gate`                                                   |
+| `upper-tiers / service tier (blizzard:service-test)`             | `mise run service-test`                                           |
+| `upper-tiers / kill-9 crash sweep (blizzard:crash-sweep)`        | `mise run crash-sweep`                                            |
+| `upper-tiers / ui (blizzard:ui)`                                 | `mise run ui`                                                     |
+| `upper-tiers / acceptance journey (blizzard:journey)`            | `mise run journey`                                                |
+| `upper-tiers / hub image smoke (blizzard:image-smoke)`           | `mise run image-smoke`                                            |
+| `upper-tiers / reference compose smoke (blizzard:compose-smoke)` | `mise run compose-smoke`                                          |
+| `upper-tiers / shell sweep (web:shell-sweep)`                    | `mise run web-shell-sweep`                                        |
+| `store baseline (blizzard:store-baseline)`                       | `mise run store-baseline`; `mise run postgres-migration-fixtures` |
+| `upgrade rehearsal (release cut)`                                | `mise run rehearsal`                                              |
+| `line provenance` (release-line base only)                       | `./scripts/check-line-provenance.sh`                              |
 
 The sweep for a rename, before the tiers: grep the surfaces only they read.
 
