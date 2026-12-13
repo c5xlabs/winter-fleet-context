@@ -70,6 +70,13 @@ limit to the hub, separately from pool capacity. The hub uses the latest report 
 judge environment demand at matched peek and again at claim; where that evidence is absent, only demand one is admitted
 ([./acquisition.md](./acquisition.md)).
 
+Preparing an environment, and reading it for its checks, rests on calls the workspace's provider makes, each given a
+bounded wait. A call that outlives its wait fails the preparation or check that made it, so a hung remote or tool never
+stalls the host indefinitely. The operator sets the waits for each workspace, one for its Git calls and one for its
+calls to Winter, and a wait that is not a positive number of seconds within the supported range is refused. A workspace
+that sets none allows Winter two minutes. It allows a Git call five minutes to prepare a basic workspace and one minute
+to prepare a winter one, and one minute to read either for checks.
+
 ## An environment is held by one claim across the host (`bzh:environment-held-once`)
 
 At most one claim holds an environment of a workspace at a time, whichever of the host's runners holds that claim; a
