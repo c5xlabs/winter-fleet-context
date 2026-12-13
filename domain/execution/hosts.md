@@ -13,6 +13,9 @@ that is not its own, a hub that no longer holds it under this host or holds it i
 window does not admit — stops alone, and its neighbours carry on; it resumes once that is put right, with nothing lost.
 A hub that cannot be reached changes no runner's standing.
 
+The host checks each runner's [node defaults](../graphs/nodes.md) before that runner can serve work. If its retry budget
+or check timeout is not an integer or falls outside the supported range, the host halts only that runner.
+
 A host is a record of its tenant at the hub, beside its runners:
 
 - **Its identity.** The hub mints its id when an operator adds it; the id never changes and is never reused. Its name is

@@ -30,11 +30,11 @@ The facets:
   durable facts, so the worker judges against mechanical truth; a `requires_checks` choice may gate on them.
   `checks_cwd` (where checks run, relative to the provider's nonempty spawn root, or otherwise the single binding's
   workdir — mint refuses an absolute path or one escaping that root) and `checks_timeout` (per-check seconds) configure
-  checks and are legal only on a node declaring `checks:`. An omitted `checks_timeout` bounds each check at 600 seconds,
-  and a check that overruns its bound is a red check, never an error — so a hung check reads as red to a
-  `requires_checks` choice ([./edges.md](./edges.md) §Failure, not judgement) instead of wedging the exit. Authoring
-  inline commands makes a graph application-specific by design (`bzh:app-agnostic-graphs` in
-  [../../architecture/system-shape/graphs.md](../../architecture/system-shape/graphs.md)).
+  checks and are legal only on a node declaring `checks:`. An omitted `checks_timeout` takes the runner's check timeout
+  setting (default 600 seconds per check) at lease mint. A check that overruns its bound is a red check, never an error
+  — so a hung check reads as red to a `requires_checks` choice ([./edges.md](./edges.md) §Failure, not judgement)
+  instead of wedging the exit. Authoring inline commands makes a graph application-specific by design
+  (`bzh:app-agnostic-graphs` in [../../architecture/system-shape/graphs.md](../../architecture/system-shape/graphs.md)).
 - **`produces`** — names the artifacts the node must submit ([../artifacts.md](../artifacts.md)); a worker node's prompt
   must instruct submitting each by name
   ([../../standards/worker-nodes/declarations.md](../../standards/worker-nodes/declarations.md)).
@@ -42,8 +42,8 @@ The facets:
   judged failure edge never consumes it, the budget is per visit — a node re-entered through an edge starts it afresh —
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
   lease behind its subscription's floor instead ([../execution/throttling.md](../execution/throttling.md)). Omitting
-  `retries:` does not lift the bound: the runner supplies its own default of two retries, so every other failure is
-  budgeted whether or not the graph authored one.
+  `retries:` does not lift the bound: the runner takes its retry budget setting (default two retries) at lease mint, so
+  every other failure is budgeted whether or not the graph authored one.
 - **`judgement`** — how the exit is judged and the choices it produces — owned by [./edges.md](./edges.md).
 
 ## Shell checks
