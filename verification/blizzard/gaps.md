@@ -426,9 +426,9 @@ store there. What stays unverified on Postgres:
 - **The host column added above the baseline.** The revision adding the nullable `hosts.urls` column is a
   `batch_alter_table` rebuild on SQLite and a native `ALTER` on Postgres. A hand run under
   `blizzard:manual-postgres-migrations` took it to head, down to base and up again, and walked it down and up over a
-  populated host row, which kept its `url` and read `NULL` in the new column. The local migration-fixture proof also
-  exercises populated host rows. The rebuild has never run over a `hosts` table that rows in other tables bind where
-  foreign keys are enforced.
+  populated host row, which kept its `url` and read `NULL` in the new column. The migration-fixture proof also exercises
+  populated host rows. The rebuild has never run over a `hosts` table that rows in other tables bind where foreign keys
+  are enforced.
 - **A live host name's uniqueness.** `HostRegistryStore.add` reads the tenant's live host names and inserts under the
   scoped write's tenant-row lock, so two adds of one name queue on that row. That the lock alone keeps a name unique
   among live hosts is unverified on Postgres; SQLite's writer lock serializes every add. A report reads the other live
@@ -508,9 +508,9 @@ unverified:
   to base, and up again, with matching head schemas. The shipped migration cases exercise individual revision paths;
   they do not repeat the full-chain head-to-base-to-head round trip on Postgres.
 
-The local `blizzard:postgres-migration-fixtures` proof exercises the shipped migration cases, including populated
-scenarios, on both backends; it does not race writers. `blizzard:postgres-uow-concurrency` proves the hub store alone.
-The counter and lease-row races above remain unverified by a repeatable Postgres runner method.
+The `blizzard:postgres-migration-fixtures` proof exercises the shipped migration cases, including populated scenarios,
+on both backends; it does not race writers. `blizzard:postgres-uow-concurrency` proves the hub store alone. The counter
+and lease-row races above remain unverified by a repeatable Postgres runner method.
 
 ## Hub actions' columns under Postgres
 
@@ -521,10 +521,10 @@ The first hub action revision adds `graph_nodes.action` and `graph_nodes.action_
   reached head, returned to base, and reached head again, with one translatable and one untranslatable hub row seeded at
   the first of the two revisions: the first came out carrying its script's action, the second keeping its `run:` in
   `legacy_run`.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof; the hand run above exercised two rows.
+- **What no tier repeats.** The hand run above, over its two seeded rows.
 
-`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
-for the hand-run scenario above.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends; it does not substitute for the
+hand-run scenario above.
 
 ## The flow tables under Postgres
 
@@ -534,23 +534,11 @@ The migration creating the flow tables creates `flows`, `flow_submissions`, `flo
 - **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
   store reached head at the revision, returned to base leaving only `alembic_version`, and reached head again. It then
   stepped down to the revision's parent, which left none of the six tables, and up to head once more.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof. No row was written through the tables in
-  the hand run, so its foreign keys did not meet a submission, a closure, or a turn on Postgres.
+- **What no tier repeats.** The hand run's walk down to base and back. The shipped migration cases write submissions and
+  turns on Postgres, but none writes a flow, a submission's flow, a closure, or a flow fact there.
 
-`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
-for the hand-run scenario above.
-
-## The hub-execution slot's drop under Postgres
-
-The migration dropping the hub-execution slot table drops the table, its tenant index and its rows; its downgrade
-recreates the table empty, with its index and both foreign keys.
-
-- **What a hand run reached.** On a throwaway Postgres 16 cluster under `blizzard:manual-postgres-migrations`, an empty
-  store reached head at the revision with no slot table, stepped down to the revision's parent leaving the table empty
-  with its primary key, its tenant index, and both foreign keys, and reached head again with the table gone.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
-
-`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends; it does not substitute for the
+hand-run scenario above.
 
 ## Landing-policy operator guidance
 
@@ -592,11 +580,12 @@ with its server default, filled in bounded pages, and tightened to `NOT NULL` ke
   Every row read `merge-on-checks` and `pending`, both columns read `NOT NULL` with their defaults, and a row inserted
   without either column read its default. A second step down kept every seeded row and dropped the four columns and both
   tables.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof. No row was written through the two new
-  tables in the hand run, so their foreign keys onto a link and a submission did not meet a row there.
+- **What no tier repeats.** The hand run above, over its 2,500 rows a table. The shipped migration cases write
+  `flow_submission_terms` rows on Postgres, but none writes `project_repository_positions`, so that table's foreign key
+  onto a link meets no row there.
 
-`blizzard:postgres-migration-fixtures` runs the shipped migration cases locally on both backends; it does not substitute
-for the hand-run scenario above.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends; it does not substitute for the
+hand-run scenario above.
 
 ## Routines' slug under Postgres
 
@@ -612,9 +601,10 @@ constraint swap are one `batch_alter_table` rebuild; on Postgres they are native
   constraint and index stood in place of the name's, the finding row was unchanged, and a second routine of an
   already-held slug was refused by the constraint. A step down after one routine was renamed restored the name
   constraint and index, dropped the column, and read every name as its slug, so the rename was the only loss.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
+- **What no tier repeats.** The hand run's fill over 2,500 rows, its walk down to base and back, and its refusal of a
+  second routine holding a taken slug.
 
-`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends.
 
 ## Cadences under Postgres
 
@@ -650,11 +640,11 @@ transactional, and identifiers stop at 63 characters.
 - **What no tier repeats.** No CI tier runs the invariant pass under Postgres, and none writes a credential, or a
   referrer's `credential_id`, through the credential routes there.
 
-The local `blizzard:postgres-migration-fixtures` proof covers the shipped migration cases on both backends; credential
-invariant route coverage remains separate.
+`blizzard:postgres-migration-fixtures` covers the shipped migration cases on both backends; credential invariant route
+coverage remains separate.
 
 The revision admitting GitHub App installation credentials changes no table. Its downgrade reads the credentials and
-refuses, naming each one and before any write, while a credential bound to `github.app-installation` exists. The local
+refuses, naming each one and before any write, while a credential bound to `github.app-installation` exists. The
 migration-fixture proof runs its colocated cases on Postgres. An operator-oriented hand run is
 `blizzard:manual-postgres-migrations`: take a Postgres store to head, write an App credential through `ConfigAuthoring`,
 and confirm the downgrade is refused naming it; then remove the credential by the direct store edit the refusal names,
@@ -679,9 +669,9 @@ same batch is native `ALTER`s.
   sources, with nothing written. Once the locator was changed by hand, the step down refilled every address from its
   forge, a null `web_base` included, read `forge_api_url` `NOT NULL` again, and restored both address-keyed constraints
   with the foreign keys dropped. A work source set back to no forge at the parent made the step up refuse, naming it.
-- **What no tier repeats.** No CI tier runs the local migration-fixture proof.
+- **What no tier repeats.** The hand run's crossing over 1,200 records of each kind, and its walk down to base and back.
 
-`blizzard:postgres-migration-fixtures` repeats the shipped migration cases locally on both backends.
+`blizzard:postgres-migration-fixtures` runs the shipped migration cases on both backends.
 
 ## The project lens is not an access boundary
 

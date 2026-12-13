@@ -175,6 +175,10 @@ in `tests/` and is never retired. Its helpers live in `tests/support/migrations/
   Colocated tests are test code: they are held to the standards of `tests/`, not of production, and never ship in the
   wheel. Helpers a colocated test shares with others live in a `tests/` support module; no colocated file imports
   another.
+- A new hub or runner migration case takes its store from the backend-selecting fixtures
+  (`tests/support/migrations/store_backends.py`), so it runs on every supported backend. A case that applies to one
+  backend says so with `migration_backend_only`, and one that opens no store with `migration_no_store`, each with a
+  reason; none leaves a backend out by skipping.
 
 **Why.** A revision's tests prove it once, while it is new; replaying them for every later run costs time and proves
 nothing the chain's head-equivalence checks do not. Beside the revision, the test is found with the file it proves, and
@@ -182,8 +186,9 @@ the filename alone says when it expires.
 
 **Detect.** The collection hook in `tests/support/suite_plugin.py`, registered by the repo-root `conftest.py` so it
 reaches every colocated directory, refuses a misnamed file or a stem with no sibling revision with a usage error naming
-the file (`tests/support/revision_age.py`, proven by `tests/guards/test_revision_age.py`). No check enforces that a
-reshaping revision has its test.
+the file (`tests/support/revision_age.py`, proven by `tests/guards/test_revision_age.py`). The census of
+`blizzard:postgres-migration-fixtures` fails a case that misses a backend it claims, carries an exception without a
+reason, or is skipped. No check enforces that a reshaping revision has its test.
 
 **Do.** The exemplar's hub migration test, beside its revision under the same stem
 ([../../exemplars/index.md](../../exemplars/index.md)).

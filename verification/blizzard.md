@@ -135,7 +135,8 @@ Detail: [`commands/packaging.md`](./blizzard/commands/packaging.md), which also 
 `blizzard:gate-full`; `blizzard:journey` is in [`commands/journey.md`](./blizzard/commands/journey.md), and
 `blizzard:rehearsal` and `blizzard:store-baseline` in [`commands/rehearsal.md`](./blizzard/commands/rehearsal.md). CI
 runs `blizzard:journey`, `blizzard:image-smoke`, and `blizzard:compose-smoke` on every pull request, and
-`blizzard:rehearsal` and `blizzard:store-baseline` only on the changes their detail names.
+`blizzard:rehearsal`, `blizzard:store-baseline`, and `blizzard:postgres-migration-fixtures` only on the changes their
+detail names.
 
 | Method                      | Command                                                          |
 | --------------------------- | ---------------------------------------------------------------- |
