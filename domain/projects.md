@@ -103,10 +103,13 @@ Each credential acts as one authority on its forge, and no two credentials of a 
 retired ones included. Every record acting as an authority shares its allowance of forge calls, and the repositories
 acting as it land their writes one at a time.
 
-A forge holds back a share of that allowance from its less important callers: those that watch, and, after them, those
-that sweep. Unset, a fifth is held from watching and two fifths from sweeping, and an operator may move either share for
-each forge. A write is refused when it puts a share outside nought to a hundred percent, or leaves the share held from
-sweeping below the share held from watching, an unset share judged at its default; the latter refusal names both.
+A forge holds back a share of that allowance from its less important callers, those that watch and those that sweep,
+each its own share. Such a caller is held back once no more than its share remains, and waits for the allowance to
+reset; a caller that lands spends while any remains. Sweeping callers, whose share is never the smaller, are held back
+no later than watching ones. Unset, a fifth is held from watching and two fifths from sweeping, and an operator may move
+either share for each forge. A write is refused when it puts a share outside nought to a hundred percent, or leaves the
+share held from sweeping below the share held from watching, an unset share judged at its default; the latter refusal
+names both.
 
 A credential an enabled source or repository names is never retired from under it: the retire is refused, naming each
 such record, until they are retired or name another credential. An enabled record likewise never names a credential that
