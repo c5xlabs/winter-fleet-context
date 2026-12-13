@@ -45,8 +45,13 @@ Per-chunk pause is a third independent lever: it interrupts the target chunk's i
 of that interrupt, while keeping its claim — detach's counterpart, the lever that retains the route. Which statuses
 admit a pause, what survives one, and how resume recovers it are owned by [../work/statuses.md](../work/statuses.md)
 (`paused`); resume respawns a parked agent session under its unchanged session id. Shell work has no session: pause
-cancels the active command, and [shell recovery](./fencing.md#shell-attempts) governs retry or delivery on resume. A
-paused chunk starts no worker by any path: a step the hub applied into a next node, or a pending requeue, holds the
+cancels the active command, and [shell recovery](./fencing.md#shell-attempts) governs retry or delivery on resume.
+
+An interrupted worker is given a bounded wait to finish before it is killed. A runner host's graceful shutdown gives the
+workers it interrupts that same wait, one allowance shared across a runner's workers. The operator sets the wait for the
+whole host, and a host that sets none allows one minute.
+
+A paused chunk starts no worker by any path: a step the hub applied into a next node, or a pending requeue, holds the
 binding instead, and the node is entered once the pause lifts.
 
 Pause does not freeze the chunk: an operator restart recorded while paused still mints its own epoch, and resume then
