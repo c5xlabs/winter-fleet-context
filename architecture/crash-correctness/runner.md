@@ -293,7 +293,7 @@ and to any in-flight elicitation's, then the durable park, which names that elic
 `pause.after-interrupt.before-park` covers the one window there; recovery re-runs `park_paused`, whose guarded interrupt
 re-signals only a still-live owned group. Completing the teardown is `DormantSession.on_unpause`'s first act
 (`blizzard/src/blizzard/runner/lifecycle/dormant.py`), on every tick the park is open: a group still alive within
-`SHUTDOWN_DRAIN_DEADLINE` of `parked_at` is left alone, one alive past it is SIGKILLed, and a named elicitation that has
+`shutdown_drain_seconds` of `parked_at` is left alone, one alive past it is SIGKILLed, and a named elicitation that has
 exited has usage recorded when its harness resolves, then is cleared and its files swept. The recorder can book both
 worker and judge usage, each replaying under its `(lease, generation, kind)` key. A crash before the clear leaves the
 record standing for the next tick to replay the usage and clear it. The deadline is read off the durable `parked_at`, so
