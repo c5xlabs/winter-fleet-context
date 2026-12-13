@@ -68,11 +68,11 @@ acts with a credential or secret that is unknown, missing, or retired (`reposito
 failure choice and records a node-step failure log, but no event-log row: this refusal is not an event kind in the
 closed vocabulary above.
 
-A hub step whose visit's last three turns, not counting `interrupted` ones, all ended `cut-off` takes no fourth: its
-next turn escalates the chunk with the cause `hub-action-stuck`, naming the action and the bound, and the escalation
-surfaces as `needs-human` rather than as an event kind of its own. A turn cut off building its visit counts toward the
-three too. A run of `hub-action-overran` events, or of `turn-interrupted` events naming the build bound, is what an
-operator sees before it.
+A hub step whose visit's last `node_defaults.stuck_after` turns — a hub setting, three by default — not counting
+`interrupted` ones, all ended `cut-off` takes no more: its next turn escalates the chunk with the cause
+`hub-action-stuck`, naming the action, the bound, and the threshold, and the escalation surfaces as `needs-human` rather
+than as an event kind of its own. A turn cut off building its visit counts toward the threshold too. A run of
+`hub-action-overran` events, or of `turn-interrupted` events naming the build bound, is what an operator sees before it.
 
 An escalation ([./humans/escalation.md](./humans/escalation.md)) remains its own fact under its own supersession rule;
 the log does not re-model it — every currently-open escalation projects as a `needs-human` critical event, one row in
