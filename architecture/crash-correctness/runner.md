@@ -475,8 +475,8 @@ records through its first registered runner with an open scope's attempt handle 
 that runner's bound connections — whose report lands in that runner's `outbound_buffer`. If no such runner exists it
 records no attempt; a registered host opens one host unit and records the attempt row through
 `ExternalUsageStore.record_attempt_sample` and its report through `HostLaneStore.enqueue_host_report`, which lands in
-`host_outbound_buffer`. Both are **no-window** writes: a `kill -9` commits the attempt and its report or
-neither, and the next pass re-samples a slug whose attempt did not commit.
+`host_outbound_buffer`. Both are **no-window** writes: a `kill -9` commits the attempt and its report or neither, and
+the next pass re-samples a slug whose attempt did not commit.
 
 ## The host's lane
 
