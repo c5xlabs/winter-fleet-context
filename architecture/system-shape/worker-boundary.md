@@ -35,9 +35,21 @@ the tool profile plus the per-spawn identity variables (`BLIZZARD_LEASE_ID`, the
 tracing exporter). Any other per-launch variable is an explicit `adding(...)` on the profile value. A tool that needs a
 daemon variable is named in `env_passthrough`.
 
+The worker profile alone also takes the worker-only layer, `AllowlistedEnv.worker_overlay()`: the `[worker] env_file`
+values, then `[worker] env` over them. `SessionEnvironment.capture` reads it once per worker launch and carries it as
+`overlay`, so `worker()` applies it and `tool()` does not — `git`, checks, and probes never see it, and a running
+session keeps the values it launched with. Neither source may state a name the runner writes into a worker itself: the
+refused set is the union of the writing layers, each imported from the module that writes it (`PATH`, the worker shell,
+OpenCode's config names, the trace carrier, the receiver telemetry names, and the `BLIZZARD_*` and `WINTER_OTEL_*`
+families), plus the `ANTHROPIC_MODEL` family. A refused name in `env` is a refused write; an unreadable `env_file`, or a
+refused name in it, fails the launch naming the file and line. While runner tracing is on, an `OTEL_*` name in the layer
+is dropped with a warning at launch; `env_passthrough` drops `OTEL_*` and `ANTHROPIC_MODEL` family names with a startup
+warning.
+
 **Don't.** `env=os.environ`, or a bare `env=dict(os.environ)` — either hands the child the host's token
 (`BZ_HOST_TOKEN`), the host's key (`BZ_HOST_SECRET_KEY`), and every other daemon secret. Don't give a tool child the
-worker profile: it carries the lease token a tool has no use for.
+worker profile: it carries the lease token and the worker-only layer a tool has no use for. Don't restate a refused name
+as a literal list beside the module that writes it.
 
 ## Every child launches through one seam (`bzh:runner-child-launch`)
 
