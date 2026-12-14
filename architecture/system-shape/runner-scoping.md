@@ -79,16 +79,15 @@ answer.
 **Exception.** Four cross-kind writes are admitted. `record_external_usage_attempt` (`host_external_usage_store.py`)
 writes a usage sample, a host row, and its outbound report, a runner row, in one transaction. Its host statement is
 authored in that host module and its outbound row is built through the runner builders, so the outbound row is stamped
-like any other. A runner transfer's copy writes the moving runner's rows and the source's host rows on one destination
-transaction, through one handle that carries no `Connection` to the domain: the runner half is built by the transfer
-adapter's binding, and the host half by three host members, each through its own `*_locked` method on the handle: the
-`host_ingests` member (`host_ingest_store.py`), which merges the host rows by each table's declared treatment and
-records an ingest, the `hosted_runners` member (`host_hosted_runner_store.py`), which hosts the moving runner, and the
-`hub_tokens` member (`host_hub_token_store.py`), which writes the moving runner's hub token, sealed under the
-destination's key, insert-where-absent; none imports another, and none names the other kind's tables. The transfer's
-removal deletes the moving runner's rows from the source with its hosting and token on one source transaction, through
-the `hosted_runners` and `hub_tokens` members' `*_locked` methods on one handle. A runner admission
-(`HostedRunnerService._add` in `blizzard/src/blizzard/runner/hosting/service.py`, and `RunnerJoin.record` in
+like any other. `RunnerMove` (`blizzard/src/blizzard/runner/transfer/moving.py`) opens one offline read unit on the
+source and one offline write unit on the destination. The bound transfer adapter and the source's `host_ingests` member
+read with the same source token. The adapter writes the moving runner's rows through the runner builders. Three host
+members share its destination token: `host_ingests` merges host rows by each table's declared treatment and records the
+ingest, `hosted_runners` hosts the runner, and `hub_tokens` inserts its token sealed under the destination's key if
+absent. Removal uses one offline write unit on the source: the bound adapter deletes the runner's rows, then
+`hub_tokens` and `hosted_runners` drop its token and hosting when it leaves the host. No adapter imports a sibling or
+names the other kind's tables. A runner admission (`HostedRunnerService._add` in
+`blizzard/src/blizzard/runner/hosting/service.py`, and `RunnerJoin.record` in
 `blizzard/src/blizzard/runner/hosting/join.py`) writes one runner's identity row with its hosting on one transaction:
 the full add writes the identity, the first settings revision, the hosted row, the `added` fact and the sealed token,
 and `init`'s join writes the identity and its hosting. Each opens one host unit declaring `hosting_lock()` and the
