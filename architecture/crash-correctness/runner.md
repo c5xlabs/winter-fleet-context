@@ -473,8 +473,9 @@ gates on the newest attempt's cadence or an early trigger, samples, and records 
 transaction. Which lane is `ExternalUsageAttemptLane`'s rule, beside the pass in `runner/usage/`. An unregistered host
 records through its first registered runner with an open scope's attempt handle — `record_external_usage_attempt` over
 that runner's bound connections — whose report lands in that runner's `outbound_buffer`. If no such runner exists it
-records no attempt; a registered host records through `HostLaneStore.record_host_external_usage_attempt`, whose report
-lands in `host_outbound_buffer`. Both are **no-window** writes: a `kill -9` commits the attempt and its report or
+records no attempt; a registered host opens one host unit and records the attempt row through
+`ExternalUsageStore.record_attempt_sample` and its report through `HostLaneStore.enqueue_host_report`, which lands in
+`host_outbound_buffer`. Both are **no-window** writes: a `kill -9` commits the attempt and its report or
 neither, and the next pass re-samples a slug whose attempt did not commit.
 
 ## The host's lane
