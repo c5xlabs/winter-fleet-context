@@ -46,6 +46,13 @@ The facets:
   lease behind its subscription's floor instead ([../execution/throttling.md](../execution/throttling.md)). Omitting
   `retries:` does not lift the bound: the runner takes its retry budget setting (default two retries) at lease mint, so
   every other failure is budgeted whether or not the graph authored one.
+- **`time_limit_seconds`** — a runner node's bound, in positive whole seconds, on how long one attempt may run on the
+  wall clock from its lease mint. An attempt past its bound fails and spends the node's `retries` budget like any other
+  failure. The clock runs on while the attempt waits — on an open ask, a takeover or pause, a usage limit, an overload
+  backoff, or runner downtime — so a session resumed or found running past its bound fails on the runner's next pass,
+  even where the wait itself consumed no budget. Omitting it takes the runner's time limit setting at lease mint, and
+  with that unset an attempt has no bound. Mint refuses it on a hub-executed node, on a shell node, and at zero or
+  below.
 - **`judgement`** — how the exit is judged and the choices it produces — owned by [./edges.md](./edges.md).
 
 ## Shell checks
@@ -58,9 +65,10 @@ limit. Minting needs neither a matching definition nor an available runner. The 
 the [two outcomes](./edges.md#shell-outcomes). Its sole output is the implicit
 [check report](../artifacts/series.md#shell-reports).
 
-The node accepts no `prompt`, `session`, `checks_cwd` or `produces`, no judgement prompt or `requires_checks`, and no
-hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`, `park_poll_floor_seconds`,
-`action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no session may resume from it.
+The node accepts no `prompt`, `session`, `checks_cwd` or `produces`, no judgement prompt or `requires_checks`, no
+`time_limit_seconds`, and no hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`,
+`park_poll_floor_seconds`, `action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no session may
+resume from it.
 
 The runner checks the chunk's actual edits in its first held environment. Repository commands start at their worktree
 roots and workspace commands at the environment root. The runner determines eligibility before any command runs:

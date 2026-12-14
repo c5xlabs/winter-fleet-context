@@ -15,13 +15,13 @@ sets it. Effective paused is the OR of the two brakes, each cleared only where i
 
 The fleet's brake stops new claims and nothing else: a chunk already in flight runs to completion. The runner's own
 brake also starts no process at all — no next attempt, no judgement, no resume of a dormant session — so an in-flight
-chunk halts at its next step boundary, and neither a stalled worker's reap nor an exhausted attempt's escalation fires
-until it lifts; nor does a refused launch's version escalation, since under that brake no launch is attempted to be
-refused. Two things still happen under it. A lease minted but never spawned is reaped: it is crash residue with no live
-work behind it. And an operator restart that fences out a worker is honored at once, unless a per-chunk pause holds the
-chunk ([Per-chunk pause](#per-chunk-pause)): the displaced worker, already at a stale epoch, is killed and its attempt
-closed, and only the re-entry into the moved node waits for the brake to lift — as does a restart-resume after downtime,
-which preempts a fenced-out session rather than waking it.
+chunk halts at its next step boundary, and neither a stalled worker's reap, nor the reap of a worker past its time
+limit, nor an exhausted attempt's escalation fires until it lifts; nor does a refused launch's version escalation, since
+under that brake no launch is attempted to be refused. Two things still happen under it. A lease minted but never
+spawned is reaped: it is crash residue with no live work behind it. And an operator restart that fences out a worker is
+honored at once, unless a per-chunk pause holds the chunk ([Per-chunk pause](#per-chunk-pause)): the displaced worker,
+already at a stale epoch, is killed and its attempt closed, and only the re-entry into the moved node waits for the
+brake to lift — as does a restart-resume after downtime, which preempts a fenced-out session rather than waking it.
 
 The hub refuses a registry-paused runner's claim outright — a distinct `403` denial, not the `409` of a lost
 exactly-once claim race — enforced hub-side whether or not the runner has mirrored the flag.
@@ -53,6 +53,9 @@ whole host, and a host that sets none allows one minute.
 
 A paused chunk starts no worker by any path: a step the hub applied into a next node, or a pending requeue, holds the
 binding instead, and the node is entered once the pause lifts.
+
+A per-chunk pause does not stop an attempt's time limit, which runs on the wall clock from the lease's mint: a session
+resumed past its limit is reaped ([./recovery.md](./recovery.md#reap)).
 
 Pause does not freeze the chunk: an operator restart recorded while paused still mints its own epoch, and resume then
 re-enters the moved node instead of the parked session ([../work/restart.md](../work/restart.md)). The pause outranks

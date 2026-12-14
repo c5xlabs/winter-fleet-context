@@ -3,8 +3,10 @@
 A worker needing input mid-step asks a durable question; the chunk parks `waiting_on_human` until someone answers. Spoke
 of the human-entry hub, [../humans.md](../humans.md).
 
-A question is free-form or carries options, which a board or bot renders as buttons. The reap clock stops while a
-question is open and restarts when the answer's resume runs.
+A question is free-form or carries options, which a board or bot renders as buttons. The stall clock stops while a
+question is open and restarts when the answer's resume runs. An attempt's time limit does not stop: a parked attempt is
+never reaped while its question is open, but a session resumed after its limit has passed is reaped on the runner's next
+pass.
 
 A worker may ask on any lease still open, an attempt parked or backing off included. While the runner is recovering or
 releasing the chunk's environment binding, an ask is refused, for a reason distinct from a closed lease. An ask is
