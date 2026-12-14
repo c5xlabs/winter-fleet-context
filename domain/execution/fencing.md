@@ -13,10 +13,10 @@ lease's current execution is running keeps it alive too: evidence from an earlie
 session, or an answer that cannot tell renews nothing, and once evidence stops the lease ages out as before. A running
 attempt silent for longer than the host's hung cutoff, an hour unless configured, counts its worker as hung: the runner
 ends that attempt as a failed one, to be retried or escalated. An attempt parked on a human, held by a takeover, or
-whose worker has exited is not judged this way. A host refuses a cutoff of a day or more, keeping the cutoff inside the
-day of heartbeat history it retains. Liveness is not progress — an execution observed alive but making no progress is
-warned about once per stall, never stopped for it. A hub-executed node has no session; the hub mints its lease itself,
-in the same write as the exit it records.
+whose worker has exited is not judged this way. A host refuses a cutoff that does not fall inside the heartbeat history
+it retains ([../operations.md](../operations.md) §Local retention). Liveness is not progress — an execution observed
+alive but making no progress is warned about once per stall, never stopped for it. A hub-executed node has no session;
+the hub mints its lease itself, in the same write as the exit it records.
 
 Each lease mints a fresh epoch, a counter that only rises across a chunk's attempts; the epoch is the fence every
 state-advancing write is checked against.
