@@ -48,8 +48,11 @@ The facets:
   every other failure is budgeted whether or not the graph authored one.
 - **`time_limit_seconds`** — a runner node's bound, in positive whole seconds, on how long one attempt may run on the
   wall clock from its lease mint. An attempt past its bound fails and spends the node's `retries` budget like any other
-  failure. Omitting it takes the runner's time limit setting at lease mint, and with that unset an attempt has no bound.
-  Mint refuses it on a hub-executed node, on a shell node, and at zero or below.
+  failure. The clock runs on while the attempt waits — on an open ask, a takeover or pause, a usage limit, an overload
+  backoff, or runner downtime — so a session resumed or found running past its bound fails on the runner's next pass,
+  even where the wait itself consumed no budget. Omitting it takes the runner's time limit setting at lease mint, and
+  with that unset an attempt has no bound. Mint refuses it on a hub-executed node, on a shell node, and at zero or
+  below.
 - **`judgement`** — how the exit is judged and the choices it produces — owned by [./edges.md](./edges.md).
 
 ## Shell checks

@@ -18,7 +18,7 @@ Parent: [./index.md](./index.md).
 ## The two parked conditions
 
 [./work/statuses.md](./work/statuses.md) owns the meanings and derivation of `waiting_on_human` and `needs_human`.
-[./execution.md](./execution.md) owns the lease kept dormant while a chunk parks and the reap clock these entries stop.
+[./execution.md](./execution.md) owns the lease kept dormant while a chunk parks and the stall clock these entries stop.
 
 ## Posture
 
