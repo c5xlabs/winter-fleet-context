@@ -259,8 +259,9 @@ fail the attempt if past it. The write earns **no window at all**: its halves ar
 record's own read path already treats an unset pid as "not yet running" rather than as evidence a process must exist, so
 nothing downstream needs the two writes to have landed atomically. The one cost a crash in this gap can add is one extra
 wasted relaunch attempt should the killed process have actually started before the crash — bounded by the same staleness
-threshold (`ELICITATION_STALENESS_THRESHOLD`, 15 minutes) every ordinary relaunch already accepts, and never durable in
-consequence since the orphaned attempt's own output file is simply never read once a newer `output_path` supersedes it.
+threshold (`runner[].judgement.verdict_stale_after_seconds`, 15 minutes by default) every ordinary relaunch already
+accepts, and never durable in consequence since the orphaned attempt's own output file is simply never read once a newer
+`output_path` supersedes it.
 
 ## The elicitation-clear-after-collect ordering
 
