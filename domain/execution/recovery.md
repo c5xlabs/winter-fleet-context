@@ -6,7 +6,11 @@ What happens when a lease expires, an attempt is exhausted, or a chunk must chan
 ## Reap
 
 Reap expires a lease with no live work behind it: one minted but never spawned, or one whose worker is alive but no
-longer beating. It ends the attempt — retry, or escalation on exhaustion
+longer beating. It also expires a lease whose live worker has run past the attempt's time limit, measured on the wall
+clock from the lease's mint, however recently that worker beat; a lease both past its limit and no longer beating is
+reaped once, for the limit, and the failure names the limit. A lease with no limit is never reaped for its age. The
+limit is the node's `time_limit_seconds`, else the runner's setting for nodes that omit it, fixed when the lease is
+minted, so a changed setting reaches only later leases. Reap ends the attempt — retry, or escalation on exhaustion
 ([../humans/escalation.md](../humans/escalation.md)) — never by itself the chunk's tenure or environments.
 
 A worker that has exited is never reaped: its exit is its done declaration, and judging it belongs to the step that
