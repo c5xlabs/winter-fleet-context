@@ -88,16 +88,16 @@ records an ingest, the `hosted_runners` member (`host_hosted_runner_store.py`), 
 destination's key, insert-where-absent; none imports another, and none names the other kind's tables. The transfer's
 removal deletes the moving runner's rows from the source with its hosting and token on one source transaction, through
 the `hosted_runners` and `hub_tokens` members' `*_locked` methods on one handle. A runner admission
-(`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`) writes one runner's identity row with its
-hosting on one transaction: the full add writes the identity, the first settings revision, the hosted row, the `added`
-fact and the sealed token, and `init`'s join writes the identity and its hosting. It opens the transaction on
-connections bound to the admitted runner and hands it, as one handle, to each member's own `*_locked` method: the
-identity and settings stores for its runner half, and the `hosted_runners` and `hub_tokens` members for its host half;
-no method takes a runner id. A runner host's settings apply
-(`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py`) writes the host settings record, host
-records and per-runner settings in one unit of work: it opens the transaction and hands it, as one handle, to the host
-settings record's, the host record stores' and each runner's settings store's own `*_locked` methods, and names no table
-itself.
+(`HostedRunnerService._add` in `blizzard/src/blizzard/runner/hosting/service.py`, and `RunnerJoin.record` in
+`blizzard/src/blizzard/runner/hosting/join.py`) writes one runner's identity row with its hosting on one transaction:
+the full add writes the identity, the first settings revision, the hosted row, the `added` fact and the sealed token,
+and `init`'s join writes the identity and its hosting. Each opens one host unit declaring `hosting_lock()` and the
+admitted runner's lock and hands it, as one handle, to each member's own `*_locked` method: the identity and settings
+stores for its runner half, and the `hosted_runners` and `hub_tokens` members for its host half; no method takes a
+runner id. A runner host's settings apply (`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py`)
+writes the host settings record, host records and per-runner settings in one unit of work: it opens the transaction and
+hands it, as one handle, to the host settings record's, the host record stores' and each runner's settings store's own
+`*_locked` methods, and names no table itself.
 
 **Scope.** The runner-unscoped mark itself — `RUNNER_UNSCOPED_OPTION`, or the `blizzard_runner_unscoped` string it
 stands for — appears only in `runner/store/scoped.py`, the guard, the exempt member's module, and runner migrations.

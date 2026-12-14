@@ -600,10 +600,10 @@ cursor, never a corpus it would rescan to find nothing changed.
 
 The store's `runner_identity` row records a runner the store hosts: the name and tenant the hub last answered for it. A
 runner's admission writes it with its hosting on one transaction — the full add, and `init`'s join, recorded under the
-`cli` door and the `init` actor (`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`): `runner init`
-writes it through `RunnerAdmissionStore.record_joined`. Two callers refresh it, both through
-`RunnerIdentityStore.record_runner_identity` (`blizzard/src/blizzard/runner/store/internal/identity_store.py`):
-`Registration.run` (`blizzard/src/blizzard/runner/lifecycle/registration.py`) and `IdentityCheck.run`
+`cli` door and the `init` actor (`blizzard/src/blizzard/runner/hosting/join.py`): `runner init` writes it through
+`RunnerJoin.record`. Two callers refresh it, both through `RunnerIdentityStore.record_runner_identity`
+(`blizzard/src/blizzard/runner/store/internal/identity_store.py`): `Registration.run`
+(`blizzard/src/blizzard/runner/lifecycle/registration.py`) and `IdentityCheck.run`
 (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`). None adopts an id: the store is bound to the hosted
 runner's id before anything runs, and the write refuses an identity naming another runner (`RunnerAlreadyBound`).
 Registration refreshes the name and tenant under the configured id, and a reply naming another runner writes nothing and
@@ -809,8 +809,8 @@ again. A `[[runner]]` naming a retired runner is not hosted again: the seed warn
 readies the host's sealing key before it reaches the hub, so a key that cannot seal stops init with nothing added.
 `RunnerBootstrap.join` (`blizzard/src/blizzard/runner/hub/bootstrap.py`) adds the runner at the hub, which commits the
 new registration and its token hash before answering, and carries the issued token back. Init then seals it as the
-runner's `runner_hub_tokens` row in the transaction that records its identity row and hosting
-(`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`), so the store holds all three or none.
+runner's `runner_hub_tokens` row in the transaction that records its identity row and hosting (`RunnerJoin.record`,
+`blizzard/src/blizzard/runner/hosting/join.py`), so the store holds all three or none.
 
 A store belongs to the runner that wrote it, so a runner added in place of another never inherits its store. Under
 `--allow-readd` with a token the hub does not know, `join` sets the store aside through `IRunnerStoreAside.set_aside`
@@ -831,11 +831,11 @@ and claims nothing, and re-running init adds the runner afresh. No crash point s
 `HostedRunnerService.add` (`blizzard/src/blizzard/runner/hosting/service.py`) judges the runner's name, projects and
 settings before the hub is asked, then readies the host's sealing key, so a key that cannot seal refuses the add with
 nothing minted, then mints the runner at the hub under the host's token, then writes its identity, first settings
-revision, hosted row, `added` fact and sealed token in one admission transaction
-(`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`); a running host starts it at its next tick.
-Two armed crash points bracket the rows. `hostrunner.add.after-mint.before-rows` falls after the hub's mint and before
-the transaction. `hostrunner.add.after-rows.before-start` falls after it commits and before the host starts the runner:
-a `kill -9` there leaves the runner hosted, and the next boot or tick starts it.
+revision, hosted row, `added` fact and sealed token in one admission transaction (`HostedRunnerService._add`, under
+`hosting_lock()` and the runner's own lock); a running host starts it at its next tick. Two armed crash points bracket
+the rows. `hostrunner.add.after-mint.before-rows` falls after the hub's mint and before the transaction.
+`hostrunner.add.after-rows.before-start` falls after it commits and before the host starts the runner: a `kill -9` there
+leaves the runner hosted, and the next boot or tick starts it.
 
 The window between the mint and the rows is a **real window**, and its loss is **accepted** and named. The hub mints the
 runner's id, so the mint and the rows cannot share a transaction. A `kill -9` inside it leaves the hub holding a runner
