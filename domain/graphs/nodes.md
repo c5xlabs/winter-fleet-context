@@ -21,7 +21,9 @@ The facets:
   lands ([../work/restart.md](../work/restart.md)).
 - **`executor`** — names who runs the steps: a runner (the default) or the hub. A hub-executed node names an `action:`,
   one of the hub's own catalogued actions, and passes it arguments through `with:`, each one value or a list. It takes
-  no agent turn, and a delivery node is just this shape. `bzh:hub-node-action-shape`
+  no agent turn, and a delivery node is just this shape. A hub-executed node may set `stuck_after`,
+  `park_poll_floor_seconds`, and `action_timeout_seconds`, each a positive number winning over the hub setting it stands
+  in for; a runner node may set none of them. `bzh:hub-node-action-shape`
   ([../../standards/hub-nodes/action-shape.md](../../standards/hub-nodes/action-shape.md)) owns how validation holds
   such a node's `action:`, `with:`, worker-only fields, and answers.
 - **`mode`** — runner only. Omission and `agent` mean the same thing, including for graph identity. `shell` runs
@@ -57,8 +59,8 @@ the [two outcomes](./edges.md#shell-outcomes). Its sole output is the implicit
 [check report](../artifacts/series.md#shell-reports).
 
 The node accepts no `prompt`, `session`, `checks_cwd` or `produces`, no judgement prompt or `requires_checks`, and no
-hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`). An edge cannot add an arrival prompt to it, and
-no session may resume from it.
+hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`, `park_poll_floor_seconds`,
+`action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no session may resume from it.
 
 The runner checks the chunk's actual edits in its first held environment. Repository commands start at their worktree
 roots and workspace commands at the environment root. The runner determines eligibility before any command runs:
