@@ -37,7 +37,7 @@ Every escalation records its cause, from a closed vocabulary, and a short detail
 | a migrating choice's target graph fails to resolve (hub-authored)                                                                                             | `migration-target-unresolvable` |
 | a [shell handoff](../graphs/edges.md#shell-outcomes) would lose the workspace or retain an incompatible holder (hub-authored)                                 | `shell-handoff-refused`         |
 | a worker's taken choice or a gate's resolved choice targets the reserved `escalate` (hub-authored)                                                            | `escalate-choice`               |
-| a hub step's last three turns were all cut off at their deadline (hub-authored)                                                                               | `hub-action-stuck`              |
+| as many of a hub step's turns in a row as its stuck threshold were cut off at their deadline (hub-authored)                                                   | `hub-action-stuck`              |
 | a hub node names no action its hub knows — a stored `run:` no migration could translate (hub-authored)                                                        | `hub-action-missing`            |
 | a hub node's outcome has no edge its graph authors (hub-authored)                                                                                             | `unroutable-outcome`            |
 | a repository's forge refuses its credential, diagnosed by `forge-auth-refused` and [recovered by a check and a requeue](#a-refused-credential) (hub-authored) | `forge-auth`                    |
