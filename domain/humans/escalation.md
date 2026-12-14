@@ -85,7 +85,7 @@ Three things near a refused credential are not this escalation:
 
 - **Access the hub renews itself.** A managed token the forge rejects as invalid is obtained afresh and the call sent
   once more; only a rejection of the fresh one escalates. Every other refusal escalates at once. The exception to both
-  is the forge refusing the one re-run of a check failure inherited from the base branch: even a rejected fresh token
+  is the forge refusing a re-run of a check failure inherited from the base branch: even a rejected fresh token
   escalates nothing there. The hub logs the refusal and the step routes `failure`.
 - **A credential the forge accepts but that cannot do the work.** A repository the credential cannot see escalates
   `forge-config`, and access lacking a capability the landing needs escalates `forge-capability-missing`.

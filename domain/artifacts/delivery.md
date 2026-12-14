@@ -60,6 +60,11 @@ worker node's judgement ([edges](../graphs/edges.md)).
   a reason no one repository owns — a silent forge, a land error, a refused visit. A poll timeout's findings open with
   the time waited, then say no check failed only when that is what the pass read, else which checks are red or that no
   check state was read.
+- **An inherited failure is re-run a bounded number of times.** A check that fails on a change's head and also fails on
+  its base branch is not the change's defect. Once every check on the head has concluded, landing asks the forge to
+  re-run it, up to the node's `ci_reruns` times for that check on that head — the hub setting `node_defaults.ci_reruns`,
+  one by default, where the node sets none — and `0` re-runs nothing. A check still red after the last re-run ends the
+  visit with the `inherited-failure` answer; one the forge refuses to re-run is `check-inherited`.
 - **No code to land.** An empty commit set completes without a landing. A submitted repository resolves without a merge
   only when its submitted commit is proven contained in the intended base and its current branch and head are safe; an
   unreadable or refused comparison is not proof. Its durable no-code evidence matches the current declaration, so replay
