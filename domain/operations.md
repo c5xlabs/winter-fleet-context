@@ -157,6 +157,17 @@ An operator can have the record told again, or reflected elsewhere, without chan
   label it carries cleared once; only a retired source whose credentials are also retired keeps its labels, with nothing
   left to clear them through. A hub that never annotated a source never clears it.
 
+## Local retention
+
+A runner host keeps its own sent results, worker heartbeats, execution observations, subscription usage samples, and
+credential renewal claims only for the window its operator sets for each. A window only says how old a row must be
+before it may go: a row that still answers a question — a lease's newest heartbeat, a result not yet sent or one ahead
+of it, a submission whose lease is still open — stays at any width.
+
+The heartbeat window must outlast the host's hung cutoff, since a worker is judged hung on the heartbeats inside that
+cutoff. A host file or settings write that puts `retention.heartbeat_days` at or below `workers.hung_after_seconds` is
+refused, naming both keys.
+
 ## See also
 
 - [./work.md](./work.md) — the transitions and statuses the activity feed reconstructs from.
