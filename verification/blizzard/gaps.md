@@ -444,29 +444,20 @@ leave this entry in the change that adds a case racing its mechanism on the migr
 revisions up and down over populated, key-bound rows on Postgres. The host-key bullet narrows when a method runs an
 adoption or a host retire through `HostRegistryStore` there, and leaves once both have run.
 
-## Runner settings under Postgres
-
-Runner and host settings seed, revision-conditioned writes, history and spawn metadata have SQLite coverage. On
-Postgres, `blizzard:postgres-migration-fixtures` runs the migration cases with their seeded scenarios. In particular,
-the revision compare-and-set and its history transaction, and the host record's serialization on its single row, have
-not been proven under Postgres concurrency.
-
 ## The runner store under Postgres
 
 The runner store runs on SQLite or Postgres by configuration (`bzh:sql-portable`), and every tier runs it on SQLite, so
 its runner key and counters hold there by construction. `blizzard:store-baseline` builds the runner baseline from an
 empty Postgres store and holds it to `contracts/store/runner.json`; what that proof,
-`blizzard:postgres-migration-fixtures`, and the hand runs under `blizzard:manual-postgres-runner-migrations` leave
-unverified:
+`blizzard:postgres-migration-fixtures`, `blizzard:postgres-runner-uow-concurrency`, and the hand runs under
+`blizzard:manual-postgres-runner-migrations` leave unverified:
 
-- **The counter allocation.** `insert_outbox_rows` (`src/blizzard/runner/store/internal/base.py`) advances a runner's
-  lane under READ COMMITTED by the number of rows it inserts, seeding a new lane's counter at that count; the one-row
-  `insert_outbox_row` wraps it. Eight threads racing the first allocation of a new runner's lane one row at a time were
-  issued `1` through `8`, with the counter at `8` and the invariants holding. A hand run on Postgres 16 then raced eight
-  threads on the first allocation of another new lane with three rows each through `insert_outbox_rows`: each was issued
-  a contiguous run, the eight runs covered `1` through `24` without overlap, the counter stood at `24`, and the
-  invariants held. On a seeded lane, a one-row write took the seq above the counter, and a five-row run took the next
-  five. No repeatable method runs either race.
+- **The multi-row counter allocation.** `insert_outbox_rows` (`src/blizzard/runner/store/internal/base.py`) advances a
+  runner's lane under READ COMMITTED by the number of rows it inserts, seeding a new lane's counter at that count.
+  `blizzard:postgres-runner-uow-concurrency` races one-row first allocations only. A hand run on Postgres 16 raced eight
+  threads on the first allocation of a new lane with three rows each: each was issued a contiguous run, the eight runs
+  covered `1` through `24` without overlap, the counter stood at `24`, and the invariants held. On a seeded lane, a
+  five-row run took the next five. No repeatable method races a multi-row run.
 - **The usage-limit floor tables.** The revision creating the empty `subscription_usage_limits`,
   `subscription_floor_clears`, `runner_usage_limits`, and `runner_floor_clears` tables, whose downgrade drops them,
   creates four tables of portable column types and writes no data; application writes through them remain distinct from
@@ -477,19 +468,11 @@ unverified:
   same-instant ties across all three closure pairs, upgraded it, and found every held binding, open park and pending
   requeue unchanged, each counter at its runner's row count, and the invariants holding. It then took the revision down,
   which restored the parent schema with every row kept, up again to the same schema, and re-ran the upgrade over the
-  numbered store, which changed nothing. Two writers racing the first allocation of a new runner's fact counter were not
-  run on Postgres; the allocation is the outbox counter's, which that run covers.
+  numbered store, which changed nothing.
 - **The takeover entries.** The revision creating `takeover_entries`, with a foreign key to `takeovers`, inserts an
   entry for every takeover open at that moment; its downgrade drops the table. No shipped runner migration case seeds a
   takeover for this change on Postgres. SQLite leaves foreign keys off, so the foreign key is enforced on Postgres
   alone; the populated backfill and its key remain unverified there.
-- **The lease-row lock of a declaration.** A declaration's admission and an outcome's capture each run as one write
-  transaction whose first statement is a no-op update of the lease's `leases` row (the unit's `lock_set(leases=…)`,
-  taken by `lock_leases` in `src/blizzard/runner/store/internal/transactions.py`), so the admission either commits
-  before the capture and is carried, or queues behind it and is refused. SQLite's single writer lock serializes the two
-  whatever the row, and `tests/component/runner/test_declaration_admission_races.py` runs a second thread against a held
-  capture unit there. No tier shows that Postgres queues the second writer on the row and reads the buffered submission
-  once it commits.
 - **The execution observations table.** A hand run under `blizzard:manual-postgres-runner-migrations` carried the chain
   on Postgres 16 from an empty store to the head of its day, the revision creating `execution_observations`, down to
   base and up again: the schema after the second upgrade matched the first and the table read empty. The revision, whose
@@ -510,8 +493,9 @@ unverified:
   they do not repeat the full-chain head-to-base-to-head round trip on Postgres.
 
 The `blizzard:postgres-migration-fixtures` proof exercises the shipped migration cases, including populated scenarios,
-on both backends; it does not race writers. `blizzard:postgres-uow-concurrency` proves the hub store alone. The counter
-and lease-row races above remain unverified by a repeatable Postgres runner method.
+on both backends; it does not race writers. `blizzard:postgres-uow-concurrency` proves the hub store alone, and
+`blizzard:postgres-runner-uow-concurrency` the runner store's cases; the multi-row allocation and the hub token writes
+above remain unraced on Postgres.
 
 ## Hub actions' columns under Postgres
 
