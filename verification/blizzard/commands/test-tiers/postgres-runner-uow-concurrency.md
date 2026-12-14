@@ -18,8 +18,7 @@ case reports `PASS` or `FAIL` and any failure fails the run:
 
 - **Exclusion**: the second writer is observed blocked by the first's backend on a lease lock, the hosting lock, a
   runner key with no row yet, the first host settings write, and an empty host record kind. Units locking different
-  runners run together, and overlapping lock sets named in different orders are taken in declared order without
-  deadlock.
+  runners run together, and overlapping lock sets named in different orders both commit without deadlock.
 - **Decided under the lock**: two settings writes at one revision leave one commit, one conflict, and one history row; a
   raise after the history append rolls back entries, revision and history; two creates of one host record key leave one
   record.
