@@ -484,11 +484,12 @@ unverified:
   takeover for this change on Postgres. SQLite leaves foreign keys off, so the foreign key is enforced on Postgres
   alone; the populated backfill and its key remain unverified there.
 - **The lease-row lock of a declaration.** A declaration's admission and an outcome's capture each run as one write
-  transaction whose first statement is a no-op update of the lease's `leases` row (`LeaseLockStore.locked`,
-  `src/blizzard/runner/store/internal/lease_lock_store.py`), so the admission either commits before the capture and is
-  carried, or queues behind it and is refused. SQLite's single writer lock serializes the two whatever the row, and
-  `tests/component/runner/test_declaration_admission_races.py` runs a second thread against a held capture unit there.
-  No tier shows that Postgres queues the second writer on the row and reads the buffered submission once it commits.
+  transaction whose first statement is a no-op update of the lease's `leases` row (the unit's `lock_set(leases=…)`,
+  taken by `lock_leases` in `src/blizzard/runner/store/internal/transactions.py`), so the admission either commits
+  before the capture and is carried, or queues behind it and is refused. SQLite's single writer lock serializes the two
+  whatever the row, and `tests/component/runner/test_declaration_admission_races.py` runs a second thread against a held
+  capture unit there. No tier shows that Postgres queues the second writer on the row and reads the buffered submission
+  once it commits.
 - **The execution observations table.** A hand run under `blizzard:manual-postgres-runner-migrations` carried the chain
   on Postgres 16 from an empty store to the head of its day, the revision creating `execution_observations`, down to
   base and up again: the schema after the second upgrade matched the first and the table read empty. The revision, whose
