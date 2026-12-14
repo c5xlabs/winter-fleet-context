@@ -15,10 +15,12 @@ nothing exists to branch on — the backstop is the node's declared `produces:` 
 delivery time, catching what the errored exit failed to produce regardless of exit status.
 
 An exit the harness's own provider itself reports as overloaded is neither reaped nor judged: it resumes the same
-session in place after a bounded, growing wait, spending no retry — until a bounded streak of consecutive overloads on
-the one lease is reached, at which point it falls through to an ordinary judged exit. Unpausing the chunk ends the wait:
-a per-chunk pause that lands during it parks the session, and lifting that pause resumes the session at once, however
-much of the wait remained ([./pause.md](./pause.md#per-chunk-pause)).
+session in place after a bounded, growing wait, spending no retry. The wait is the runner's to set: a first wait, a
+minute unless configured, doubles with each consecutive overload on the one lease up to a cap, fifteen minutes unless
+configured. At a set streak of consecutive overloads, five unless configured, the lease stops waiting and falls through
+to an ordinary judged exit. A runner refuses a cap below its first wait. Unpausing the chunk ends the wait: a per-chunk
+pause that lands during it parks the session, and lifting that pause resumes the session at once, however much of the
+wait remained ([./pause.md](./pause.md#per-chunk-pause)).
 
 A launch the harness refuses because its version changed since the runner advertised it is not left for reap: nothing
 was started, so it is relaunched once on the version just observed, and a refused relaunch escalates the chunk
