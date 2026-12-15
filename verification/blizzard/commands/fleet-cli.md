@@ -36,7 +36,12 @@ compares each non-session spelling with Click on a refused operation or local va
 a synthetic browser callback. The service tests exercise all four Python/Rust client pairings through ingestion, claim,
 questions, resumption, artifact staging and completion. Host packages do not establish minimum OS support.
 `context.py full` packages each role alone, follows every advertised topic directly and through the launcher outside the
-checkout with an empty `PATH`, compares bodies with their Markdown and rebuilds after a source edit.
+checkout with an empty `PATH`, compares bodies with their Markdown and rebuilds after a source edit. With only the hub
+client installed it writes `connection`'s eager entry and binding into a workspace outside the checkout, follows
+advertised routes from the root through `connection` and `work/inspect` to `delivery`, then runs the one
+`read-only-fixture` example against a controlled hub, which must see a single tenant-scoped `GET` for a chunk of the
+bound project. Without a binding it stops at the guide's setup request; a launcher missing either client refuses and
+installs nothing. A runner-only host follows `workers` onward with no hub client or lease.
 
 For binding changes, follow `commands` in `projects/{hub,runner}-cli/bindings.json` to the pinned method, path and
 operation ID in `operations`. The build generates a port for each concept and a request shape and response contract for
