@@ -113,11 +113,12 @@ neither opens a window a generic or RESUME sweep scenario does not reach.
 Judgement's and the nudge's own boundary writes take the narrower ground instead: each is its own transaction,
 immediately after an *existing* pre-launch write — `record_elicitation_launch` (`Judgement._launch`) and
 `record_nudge_fired` (`Judgement.run`) respectively — reached before that write's own existing crash point
-(`advance.after-elicit-record.before-launch`, `nudge.after-fired-fact.before-resume`). The gap between the two
-transactions is a real window, not a joined write: a crash inside it leaves the existing fact durable but no boundary.
-What that loses is bounded and recoverable — recovery reads it exactly like a session with no boundary at all, a source
-that answers "unmeasured" rather than a wrong answer — so it is accepted and named here (the second ground above) rather
-than separately instrumented.
+(`advance.after-elicit-record.before-launch`, `nudge.after-fired-fact.before-resume`). The nudge's fact names the exited
+generation, so it spends at most one nudge per exited generation, within the lease's frozen budget. The gap between the
+two transactions is a real window, not a joined write: a crash inside it leaves the existing fact durable but no
+boundary. What that loses is bounded and recoverable — recovery reads it exactly like a session with no boundary at all,
+a source that answers "unmeasured" rather than a wrong answer — so it is accepted and named here (the second ground
+above) rather than separately instrumented.
 
 The marker and advance range semantics belong to [`../transcript-ranges.md`](../transcript-ranges.md); the advance's
 crash ground follows here.

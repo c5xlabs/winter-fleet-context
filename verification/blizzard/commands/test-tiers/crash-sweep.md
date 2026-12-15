@@ -93,11 +93,11 @@ explains:
   up a real runner daemon alone the same way, the kill landing right after the declaration is recorded, the declaration
   read back with full provenance straight after the kill, and still readable against the same store after an unarmed
   restart.
-- `nudge.`, the produces-unmet resume-once window armed on the runner, is swept by `test_kill9_at_nudge_crash_point`: an
-  exit with a `produces:` name covered by neither commit nor attachment is resumed rather than judged — no verdict
-  elicited, no `checks:` run — gated on a durable `(lease, epoch)` fact recorded before the resume it guards, so
-  at-most-once is structural — recovery consults the fact, never the resume's outcome; the window fires inside
-  `Judgement.run`, ahead of `checks()`, so a real hub stands up too.
+- `nudge.`, the produces-unmet nudge window armed on the runner, is swept by `test_kill9_at_nudge_crash_point`: an exit
+  with a `produces:` name covered by neither commit nor attachment is resumed rather than judged — no verdict elicited,
+  no `checks:` run — gated on a durable fact naming the exited generation, recorded before the resume it guards, so at
+  most one nudge per exited generation, within the lease's frozen budget, is structural — recovery consults the fact,
+  never the resume's outcome; the window fires inside `Judgement.run`, ahead of `checks()`, so a real hub stands up too.
 - `checks.`, the checks-at-exit windows armed on the runner, is swept by `test_kill9_at_checks_crash_point` over both of
   its members: the runner runs a node's `checks:` at worker exit, recording each result row then a `checks_ran` marker;
   a kill before the marker leaves it unset and recovery re-runs the checks with latest-wins overwrite, while after the

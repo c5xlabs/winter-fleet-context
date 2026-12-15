@@ -40,6 +40,9 @@ The facets:
 - **`produces`** — names the artifacts the node must submit ([../artifacts.md](../artifacts.md)); a worker node's prompt
   must instruct submitting each by name
   ([../../standards/worker-nodes/declarations.md](../../standards/worker-nodes/declarations.md)).
+- **`nudges`** — runner agent nodes only. An exit that leaves a `produces:` name unsubmitted is resumed with a reminder
+  instead of judged, up to the node's count per attempt, and each exited worker spends at most one. An omitted `nudges`
+  takes the runner's nudge setting (default one) at lease mint; `0` judges such an exit at once.
 - **`retries`** — the bounded failure budget — crashes, verdict-less exits, reaps — and where exhaustion escalates; a
   judged failure edge never consumes it, the budget is per visit — a node re-entered through an edge starts it afresh —
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
@@ -65,8 +68,8 @@ limit. Minting needs neither a matching definition nor an available runner. The 
 the [two outcomes](./edges.md#shell-outcomes). Its sole output is the implicit
 [check report](../artifacts/series.md#shell-reports).
 
-The node accepts no `prompt`, `session`, `checks_cwd` or `produces`, no judgement prompt or `requires_checks`, no
-`time_limit_seconds`, and no hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`,
+The node accepts no `prompt`, `session`, `checks_cwd`, `produces` or `nudges`, no judgement prompt or `requires_checks`,
+no `time_limit_seconds`, and no hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`,
 `park_poll_floor_seconds`, `action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no session may
 resume from it.
 
