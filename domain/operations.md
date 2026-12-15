@@ -12,15 +12,18 @@ re-broadcasting it live; a failure the runner detects reaches it as a durable fa
 
 Each event carries a severity (`info` | `warning` | `critical`), a noun-verb kind name, the runner/chunk/lease/node it
 concerns where present, a human-legible message, and an open detail payload. Each event links back to its chunk. The log
-reads newest first across every severity, each row keeping its severity, and is filterable by severity, runner, or
-chunk.
+reads newest first across every severity, each row keeping its severity, and is filterable by severity, runner, chunk,
+kind, or a time window — a start that is included and an end that is not.
 
 Both vocabularies are closed: the hub refuses an `event.recorded` fact whose kind is not in §Event kinds, or whose
 severity is not the one that kind declares. It also refuses an `event.recorded` fact of a kind the log only projects —
 `needs-human` is projected from open escalations, never recorded.
 
-The log is bounded, at most 200 rows per read, the filters applied first and the cap after recency ordering — it keeps
-the newest rows, whatever their severity.
+A read is a page: at most a bounded number of rows, the filters applied first and the cap after recency ordering — it
+keeps the newest rows, whatever their severity. A page that is not the last names where the next, older page begins, so
+a reader who continues from it reaches every row of the log, each once, however large a burst is. Open escalations
+interleave on every page in the same order, a kind filter of `needs-human` reads only them, and a kind no row carries
+reads as an empty page.
 
 ### Event kinds
 

@@ -206,8 +206,9 @@ searches, the artifacts/graph-choices/transcript-segments/chunk-work-refs/close-
 `activity_facts_since`'s eighteen per-source ordered reads. The same module asserts the plan `newest_done` issues — both
 arms read in finish order, the project test first — and that the per-chunk terminal probes of the chunk page, the done
 and status counts, the live statuses and the env timeline seek `transitions` by chunk and node, and that a chunk's
-transitions load in recorded order. `tests/component/hub/store/internal/test_chunk_usage_store.py`'s
-`EXPLAIN QUERY PLAN` case over `usage_total_stmt` builder asserts `ix_usage_facts_tenant_recorded_at_id` the same way.
+transitions load in recorded order, and that an `event_log` keyset page, with and without a kind, searches its own
+recency and kind indexes. `tests/component/hub/store/internal/test_chunk_usage_store.py`'s `EXPLAIN QUERY PLAN` case
+over `usage_total_stmt` builder asserts `ix_usage_facts_tenant_recorded_at_id` the same way.
 `tests/component/test_store_read_index_gate.py`'s scan gate classifies its hub and runner census recipes, with non-SQL
 methods exempted, and `tests/component/runner/store/test_indexes.py` pins selected named indexes on the same sqlite
 backend. No tier runs any of these assertions against postgres, so whether the portable index declarations actually earn
