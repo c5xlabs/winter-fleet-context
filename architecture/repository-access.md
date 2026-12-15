@@ -69,18 +69,22 @@ together.
 **Scope.** The hub's tenant-scoped seam is `IHubTransactions` and `Transaction` in
 `blizzard/src/blizzard/hub/domain/kernel/transactions.py`. The identity unit has its own seam in
 `blizzard/src/blizzard/hub/auth/identity_transaction.py`; its tenant participation is described in
-[./crash-correctness/hub.md](./crash-correctness/hub.md). A single repository's self-contained write need not open a
-domain unit. The domain service opens a write unit, never the edge; an entity the edge resolved enters its decision only
-through a version-conditioned write or a re-read under the unit's token (`bzh:write-reestablishes-read`,
-[./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)). A read-only unit makes no write, so no
-decision derived inside it commits; it is the cross-repository snapshot `bzh:pass-reads-one-snapshot` names, and a
-read-only request's loader may open it at the edge.
+[./crash-correctness/hub.md](./crash-correctness/hub.md). The runner store's seam is `IRunnerTransactions` and
+`IRunnerReadUnits` in `blizzard/src/blizzard/runner/transactions.py`, opening a `RunnerTransaction` or a read-only
+`RunnerReadTransaction` over the host's database; a write spanning runner repositories opens through
+`IRunnerTransactions.begin` as a hub write opens through `IHubTransactions.begin`. A single repository's self-contained
+write need not open a domain unit. The domain service opens a write unit, never the edge; an entity the edge resolved
+enters its decision only through a version-conditioned write or a re-read under the unit's token
+(`bzh:write-reestablishes-read`, [./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)). A read-only
+unit makes no write, so no decision derived inside it commits; it is the cross-repository snapshot
+`bzh:pass-reads-one-snapshot` names, and a read-only request's loader may open it at the edge.
 
 **Detect.** A multi-repository atomic operation hidden in one adapter, or a domain service carrying a SQLAlchemy
 connection. Review the transaction boundary and each participant; no general mechanical gate enforces this rule.
 
 **Do.** `DeleteService.delete` opens `IHubTransactions.begin` and coordinates chunk, dependency, and item repositories
-with the resulting token.
+with the resulting token. On the runner, `TakeoverService` (`blizzard/src/blizzard/runner/lifecycle/takeover.py`) opens
+`IRunnerTransactions.begin` and hands the locked unit to the takeover record and the lease token repositories.
 
 **Don't.** Make the item adapter delete a chunk and release another repository's dependencies to manufacture atomicity.
 
@@ -102,14 +106,16 @@ joined call on one method, where a twin method or a handle type duplicates it pe
 
 **Scope.** Connections and token resolution stay in the store layer; `connection_for` in
 `blizzard/src/blizzard/hub/store/transactions.py` validates the token and any required lock coverage, and
-`connection_in` beside it resolves the optional form. The hub's repositories are the rule's scope; the runner store has
-no unit-of-work seam and is outside it. A chunk-locked decision opens its unit with `IHubTransactions.begin` and
-`lock_chunks` (or `lock_set`) directly, and hands the unit's `transaction` to every participant.
+`connection_in` beside it resolves the optional form. The runner store's `connection_for`, `connection_for_runner`, and
+`connection_in` (`blizzard/src/blizzard/runner/store/internal/transactions.py`) do the same for a runner unit. A
+chunk-locked decision opens its unit with `IHubTransactions.begin` and `lock_chunks` (or `lock_set`) directly, and hands
+the unit's `transaction` to every participant.
 
 **Detect.** A participant ignores its token, opens a second write, accepts a token from another scope or after its
 lifetime, or resolves a connection in domain code; a `*_locked` twin or per-area handle type; a method correct only
-inside a unit whose `transaction` defaults to `None`. Review the adapter and callers; no general mechanical gate
-enforces this rule.
+inside a unit whose `transaction` defaults to `None`. On the runner, `blizzard/tests/guards/test_layering.py` fails the
+unit tier on a removed handle type named under `runner/`, a `*_locked` function under `runner/store/`, or a `*_locked`
+method on a runner Protocol; elsewhere, review the adapter and callers.
 
 **Do.** `ChunkQuestionsStore.record_answer_delivered` joins a supplied transaction or opens its own scoped write when
 called alone. `IWriteChunkRecordRepository.record_deleted` (`blizzard/src/blizzard/hub/domain/chunk/ports/record.py`)
@@ -122,15 +128,16 @@ takes `transaction: LockedTransaction` with no default: a delete is correct only
 
 ## Declare locks before participating (`bzh:transaction-graduation`)
 
-**Rule.** Graduate a hub unit requiring exclusive resources once, before any repository statement, by declaring its
-complete lock set; pass the resulting locked token to its participants.
+**Rule.** Graduate a unit requiring exclusive resources once, before any repository statement, by declaring its complete
+lock set; pass the resulting locked token to its participants.
 
 **Why.** Taking a partial set and later acquiring more can invert another writer's order and deadlock. The locked token
 lets adapters verify authority over each resource they mutate.
 
-**Scope.** `lock_chunks`, `lock_keys`, and `lock_set` graduate the unit; the store sorts chunk ids and then
-namespace-key pairs. The original token is superseded, and a graduated token cannot acquire further locks. The scoped
-tenant opener precedes graduation; lock ordering is owned by
+**Scope.** On the hub, `lock_chunks`, `lock_keys`, and `lock_set` graduate the unit; the store sorts chunk ids and then
+namespace-key pairs. On the runner, `RunnerTransaction.lock_set` (`blizzard/src/blizzard/runner/transactions.py`)
+graduates it, taking its keys by rank then key and then its leases sorted. The original token is superseded, and a
+graduated token cannot acquire further locks. The scoped tenant opener precedes graduation; lock ordering is owned by
 [./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md) `bzh:store-exclusive-write`.
 
 **Detect.** A repository statement before graduation, a second graduation, use of the superseded token, or a locked
@@ -242,15 +249,23 @@ adapter implementation or private helpers.
 **Why.** Adapter-to-adapter dependencies hide the domain operation and couple persistence implementations. A shared
 transaction lets each repository own its own facts without sacrificing atomicity.
 
-**Scope.** Three adapters are declared exceptions of this rule: `ConfigApplyStore`, `ConfigImportStore`, and
-`TenantAdminStore` each write their siblings' facts in one transaction. They are not a pattern for new cross-repository
-operations.
+**Scope.** The rule covers the hub's adapters under `hub/store/internal/` and the runner's under
+`runner/store/internal/`, where each adapter module declares its area as `AREA` and each table names its owning area in
+`info["owner"]`; an adapter writes only its own area's tables, plus outbox rows through `base.py`'s sequence seam.
+Reading another area's rows is not a cross-area write. Five adapters are declared exceptions of this rule:
+`ConfigApplyStore`, `ConfigImportStore`, and `TenantAdminStore` each write their siblings' facts in one transaction, and
+the runner's bulk copy and removal write every runner-scoped table by schema reflection —
+`RunnerTransferStore.copy_runner_tables`, with `HostIngestStore.merge_host_rows` as the copy's host half, and
+`RunnerRowRemovalStore.remove_runner_rows` (`decision:runner-transactions/bulk-transfer-exception`). They are not a
+pattern for new cross-repository operations.
 
 **Detect.** An adapter imports a sibling adapter or its private write helper to perform another repository's mutation.
 The `hub-store-adapter-imports` ast-grep rule (`blizzard:structural-gate`) gates the import of any `*_store` module
 under `hub/store/internal/`. A remaining import carries a reasoned ignore naming it a read, a shared helper, or a
-declared exception; whether an import mutates another repository's facts is judged by review. Move coordination to the
-domain seam.
+declared exception; whether an import mutates another repository's facts is judged by review. On the runner,
+`blizzard/tests/guards/test_layering.py` fails the unit tier on a runner adapter importing another, writing a table its
+area does not own outside the declared exceptions, or taking a runner repository Protocol in its constructor; a stale
+admission fails it too. Move coordination to the domain seam.
 
 **Do.** `DeleteService.delete` invokes each repository's own write under one transaction.
 
