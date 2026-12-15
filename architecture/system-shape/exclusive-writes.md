@@ -211,7 +211,7 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   - the takeover open;
   - the operator's requeue;
   - a worker's ask;
-  - a lease-less binding release and its completion;
+  - a lease-less binding release, and its completion on a mismatch handoff (its other completions take no runner lock);
   - a binding recovery's admission.
 - **An epoch-fenced write.** An epoch-fenced write takes the lock-then-guard form through `fence`
   (`hub/store/internal/chunk_rows.py`), normally called on the caller's locked unit after the replay probe and before
@@ -259,10 +259,9 @@ serializing each other and the race reopens with nothing left to catch it.
 binding — runs under that workspace's one in-process acquisition lock, shared by every runner the host serves. A runner
 that cannot take the lock without waiting skips its claim for that tick and does not wait for it.
 
-**Why.** `bzh:environment-held-once` needs one arbiter of the pool, and the runner store has no row both runners' draws
-could lock, so the host's in-process lock is the arbiter. A runner that waited on the lock inside its claim would hold
-the tick before its Advance and transcript steps ran, stalling the leases it already serves for as long as another
-runner's draw takes.
+**Why.** `bzh:environment-held-once` needs one arbiter of the pool, and a draw must not block, so the arbiter is the
+host's in-process try-lock. A runner that waited on the lock inside its claim would hold the tick before its Advance and
+transcript steps ran, stalling the leases it already serves for as long as another runner's draw takes.
 
 **Scope.** Governs `ReadyQueue.claim_one` (`runner/lifecycle/claim.py`) and any later path that draws an environment
 from a pool. The hub claim that follows the draw runs outside the lock. Exactly-once still rests on `require_unheld`,
