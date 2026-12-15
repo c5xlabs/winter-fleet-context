@@ -110,7 +110,7 @@ problem variants and its observation test.
 
 **Rule.** Every Python CLI tree reads a daemon's success answer only through its tree's wrapper over
 `blizzard/src/blizzard/cli/answer.py::decode_answer`, validated against the route's served response model. For Rust, use
-the generated role decoder from `projects/fleet-cli-core/codegen/` through `fleet_cli_core::Client::call` for each
+the generated role decoder from `projects/fleet-cli-core/codegen/` through `fleet_cli_core::Request::decode` for each
 single JSON answer. The verb reads the typed value, never an indexed dict. `--json` prints the raw body the decoder
 returns, not a dump of the model.
 
@@ -133,6 +133,24 @@ comparisons.
 **Do.** A verb gets the `(raw, value)` pair from the wrapper, prints `raw` under `--json`, and formats from `value`.
 
 **Don't.** A verb indexes `resp.json()["rows"]`, or casts the body to a `TypedDict` that mirrors a wire model.
+
+## Rust client homes
+
+The Rust clients (`blizzard/projects/`) meet the client rules through shared seams, not per-verb code. A Rust verb uses
+the home below; it never re-implements the rule beside it.
+
+| Client rule                                                     | Rust home                                                                                    |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Decoding a config, host or exported document (JSON, TOML, YAML) | `fleet_cli_core::codec` (`decode`, `Document`); the host file through `fleet_cli_core::host` |
+| Making an HTTP call to a daemon                                 | `fleet_cli_core::Client::with_transport`, then a `Port`'s `request` or `invoke`              |
+| Reading a refusal (`bzh:clients-read-problem-types`)            | `fleet_cli_core::Problem` in `Failure::Refusal`; dispatch on its `kind`                      |
+| The unreadable-answer line (`bzh:clients-decode-answers`)       | `Request::decode`, or `Port::unreadable` for an answer the decoder cannot judge              |
+| Reading the clock, waiting, timing out                          | the `fleet_cli_core::clock::Clock` injected at the composition root                          |
+| Cost and runner-connection display                              | `fleet_cli_domain::status`                                                                   |
+
+`fleet-cli-domain` is a `no_std` crate on `alloc` holding the pure client policies and use cases and the ports they
+call. CLI input, generated models, HTTP, files, time-zone conversion and output formatting stay in the adapters
+(`fleet-cli-core` and the role CLIs).
 
 ## Known debt
 

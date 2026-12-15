@@ -13,10 +13,10 @@ synthetic sessions and disposable loopback fixtures.
 `cargo test --workspace --all-targets` compiles both role targets and generated bindings and executes Rust unit tests.
 Require zero failures. It does not exercise launcher or service behavior.
 
-Run `cargo test --locked --offline -p fleet-cli-domain` for pure client policies and use cases. This `no_std` crate uses
-`alloc` and defines the ports it calls. Keep CLI input, generated models, HTTP, files, time-zone conversion and output
-formatting in adapters. The full gate checks Cargo metadata for new dependencies or a domain build script. Test
-operation ordering with fake ports, including failures before token rotation or a state change.
+Run `cargo test --locked --offline -p fleet-cli-domain` for pure client policies and use cases; the domain/adapter split
+is owned by [Rust client homes](../../../architecture/system-shape/fleet-wire.md#rust-client-homes). The full gate
+checks Cargo metadata for new dependencies or a domain build script. Test operation ordering with fake ports, including
+failures before token rotation or a state change.
 
 ### fleet-cli:slice
 
