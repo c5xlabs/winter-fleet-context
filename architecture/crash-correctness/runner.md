@@ -418,7 +418,11 @@ unit that judged the requeue, before anything else the requeue drives runs, so t
 claim or spawn reads it. Its consumption writes nothing of its own: `UNCONSUMED_REQUEUE`
 (`blizzard/src/blizzard/runner/store/internal/base.py`) derives a mark as consumed once a later lease mint for the chunk
 supersedes it, so there is no second half a crash could separate from the insert. A crash before the insert leaves the
-chunk held and the operator re-runs the requeue; a crash after it is already at the intended state.
+chunk held and the operator re-runs the requeue; a crash after it is already at the intended state. A non-blank note
+given with the requeue is buffered as an outbound `requeue.noted` fact in that same unit, so the mark and its note
+commit or are lost together; a pending requeue writes neither. The note's visibility to the respawned session rests on
+the tick's ordering — `PULL` drains the outbound buffer before `FILL` respawns the attempt — and the respawn is not
+gated on the fact's delivery, since a gate would strand the chunk against a hub that rejects the kind.
 
 ## The selftest result
 

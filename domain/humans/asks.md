@@ -31,8 +31,8 @@ supersession is judged before delivery is.
 
 ## A person's note
 
-A person resolving a gate ([./gates.md](./gates.md)), requeueing a chunk at the hub
-([../execution/recovery.md](../execution/recovery.md#requeue)), or restarting one
+A person resolving a gate ([./gates.md](./gates.md)), requeueing a chunk at the hub or handing it back at its holding
+runner ([../execution/recovery.md](../execution/recovery.md#requeue)), or restarting one
 ([../work/restart.md](../work/restart.md)) may leave a free-text note. The note binds every later session on the chunk
 exactly as an answer does, and stays readable to them. A blank note is no note, and the verb behaves exactly as it does
 without one.
