@@ -127,3 +127,27 @@ conditional query's "nothing selected" state branched after rather than before t
 
 **Don't.** `@if (rows().length === 0) { <p>NO RUNNERS REGISTERED</p> }` off a query's `data() ?? []` with no
 `isPending()`/`isError()` check anywhere in the component.
+
+## A fan-out read never passes for complete (`bzh:frontend-fan-out-partial`)
+
+**Rule.** A view over a read merged across several sources — the panel's per-runner fan-out — names every source whose
+read failed beside what it shows: the failed source's items "aren't shown", or "may be stale" while its earlier answer
+is still on screen. The merge exposes which sources failed (`MergedRead.unreachable`); the view's rows and empty state
+never stand alone while that is non-empty.
+
+**Why.** The merged read is in error only once every source fails, so one unreachable source silently drops its items:
+"no open asks" then reads as settled while a worker waits on one, and a source's last answer lingers with no sign it
+went stale.
+
+**Exception.** A bare count or badge summarizing a list — the rail's "N open", the mobile Asks badge — stays a plain
+number, provided the list it summarizes carries the line.
+
+**Detect.** A view rendering a `MergedRead`'s items or empty state that never reads its `unreachable` — caught in
+review, not by a tool.
+
+**Do.** `app-asks.ts` renders one `unreachableNotices` line per unreachable runner above its rows or its empty state;
+`app-panel.ts` hands the dock an `escalationNotice` when the selected chunk's runner could not be read.
+
+**Don't.** Fold only `isPending`/`isError` from a fan-out and render its `data()` as the whole answer.
+
+**See also.** `bzh:frontend-empty-state-gated`.
