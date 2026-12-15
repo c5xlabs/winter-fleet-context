@@ -241,10 +241,13 @@ turning `no` into a boolean, a duplicate key silently winning — that the other
 **Detect.** `yaml.safe_load`, `json.loads`, or any other parser called on an ingested document outside a codec binding;
 a second model validating a kind that already has a wire model; a binding that validates or defaults fields itself. The
 `bzh:config-codec` ast-grep rule fails a PyYAML import anywhere under `blizzard/src/blizzard/` outside the YAML binding.
+In the Rust clients, `serde_json::from_*`, `toml::from_str` or `serde_yaml::from_*` on a document under
+`projects/{hub,runner}-cli/`.
 
 **Do.** A new format is a new `IConfigCodec` binding selected by `Content-Type` on the API and by file extension in the
 CLI (`bzh:pluggable-seams`, [./pluggable-seams.md](./pluggable-seams.md)); the YAML binding loads strictly — booleans
-are `true` and `false` only, a duplicate key is an error.
+are `true` and `false` only, a duplicate key is an error. The Rust clients' codec is `fleet_cli_core::codec`: every
+document they read for the hub or host decodes through it, and each caller words its own failure.
 
 **Don't.** A CLI verb that reads its file with `yaml.safe_load` and posts the result — the document it accepts is no
 longer the document the API accepts.
@@ -456,7 +459,8 @@ The `bzh:config-key-declared` ast-grep rule fails a `tomllib` import anywhere un
 and the document codec `hub/documents/internal/toml_codec.py`.
 
 **Do.** Pass the registry to the loader's root view, and hand each section parser the view at its table; declare a
-section's keys beside its parser.
+section's keys beside its parser. The Rust runner client reads `blizzard-host.toml` only through `fleet_cli_core::host`,
+whose declared defaults a test pins to `contracts/config/host.json`.
 
 **Don't.** Import a daemon's registry from a section parser: the registry composes the sections, so the import closes a
 cycle.
