@@ -213,6 +213,14 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   - a worker's ask;
   - a lease-less binding release, and its completion on a mismatch handoff (its other completions take no runner lock);
   - a binding recovery's admission.
+
+  A runner exclusion whose work is all in the store takes a declared lock. An in-process exclusion is admitted only for
+  work outside the store, where a lock row would hold a unit, and on SQLite the database's writer lock, open across a
+  network call or a provisioning step: `HostedRunnerService._adding`
+  (`blizzard/src/blizzard/runner/hosting/service.py`), which spans an add's name check and its hub mint, and the pool
+  draw's per-workspace acquisition lock (`bzh:pool-acquisition-exclusive` below). It is sound because one daemon owns
+  the host's database, so an in-process lock already excludes every writer that can exist
+  (`decision:runner-transactions/in-process-exclusions`).
 - **An epoch-fenced write.** An epoch-fenced write takes the lock-then-guard form through `fence`
   (`hub/store/internal/chunk_rows.py`), normally called on the caller's locked unit after the replay probe and before
   the first insert. It applies the caller's terminal verdict — decided by the domain from chunk facts read under the

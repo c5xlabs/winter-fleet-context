@@ -76,7 +76,7 @@ module:
 its exemptions a list a reviewer reads whole, turns "where can one runner's rows leak?" into a question with a short
 answer.
 
-**Exception.** Four cross-kind writes are admitted. `record_external_usage_attempt` (`host_external_usage_store.py`)
+**Exception.** Three cross-kind writes are admitted. `record_external_usage_attempt` (`host_external_usage_store.py`)
 writes a usage sample, a host row, and its outbound report, a runner row, in one transaction. Its host statement is
 authored in that host module and its outbound row is built through the runner builders, so the outbound row is stamped
 like any other. `RunnerMove` (`blizzard/src/blizzard/runner/transfer/moving.py`) opens one offline read unit on the
@@ -86,17 +86,8 @@ members share its destination token: `host_ingests` merges host rows by each tab
 ingest, `hosted_runners` hosts the runner, and `hub_tokens` inserts its token sealed under the destination's key if
 absent. Removal uses one offline write unit on the source: the bound adapter deletes the runner's rows, then
 `hub_tokens` and `hosted_runners` drop its token and hosting when it leaves the host. No adapter imports a sibling or
-names the other kind's tables. A runner admission (`HostedRunnerService._add` in
-`blizzard/src/blizzard/runner/hosting/service.py`, and `RunnerJoin.record` in
-`blizzard/src/blizzard/runner/hosting/join.py`) writes one runner's identity row with its hosting on one transaction:
-the full add writes the identity, the first settings revision, the hosted row, the `added` fact and the sealed token,
-and `init`'s join writes the identity and its hosting. Each opens one host unit declaring `hosting_lock()` and the
-admitted runner's lock and hands it, as one handle, to each member's own `*_locked` method: the identity and settings
-stores for its runner half, and the `hosted_runners` and `hub_tokens` members for its host half; no method takes a
-runner id. A runner host's settings apply (`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py`)
-writes the host settings record, host records and per-runner settings in one unit of work: it opens the transaction and
-hands it, as one handle, to the host settings record's, the host record stores' and each runner's settings store's own
-`*_locked` methods, and names no table itself.
+names the other kind's tables. A write spanning a runner's rows and the host's otherwise opens one unit in the domain
+and hands it to each kind's own repositories (`bzh:unit-of-work`, [../repository-access.md](../repository-access.md)).
 
 **Scope.** The runner-unscoped mark itself — `RUNNER_UNSCOPED_OPTION`, or the `blizzard_runner_unscoped` string it
 stands for — appears only in `runner/store/scoped.py`, the guard, the exempt member's module, and runner migrations.
@@ -107,8 +98,9 @@ stands for — appears only in `runner/store/scoped.py`, the guard, the exempt m
 naming a host-scoped table, a host adapter naming a runner-scoped one outside the admitted cross-kind write, and the
 runner-unscoped mark spelled anywhere outside its admitted modules. It also fails `runner/store/wiring.py` constructing
 a class of a `host_*` module outside `host_stores` and the registered provider annotated to return that class, or
-calling `build_runner_audit` outside `host_stores`. The same module's planted-tree cases prove it catches each form. By
-eye: a second exempt member, or a member added for a read a bound adapter could serve.
+calling `build_runner_audit` outside `host_stores`. The same module fails a runner store adapter writing a table its
+area does not own, or taking a runner repository Protocol in its constructor. Its planted-tree cases prove it catches
+each form. By eye: a second exempt member, or a member added for a read a bound adapter could serve.
 
 **Do.** The invariant checker's `runner:rows-name-registered-runner` reads runner-scoped rows through
 `HostStores.runner_audit`, except `runner_identity`, which keys itself, and `outbox_counters`, which survives a runner

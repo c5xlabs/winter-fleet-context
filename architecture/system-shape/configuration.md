@@ -315,8 +315,8 @@ transaction with door `apply` and one `apply_id`, and rolls a dry run back.
 `blizzard/src/blizzard/hub/store/internal/config_apply_store.py` runs it. The plan is pure, the writer runs each planned
 write through the same per-operation bodies the per-record adapters run, and a dry run raises a private sentinel after
 the last write so the store rolls back. The runner host's apply mirrors it:
-`blizzard/src/blizzard/runner/settings/apply.py` plans and
-`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py` runs the plan.
+`blizzard/src/blizzard/runner/settings/apply.py` plans and `HostSettingsApplication`
+(`blizzard/src/blizzard/runner/settings/authoring.py`) runs the plan in one runner unit.
 
 **Don't.** A dry run that checks "would this name collide" with a select of its own — it passes while the real apply
 fails on a check the select did not know to make.
