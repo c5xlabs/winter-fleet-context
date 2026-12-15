@@ -9,8 +9,9 @@ version-skewed deploy, and how every client reads a daemon's refusal or answer. 
 
 **Rule.** A hub change to a route, request or response schema, or enum the runner reaches is additive to every supported
 release's runner parse path (`bzh:released-surface-additive`, [./released-surfaces.md](./released-surfaces.md), owns
-when a break is admitted). A removed route or field keeps its old form beside the replacement, the way
-`GET /api/fleet/queue/peek` (`src/blizzard/hub/api/fleet.py`) stays beside its matched `POST` counterpart.
+when a break is admitted). A hub reader must not require a fact payload key that deployed runners omit. Give the key a
+default that preserves the meaning of its absence. A removed route or field keeps its old form beside the replacement,
+the way `GET /api/fleet/queue/peek` (`src/blizzard/hub/api/fleet.py`) stays beside its matched `POST` counterpart.
 
 **Why.** A deployment moves its hub onto a release before its runners, which follow at their own pace
 (`docs/versioning.md`'s skew window), so an unacknowledged break reaches a live runner with nothing to catch it before
