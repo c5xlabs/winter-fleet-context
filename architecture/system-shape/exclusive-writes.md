@@ -202,10 +202,10 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   a write taking up the urgency it retires. Create and both reorders take the `urgency_order` lock, re-reading the order
   under it. A decision graduates its unit with `lock_keys`, or `lock_set` when it spans namespaces; the default graph's
   first mint declares `graph_name_lock` through `lock_set`. A pointer's key comes from `work_ref_lock`.
-- **The runner's store.** The runner's store has no `keyed_locks` table, and the rule's scope names the hub; the runner
-  applies the lock-a-row-known-to-exist form by analogy. Each of these takes a no-op `UPDATE` on its own runner's
-  `runner_identity` row before reading its guard on that same transaction (`runner/store/internal/pause_store.py`,
-  `runner/store/internal/takeover_store.py`):
+- **The runner's store.** The runner takes the keyed form over its own `store_locks` table. Each of these declares
+  `runner_lock(runner_id)` on a runner unit (`blizzard/src/blizzard/runner/transactions.py`), which creates that key's
+  row if absent and takes a no-op `UPDATE` on it before the guard's read
+  (`blizzard/src/blizzard/runner/store/internal/host_lock_store.py`):
   - the operator's pause and lift;
   - the ceiling's self-engagement;
   - the takeover open;
@@ -213,8 +213,6 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   - a worker's ask;
   - a lease-less binding release and its completion;
   - a binding recovery's admission.
-
-  A runner holding no identity row yet has no neighbour to race.
 - **An epoch-fenced write.** An epoch-fenced write takes the lock-then-guard form through `fence`
   (`hub/store/internal/chunk_rows.py`), normally called on the caller's locked unit after the replay probe and before
   the first insert. It applies the caller's terminal verdict — decided by the domain from chunk facts read under the
