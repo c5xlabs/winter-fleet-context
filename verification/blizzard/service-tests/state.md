@@ -20,6 +20,9 @@ count assertions under the shared levels; the harness cannot infer whether they 
 
 **Don't.** Expect an unfiltered shared-tenant list to be empty after deleting your own record.
 
+**Don't.** Use the shared hub's common tenant (`coordinates.commonTenantId`) as a tenant other than the test's own: a
+fresh hub has none. Take `otherTenant`.
+
 ## Own mock state (`bzh:service-own-mock-state`)
 
 **Rule.** A mock-fleet lever targets only the test's own repository, issue, or runner. Never use a lever without `repo`
