@@ -12,10 +12,13 @@ asked in this order — the floor, then each the operator configures:
 
 - The subscription floor.
 - A pace against a window's elapsed share: the window the operator names, or with none named the longest one the sample
-  reports.
+  reports running.
 - A utilization line.
 - A budget of spend over a trailing window against a dollar ceiling.
 - A schedule.
+
+A window the plan imposes but whose period has not started has nothing spent in it: it stands under any utilization line
+and has nothing to pace. A window the newest sample does not report at all holds back both pace and utilization.
 
 A continuation of a step already begun answers to the floor alone. An escalation asks the breakers alone.
 
@@ -49,8 +52,9 @@ its harness named or a sample supplied, lifts on the first of these:
 - A sample shows the window the limit was met in turned over into a later period and under 100 percent, whether or not
   the expected reset has come. A sample under 100 percent in the period the limit was met in lifts nothing, and a mark
   naming no window is never lifted ahead of its reset.
-- The expected reset has passed, and a sample taken since shows every window in a period still running. A window that
-  sample shows exhausted in its new period then holds as an exhausted window, under its own reset.
+- The expected reset has passed, and a sample taken since shows every running window in a period still running; a window
+  that has not started is not counted. A window that sample shows exhausted in its new period then holds as an exhausted
+  window, under its own reset.
 - The subscription's unconfirmed grace — a setting, an hour unless set — past the expected reset, when no sample has
   lifted it by either of the above. A sample still reporting the passed period is no evidence either way: it does not
   lift the mark sooner, and it does not hold it past the grace.
