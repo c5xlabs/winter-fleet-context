@@ -18,7 +18,7 @@ asked in this order — the floor, then each the operator configures:
 - A schedule.
 
 A window the plan imposes but whose period has not started has nothing spent in it: it stands under any utilization line
-and has nothing to pace. A window the newest sample does not report at all holds back both pace and utilization.
+and has nothing to pace. A named window the newest sample does not report at all holds back both pace and utilization.
 
 A continuation of a step already begun answers to the floor alone. An escalation asks the breakers alone.
 
