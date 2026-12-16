@@ -202,6 +202,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 
 | Method                                                    | Surface                                                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `blizzard:manual-candidate-proof`                         | Candidate selection and borrowed proof against offline GitHub responses               |
 | `blizzard:manual-strict-types`                            | Repository-wide Python discovery and suppression enforcement                          |
 | `blizzard:manual-hub`                                     | A running hub driven by hand: its HTTP API and the operator CLI                       |
 | `blizzard:manual-runner`                                  | A running runner driven by hand over its HTTP API                                     |

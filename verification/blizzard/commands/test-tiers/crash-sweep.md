@@ -30,9 +30,9 @@ recovery-critical windows, about five minutes of wall time on a GitHub runner, u
 asserts each named subset point still exists (`bzh:crash-point-registry`), so a subset-point rename fails loudly; the
 FULL sweep stays the documented local command above. Ordinary `pr` runs and candidate tag `release` runs gate on the
 full sweep; a same-repository `hotfix/` PR into `master` skips upper tiers including this sweep but runs full Fleet CLI
-acceptance. A stable tag, including a patch, borrows a green same-version candidate's proof when available; without one,
-a patch runs the sweep and a `.0` promotion is refused. The sweep jobs use a two-repo checkout — `blizzard` and
-`blizzard-mock` as siblings.
+acceptance. For release proof borrowing and its effect on the sweep, see
+[the CI operator reference](https://github.com/paul-gross/blizzard/blob/master/docs/ci.md#trigger-workflows). The sweep
+jobs use a two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
 
 The registry groups its points into boundary families by name prefix (`bzh:crash-point-registry`). A family with a
 scenario of its own is named in `_DEDICATED_PREFIXES` in `blizzard/tests/crash/test_kill9_sweep.py`, which owns that

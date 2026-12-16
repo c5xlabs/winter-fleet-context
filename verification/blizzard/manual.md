@@ -7,6 +7,85 @@ Full detail for the `blizzard:` manual methods named in [`../blizzard.md`](../bl
 section per row, in that table's order. The `web:` methods live in [`./manual-web.md`](./manual-web.md) and the
 `blizzard-mock:` methods in [`./manual-mock.md`](./manual-mock.md).
 
+### `blizzard:manual-candidate-proof`
+
+**Surface.** The release borrowing script's candidate selection and evidence output, driven offline with checked-in
+GitHub responses. This checks the script, not GitHub's real API or a published release.
+
+**Setup.** From the candidate `blizzard` worktree, with `BLIZZARD_TMPDIR` set to a disposable scratch directory:
+
+```bash
+source_repo="$PWD"
+scratch="$(mktemp -d "$BLIZZARD_TMPDIR/candidate-proof.XXXXXX")"
+git clone --quiet --shared --no-tags --no-checkout "$source_repo" "$scratch/repo"
+cd "$scratch/repo"
+git sparse-checkout init --no-cone
+printf '/scripts/borrowed-proof.sh\n/scripts/borrowed_proof.py\n' > .git/info/sparse-checkout
+git checkout --quiet
+cp "$source_repo/scripts/borrowed-proof.sh" scripts/borrowed-proof.sh
+cp "$source_repo/scripts/borrowed_proof.py" scripts/borrowed_proof.py
+cp -R "$source_repo/tests/fixtures/borrowed-proof" "$scratch/fixtures"
+commit="$(git rev-parse HEAD)"
+export BORROWED_PROOF_COMMIT="$commit" BORROWED_PROOF_CALLS="$scratch/calls.jsonl"
+export PATH="$scratch/fixtures/bin:$PATH" GH_REPO=o/r GITHUB_REPOSITORY=o/r
+export GITHUB_REF_TYPE=tag GITHUB_REF_NAME=v1.2.0 GITHUB_SHA="$commit"
+unset GH_TOKEN GITHUB_TOKEN
+```
+
+The read-only stub records calls, fails on unknown routes and replaces `@COMMIT@` and `@TAG@` in responses. Its
+`--paginate --slurp` replay returns the configured pages. The response tree, not the scratch checkout or a commit
+trailer, models the tagged root: `complete` and `unusable` have the regular marker, `patch` has none. This is an offline
+simulation, not proof that the scratch commit's actual tree contains the marker. No credentials or remote writes are
+used.
+
+**Steps.** Keep each output, error and exit status; use fresh output files.
+
+1. Run the unusable latest candidate:
+
+   ```bash
+   export BORROWED_PROOF_FIXTURE="$scratch/fixtures/unusable" GITHUB_REF_NAME=v1.2.0
+   export GITHUB_OUTPUT="$scratch/unusable.out"
+   : > "$GITHUB_OUTPUT"
+   scripts/borrowed-proof.sh "$GITHUB_REF_NAME" "$commit" > "$GITHUB_OUTPUT" 2> "$scratch/unusable.err"
+   echo "exit=$?"
+   cat "$GITHUB_OUTPUT" "$scratch/unusable.err"
+   ```
+
+   Require a nonzero exit, empty output, and a diagnostic identifying the failed candidate run. The newer numeric
+   candidate `rc.10` is unusable even though `rc.9` is green.
+2. Run the marked complete case:
+
+   ```bash
+   export BORROWED_PROOF_FIXTURE="$scratch/fixtures/complete" GITHUB_REF_NAME=v1.2.0
+   export GITHUB_OUTPUT="$scratch/complete.out"
+   : > "$GITHUB_OUTPUT"
+   scripts/borrowed-proof.sh "$GITHUB_REF_NAME" "$commit" > "$GITHUB_OUTPUT" 2> "$scratch/complete.err"
+   echo "exit=$?"
+   cat "$GITHUB_OUTPUT" "$scratch/complete.err"
+   sha256sum "$scratch/fixtures/complete/candidate-body.txt"
+   ```
+
+   Require exit zero, `borrowed=true`, and `candidate_tag=v1.2.0-rc.10`; compare `notes_sha256` with the body digest.
+3. Run the unmarked patch:
+
+   ```bash
+   export BORROWED_PROOF_FIXTURE="$scratch/fixtures/patch" GITHUB_REF_NAME=v1.2.1
+   export GITHUB_OUTPUT="$scratch/patch.out"
+   : > "$GITHUB_OUTPUT"
+   scripts/borrowed-proof.sh "$GITHUB_REF_NAME" "$commit" > "$GITHUB_OUTPUT" 2> "$scratch/patch.err"
+   echo "exit=$?"
+   cat "$GITHUB_OUTPUT" "$scratch/patch.err"
+   ```
+
+   The simulated unmarked tree has no candidates; require exit zero and exactly `borrowed=false`.
+4. Retain the candidate revision, commands, exit statuses, diagnostics, outputs, body hashes and stub call log with the
+   change, then remove the scratch directory.
+
+**Passes when.** The unusable latest candidate is refused without output, marked complete first-attempt evidence selects
+`rc.10` with the exact body digest, and the unmarked patch without candidate refs does not borrow.
+
+**Gap.** The sparse-checkout handoff and GitHub responses are simulated rather than tested against the real API.
+
 ### `blizzard:manual-strict-types`
 
 **Surface.** Repository-wide Python discovery by pyright and applicability of the ast-grep suppression rule, including
