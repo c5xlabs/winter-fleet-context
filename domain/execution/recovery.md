@@ -38,11 +38,13 @@ driver; one requeued at a human-judged node runs no step there, and whether it w
 [../humans/gates.md](../humans/gates.md)'s. The hub's requeue records who requeued, and may carry their note
 ([../humans/asks.md#a-persons-note](../humans/asks.md#a-persons-note)). The holding runner's own — the hand-back after a
 takeover ([../humans/takeover.md](../humans/takeover.md)) — keeps route, environments, and tenure, re-attempting the
-current node in place against its existing retry budget, and carries no note. The runner refuses its own requeue of a
-chunk holding no environment there; that chunk is requeued at the hub instead. It also refuses while it is recovering or
-releasing the chunk's environment binding. A requeue asked while one is already pending changes nothing, even then. A
-later re-attempt waits until the local binding matches the authoritative route
-([./acquisition.md](./acquisition.md#the-route)); a mismatch is reconciled safely before work continues.
+current node in place against its existing retry budget. It too may carry the person's note, recorded under the runner's
+name, since the runner knows no person; the note binds later sessions exactly as the hub's does. The runner refuses its
+own requeue of a chunk holding no environment there; that chunk is requeued at the hub instead. It also refuses while it
+is recovering or releasing the chunk's environment binding. A requeue asked while one is already pending changes
+nothing, even then, and any note it carries is dropped. A later re-attempt waits until the local binding matches the
+authoritative route ([./acquisition.md](./acquisition.md#the-route)); a mismatch is reconciled safely before work
+continues.
 
 ## Detach
 

@@ -11,18 +11,21 @@ synthetic sessions and disposable loopback fixtures.
 ### fleet-cli:bootstrap
 
 `cargo test --workspace --all-targets` compiles both role targets and generated bindings and executes Rust unit tests.
-Require zero failures. It does not exercise launcher or service behavior.
+Require zero failures. It does not exercise launcher or service behavior. It includes the `context` catalog checks:
+source validation over fixtures, rendering, coverage pins and marked command examples validated against each role's
+grammar without running them.
 
-Run `cargo test --locked --offline -p fleet-cli-domain` for pure client policies and use cases. This `no_std` crate uses
-`alloc` and defines the ports it calls. Keep CLI input, generated models, HTTP, files, time-zone conversion and output
-formatting in adapters. The full gate checks Cargo metadata for new dependencies or a domain build script. Test
-operation ordering with fake ports, including failures before token rotation or a state change.
+Run `cargo test --locked --offline -p fleet-cli-domain` for pure client policies and use cases; the domain/adapter split
+is owned by [Rust client homes](../../../architecture/system-shape/fleet-wire.md#rust-client-homes). The full gate
+checks Cargo metadata for new dependencies or a domain build script. Test operation ordering with fake ports, including
+failures before token rotation or a state change.
 
 ### fleet-cli:slice
 
 `./scripts/fleet-cli-check slice` builds locked clients, runs Clippy and Rust tests and compares scripted peers for both
 roles. Append `hub` or `runner` for a change confined to that role. Shared or uncertain changes need both. Require
-matching calls, effects, streams and exits; this omits real servers.
+matching calls, effects, streams and exits; this omits real servers. `tests/fleet-cli/context.py slice` reads every
+`context` topic and refusal with service, tracing and worker variables aimed at a peer that must see no request.
 
 ### fleet-cli:full
 
@@ -32,6 +35,13 @@ compares each non-session spelling with Click on a refused operation or local va
 467 successful command and output-mode cases. Both run in every slice. `admin_commands.py` checks login and logout with
 a synthetic browser callback. The service tests exercise all four Python/Rust client pairings through ingestion, claim,
 questions, resumption, artifact staging and completion. Host packages do not establish minimum OS support.
+`context.py full` packages each role alone, follows every advertised topic directly and through the launcher outside the
+checkout with an empty `PATH`, compares bodies with their Markdown and rebuilds after a source edit. With only the hub
+client installed it writes `connection`'s eager entry and binding into a workspace outside the checkout, follows
+advertised routes from the root through `connection` and `work/inspect` to `delivery`, then runs the one
+`read-only-fixture` example against a controlled hub, which must see a single tenant-scoped `GET` for a chunk of the
+bound project. Without a binding it stops at the guide's setup request; a launcher missing either client refuses and
+installs nothing. A runner-only host follows `workers` onward with no hub client or lease.
 
 For binding changes, follow `commands` in `projects/{hub,runner}-cli/bindings.json` to the pinned method, path and
 operation ID in `operations`. The build generates a port for each concept and a request shape and response contract for
