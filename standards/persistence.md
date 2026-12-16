@@ -78,6 +78,8 @@ inside this rule while making instants UTC-aware.
 - SQLite has no `ALTER` for a CHECK constraint, a column's nullability, or a foreign key, so changing one goes through
   Alembic's `batch_alter_table` table-copy recreate — load-bearing there, not a style choice, wherever a revision
   touches one. Putting a required key on a table that already holds rows follows `bzh:keyed-table-migration`.
+- A new or changed `downgrade()` guards each drop on re-entry, as an upgrade does: it skips a table or column already
+  gone and removes a stale SQLite batch copy first.
 - `blizzard hub init <dir>` creates and migrates the runtime environment and is idempotent; `blizzard hub migrate`
   applies pending revisions and `migrate --down <rev>` reverses; the same verbs exist under `blizzard runner`.
 
