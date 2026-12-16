@@ -24,6 +24,9 @@ case reports `PASS` or `FAIL` and any failure fails the run:
   record.
 - **Declaration against capture**, in both orders: the attachment is refused behind the judgement capture's unit, or the
   capture reads it.
+- **Lease-locked admission**: an ask is refused behind the attempt close's unit, or records ahead of it; a forced
+  takeover is refused behind the judgement capture's buffered completion, or the capture lands behind its fence; and the
+  drain's shell-mint disposition waits behind a unit holding the lease.
 - **First inserts**: every writer misses the row before any inserts it, for a graph artifact, a lease token and a
   workspace prompt, and for eight writers allocating from a new outbox lane's counter or a new runner's fact counter.
 
