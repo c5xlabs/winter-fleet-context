@@ -214,6 +214,9 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   - a lease-less binding release, and its completion on a mismatch handoff (its other completions take no runner lock);
   - a binding recovery's admission.
 
+  The takeover open and a worker's ask also declare the lease they decide on, the lock that lease's closure and the
+  judgement capture take; the drain's shell-mint disposition declares its lease alone.
+
   A runner exclusion whose work is all in the store takes a declared lock. An in-process exclusion is admitted only for
   work outside the store, where a lock row would hold a unit, and on SQLite the database's writer lock, open across a
   network call or a provisioning step: `HostedRunnerService._adding`
