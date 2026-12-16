@@ -20,6 +20,21 @@ is owned by [Rust client homes](../../../architecture/system-shape/fleet-wire.md
 checks Cargo metadata for new dependencies or a domain build script. Test operation ordering with fake ports, including
 failures before token rotation or a state change.
 
+### fleet-cli:launcher-pins
+
+`python3 scripts/fleet_release.py launcher-pins packaging/fleet-cli/launcher.toml` checks the staged Winter launcher
+pins against live GitHub. It needs network access and a `gh` that has `attestation verify`, authenticated through
+`gh auth login` or `GH_TOKEN`: that command refuses anonymous calls. `GITHUB_TOKEN`, when set, also raises the REST rate
+limit.
+
+It requires that the pinned tag peels to the pinned commit and has a published release, that the pinned run is a
+successful first-attempt tag run of `release.yml` at that commit and that for every target the archive's bytes, its
+`.sha256`, `sha256.sum` and the pin agree. Build provenance of the archive and both checksum sources must name that run.
+Exit zero prints the run URL, the commit and the four archive digests; keep them with a pin change.
+
+It never extracts or runs a download, so it cannot show that the launcher supports the role overrides. That is
+[`blizzard:manual-fleet-preflight`](../manual.md#blizzardmanual-fleet-preflight)'s.
+
 ### fleet-cli:slice
 
 `./scripts/fleet-cli-check slice` builds locked clients, runs Clippy and Rust tests and compares scripted peers for both

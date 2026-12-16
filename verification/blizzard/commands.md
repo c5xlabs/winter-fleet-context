@@ -6,7 +6,7 @@ ids are in `../blizzard.md`.
 
 | File                                                             | Read when…                                                                                                                                                   |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`./commands/fleet-cli.md`](./commands/fleet-cli.md)             | Building or testing Rust Fleet clients, comparing affected commands, verifying launcher packaging or running full acceptance                                 |
+| [`./commands/fleet-cli.md`](./commands/fleet-cli.md)             | Building or testing Rust Fleet clients, comparing affected commands, verifying launcher packaging or pins, or running full acceptance                        |
 | [`./commands/static.md`](./commands/static.md)                   | You are running the build, a linter, the type check, or a structural scan                                                                                    |
 | [`./commands/test-tiers.md`](./commands/test-tiers.md)           | You are running or reading a test tier, narrowing one to what a change touches, or running a focused database proof                                          |
 | [`./commands/web.md`](./commands/web.md)                         | You are verifying the Angular workspace                                                                                                                      |
