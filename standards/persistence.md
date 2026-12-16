@@ -87,7 +87,9 @@ inside this rule while making instants UTC-aware.
 migration keeps schema change an explicit, reviewable, reversible step.
 
 **Detect.** An `alembic upgrade` or `create_all` call on a daemon startup path; a revision whose `downgrade()` is a
-stub; a single migration tree spanning both stores; dialect-specific migration SQL.
+stub; a new or changed `downgrade()` that drops a table or column without first checking it is there, or batch-recreates
+a table without first removing a stale copy; a single migration tree spanning both stores; dialect-specific migration
+SQL.
 
 **Do.** The hub's startup guard, `Migrations.check_current` in `src/blizzard/hub/runtime.py` (the runner has its twin):
 
