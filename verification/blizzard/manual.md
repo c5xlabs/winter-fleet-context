@@ -20,9 +20,10 @@ scratch="$(mktemp -d "$BLIZZARD_TMPDIR/candidate-proof.XXXXXX")"
 git clone --quiet --shared --no-tags --no-checkout "$source_repo" "$scratch/repo"
 cd "$scratch/repo"
 git sparse-checkout init --no-cone
-printf '/scripts/borrowed-proof.sh\n' > .git/info/sparse-checkout
+printf '/scripts/borrowed-proof.sh\n/scripts/borrowed_proof.py\n' > .git/info/sparse-checkout
 git checkout --quiet
 cp "$source_repo/scripts/borrowed-proof.sh" scripts/borrowed-proof.sh
+cp "$source_repo/scripts/borrowed_proof.py" scripts/borrowed_proof.py
 cp -R "$source_repo/tests/fixtures/borrowed-proof" "$scratch/fixtures"
 commit="$(git rev-parse HEAD)"
 export BORROWED_PROOF_COMMIT="$commit" BORROWED_PROOF_CALLS="$scratch/calls.jsonl"
