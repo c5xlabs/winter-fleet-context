@@ -56,14 +56,16 @@ whole. Detail: `blizzard:gate` and `blizzard:gate-full` are in
 ### Rust Fleet clients
 
 Detail: [Fleet commands](./blizzard/commands/fleet-cli.md). Choose bootstrap for initial compilation, slice for affected
-branches and full for acceptance. Choose launcher-pins for a change to the pinned Winter launcher.
+branches and full for acceptance. Choose launcher-pins for a change to the pinned Winter launcher and release-evidence
+for a change to a native packaging input.
 
-| Method                    | Command                                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| `fleet-cli:bootstrap`     | `cargo test --workspace --all-targets`                                             |
-| `fleet-cli:slice`         | `./scripts/fleet-cli-check slice`                                                  |
-| `fleet-cli:full`          | `./scripts/fleet-cli-check full`                                                   |
-| `fleet-cli:launcher-pins` | `python3 scripts/fleet_release.py launcher-pins packaging/fleet-cli/launcher.toml` |
+| Method                       | Command                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `fleet-cli:bootstrap`        | `cargo test --workspace --all-targets`                                             |
+| `fleet-cli:slice`            | `./scripts/fleet-cli-check slice`                                                  |
+| `fleet-cli:full`             | `./scripts/fleet-cli-check full`                                                   |
+| `fleet-cli:launcher-pins`    | `python3 scripts/fleet_release.py launcher-pins packaging/fleet-cli/launcher.toml` |
+| `fleet-cli:release-evidence` | The pull request's `client-packages` run; records in its job summaries             |
 
 ### Static checks
 

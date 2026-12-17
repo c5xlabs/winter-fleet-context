@@ -37,6 +37,29 @@ Exit zero prints the run URL, the commit and the four archive digests; keep them
 It never extracts or runs a download, so it cannot show that the launcher supports the role overrides. That is
 [`blizzard:manual-fleet-preflight`](../manual.md#blizzardmanual-fleet-preflight)'s.
 
+### fleet-cli:release-evidence
+
+The native packaging evidence lives only in GitHub Actions: `.github/workflows/client-packages.yml` on a pull request
+that changes a packaging input, and later the tag run that calls it. No local command substitutes for it. Each run's
+install record is
+`(run URL, commit, V, Q, role, launcher version, R, mode, archive SHA-256, direct and launched
+results)` with mode
+`loopback` or `published`, printed as an `install record` JSON line and written to the job summary only after every
+check for that role passed.
+
+| Evidence for | Require                                                                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pull request | Four successful `client-packages (Q)` jobs, a successful `client-packages collect` reporting eight checked pairs and 8 loopback records for each of `paul-gross/blizzard` and `c5xlabs/winter-fleet`             |
+| Marked tag   | The pull-request evidence from the tag run's preflight, publication, the verifier, four successful `client-install (Q)` jobs, 8 published records for the tagged repository and `blizzard:manual-release-verify` |
+| Unmarked tag | The original release verification only                                                                                                                                                                           |
+
+Each expected `(mode, R, Q, role)` has exactly one record whose run, commit, version and archive digest match the run
+and its checked bundle. A skipped, cancelled or failed target, a missing record or a rerun that reuses another run's
+artifacts is no evidence. Before the repository transfer also require a successful public Blizzard cut and no pending
+promotion on any line: record each outstanding candidate's same-commit promotion or the maintainer's decision to set it
+aside, keep tag, run URL, commit, verified assets, published records and disposition with the delivery evidence, then
+repeat installation from the first official cut without overrides.
+
 ### fleet-cli:slice
 
 `./scripts/fleet-cli-check slice` builds locked clients, runs Clippy and Rust tests and compares scripted peers for both
