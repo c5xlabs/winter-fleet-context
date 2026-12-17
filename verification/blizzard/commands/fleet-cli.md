@@ -3,10 +3,12 @@
 <!-- rumdl-disable MD001 -->
 
 From the [matrix](../../blizzard.md), see [commands](../commands.md) for other tiers. Run from Blizzard with rustup on
-PATH; `rust-toolchain.toml` pins Rust, rustfmt and Clippy. For comparisons provision the Python CLI, use Node from
-mise.toml and point `WINTER_SOURCE` at a local Winter git repository containing the commit in `scripts/fleet-cli-setup`,
-or let setup fetch it. For full checks provision sibling blizzard-mock too and run `npm ci` under `tests/`. Use only
-synthetic sessions and disposable loopback fixtures.
+PATH; `rust-toolchain.toml` pins Rust, rustfmt and Clippy. For comparisons provision the Python CLI and use Node from
+mise.toml. `scripts/fleet-cli-setup` builds the Winter launcher from the commit pinned in `scripts/fleet_setup.py`:
+point `WINTER_SOURCE` at a local Winter git repository containing it, or let setup fetch it. With
+`BLIZZARD_FLEET_STAGED_LAUNCHER=1` it installs the published launcher that `packaging/fleet-cli/launcher.toml` pins
+instead, which needs network access to GitHub releases and no Winter source. For full checks provision sibling
+blizzard-mock too and run `npm ci` under `tests/`. Use only synthetic sessions and disposable loopback fixtures.
 
 ### fleet-cli:bootstrap
 
@@ -102,7 +104,14 @@ subdirectories. Run `./scripts/fleet-cli-package hub` and `./scripts/fleet-cli-p
 `[versions]` in the temporary working directory's `.winterrc` with each role set to the package version printed by
 setup. From there use the absolute path of `target/fleet/launcher/debug/winter` with `hub status --help` and
 `runner start --help`. Expect direct and launched usage prefixes respectively, exit zero and no service access.
-`--version` names the binary either way.
+`--version` names the binary either way. `target/fleet/launcher/debug/target-triple` reads the host triple, and each
+package lands under `versions/<role>/<version>/<that triple>/`.
+
+For a change to setup or packaging, repeat this with `BLIZZARD_FLEET_STAGED_LAUNCHER=1`, starting with `target/fleet/`
+removed. Expect the triple to be the host's release target (`*-unknown-linux-musl` on Linux, a static binary), no Winter
+source under `target/fleet/`, and a second setup that downloads nothing and leaves the launcher unchanged. Then, without
+the variable, expect the host triple again, and with `target-triple` deleted expect `fleet-cli-package` to refuse.
+`gate.yml`'s `repo-checks` job runs in this released mode on a pull request.
 
 On clean runners follow `upper-tiers.yml`: check out Blizzard and resolve sibling blizzard-mock with `resolve-mock-ref`,
 use Python 3.12, uv and Node from mise.toml and configure a synthetic git name and email for fixtures. From Blizzard
