@@ -88,6 +88,7 @@ For a change to setup or packaging, repeat this with `BLIZZARD_FLEET_STAGED_LAUN
 removed. Expect the triple to be the host's release target (`*-unknown-linux-musl` on Linux, a static binary), no Winter
 source under `target/fleet/`, and a second setup that downloads nothing and leaves the launcher unchanged. Then, without
 the variable, expect the host triple again, and with `target-triple` deleted expect `fleet-cli-package` to refuse.
+`gate.yml`'s `repo-checks` job runs in this released mode on a pull request.
 
 On clean runners follow `upper-tiers.yml`: check out Blizzard and resolve sibling blizzard-mock with `resolve-mock-ref`,
 use Python 3.12, uv and Node from mise.toml and configure a synthetic git name and email for fixtures. From Blizzard
@@ -101,7 +102,6 @@ rustup show active-toolchain
 ./scripts/fleet-cli-setup
 ```
 
-`gate.yml`'s `repo-checks` sets `BLIZZARD_FLEET_STAGED_LAUNCHER=1` on a pull request; export it to reproduce that job.
 Repeat per job. From Blizzard, select `service/{hub,runner,fleet}/fleet-cli.spec.ts` individually with
 `mise run playwright -- --project=service-ROLE service/ROLE/fleet-cli.spec.ts`. Run for N from 1 through 6:
 
