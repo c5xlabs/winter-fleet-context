@@ -1559,3 +1559,30 @@ release, reported as one, not a reason to move the script's floor.
 
 **Hazards.** Read-only against GitHub and the registry; the script keeps its downloads and virtualenv in a temporary
 directory it removes.
+
+### `blizzard:manual-fleet-preflight`
+
+**Surface.** `scripts/fleet_release.py preflight` in the `blizzard` repo: the pinned Winter launcher installing each
+staged Fleet client over a loopback release server, in both repository modes, then running it directly and launched.
+
+**Setup.** A Linux or macOS host with the Rust that `rust-toolchain.toml` pins, `gh` and network access. From the
+candidate `blizzard` worktree, make two empty directories, `<work>` and `<out>`, under `$BLIZZARD_TMPDIR`; both paths
+must be absolute and outside the checkout. `<Q>` is the host's target triple, the `-musl` one on Linux, and `<V>` is the
+version the built clients report.
+
+**Steps.**
+
+1. Run `cargo build --locked --release -p winter-hub -p winter-runner`.
+2. Put `target/release/winter-hub` and `target/release/winter-runner` in `<work>/bin/`, and write a placeholder
+   `<work>/THIRD-PARTY-NOTICES.md`.
+3. Run `python3 scripts/fleet_release.py pack <V> <Q> <work> <out>`.
+4. Run `python3 scripts/fleet_release.py preflight paul-gross/blizzard <V> <Q> <out> packaging/fleet-cli/launcher.toml`.
+5. Copy the pins into `$BLIZZARD_TMPDIR`, alter the hash of `<Q>` and run step 4 against the copy.
+
+**Passes when.** Step 4 exits 0 and prints four `loopback` install records, one per role and repository, and leaves no
+`fleet-` temporary directory or listening server behind. Step 5 exits 1 naming the pinned hash, with no install record.
+
+**Cannot see.** The static musl linkage, which these host-built binaries do not have, the other three targets and an
+install from published release endpoints.
+
+**Hazards.** It downloads the launcher from GitHub; every home it writes is temporary.

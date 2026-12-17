@@ -56,13 +56,14 @@ whole. Detail: `blizzard:gate` and `blizzard:gate-full` are in
 ### Rust Fleet clients
 
 Detail: [Fleet commands](./blizzard/commands/fleet-cli.md). Choose bootstrap for initial compilation, slice for affected
-branches and full for acceptance.
+branches and full for acceptance. Choose launcher-pins for a change to the pinned Winter launcher.
 
-| Method                | Command                                |
-| --------------------- | -------------------------------------- |
-| `fleet-cli:bootstrap` | `cargo test --workspace --all-targets` |
-| `fleet-cli:slice`     | `./scripts/fleet-cli-check slice`      |
-| `fleet-cli:full`      | `./scripts/fleet-cli-check full`       |
+| Method                    | Command                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| `fleet-cli:bootstrap`     | `cargo test --workspace --all-targets`                                             |
+| `fleet-cli:slice`         | `./scripts/fleet-cli-check slice`                                                  |
+| `fleet-cli:full`          | `./scripts/fleet-cli-check full`                                                   |
+| `fleet-cli:launcher-pins` | `python3 scripts/fleet_release.py launcher-pins packaging/fleet-cli/launcher.toml` |
 
 ### Static checks
 
@@ -240,6 +241,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `blizzard:manual-flag-lifecycle`                          | `blizzard-flag-lifecycle` driven over a throwaway clone with synthetic tags           |
 | `blizzard:manual-store-fold`                              | `scripts/fold_store.py` driven over a throwaway clone                                 |
 | `blizzard:manual-release-verify`                          | A published release proven by `scripts/verify-release.sh`                             |
+| `blizzard:manual-fleet-preflight`                         | Staged Fleet clients installed by the pinned Winter launcher over loopback            |
 | `web:manual-board`                                        | The hub board driven in a real browser against a running hub                          |
 | `web:manual-panel`                                        | The runner panel driven in a real browser against a running runner                    |
 | `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop                    |
