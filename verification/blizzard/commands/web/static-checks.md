@@ -130,6 +130,17 @@ inline `styles:` in a `.ts` file is not read. The only exemption is the `[fleetK
 fixture self-test, `assertDeepSelectorDetectorWorks`, must-catch an app file, a non-exempt kit file, each alias, and a
 stale entry, and must-pass a comment mention and the dialog slot; it runs before any sweep does.
 
+The same script also runs the palette sweep (`web/scripts/palette-sweep.js`): every `.css` under `web/projects/` except
+`fleet/src/lib/core/design/` and `fleet/src/lib/kit/` fails on a `var(--<hue>)` in any value, a redefinition of a hue
+token, and, in a declaration value, a colour literal (a hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`, `lab()`, `lch()`,
+`hwb()`, `color()`, or `black` or `white` as a value). The hue tokens are read from `tokens.css` (a custom property
+whose value is a colour literal and whose name is, or starts with, a palette family), so a new shade is refused with no
+edit to the sweep; a `tokens.css` that yields none fails. The kit is swept for `--amber-hi` alone, used or redefined.
+Comments, strings, selectors, and property names are not read, and neither is an inline `styles:` in a `.ts` file. A
+stylesheet not yet migrated is listed in `PALETTE_EXEMPT_FILES`, which only shrinks: an entry that no longer offends, or
+whose file is gone, fails as stale. Its fixture self-test, `assertPaletteDetectorWorks`, runs before any sweep does, and
+asserts which tokens or literals each case refused.
+
 The same script also sweeps the kit's stories
 ([`../../../../architecture/frontend-structure/kit.md`](../../../../architecture/frontend-structure/kit.md)
 `bzh:frontend-kit-stories`): every class a kit entry (`fleet/src/entries/kit.ts` and `entries/kit/*.ts`) exports as a
