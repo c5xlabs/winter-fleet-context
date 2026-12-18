@@ -1576,7 +1576,7 @@ version the built clients report.
 2. Put `target/release/winter-hub` and `target/release/winter-runner` in `<work>/bin/`, and write a placeholder
    `<work>/THIRD-PARTY-NOTICES.md`.
 3. Run `python3 scripts/fleet_release.py pack <V> <Q> <work> <out>`.
-4. Run `python3 scripts/fleet_release.py preflight paul-gross/blizzard <V> <Q> <out> packaging/fleet-cli/launcher.toml`.
+4. Run `python3 scripts/fleet_release.py preflight paul-gross/blizzard <V> <Q> <out> fleet-cli-release.toml`.
 5. Copy the pins into `$BLIZZARD_TMPDIR`, alter the hash of `<Q>` and run step 4 against the copy.
 
 **Passes when.** Step 4 exits 0 and prints four `loopback` install records, one per role and repository, and leaves no
