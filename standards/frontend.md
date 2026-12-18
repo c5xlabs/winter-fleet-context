@@ -117,7 +117,8 @@ raw `rgba(0, 0, 0, ...)` literal.
 
 **Why.** One token vocabulary means an overlay wash is restyled in one place rather than per component.
 
-**Detect.** A raw `rgba(0, 0, 0` in a component `.css` — a review question, not tooled by `web:lint`
+**Detect.** A raw `rgba(0, 0, 0` in a component `.css`. Outside the kit, `web:structural-gate`'s palette sweep tools it,
+except in files its exemption list names; inside the kit it stays a review question, not tooled by `web:lint`
 ([../verification/blizzard.md](../verification/blizzard.md)). The retired-chrome-class check (`bzh:frontend-kit-floor`'s
 Detect names the classes) is tooled instead, by `web:structural-gate`'s kit-floor sweep.
 
