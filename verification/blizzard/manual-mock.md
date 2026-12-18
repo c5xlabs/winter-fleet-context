@@ -440,6 +440,10 @@ to independently confirm source records and project links, including on the unch
      proposals: open, passed, accepted-minted and accepted-declined. Each closure refers to the declared person. Add a
      routine referencing the held packaged graph, which is not declared as a custom graph.
    - Set the cadence schedule outside the proof window, so a hub sweep cannot mint unrelated work during comparisons.
+   - The gardening file also declares runs of the packaged-graph routine (a `full` run, then a `delta` run with a
+     `measurement`) and findings opened by them, among them one observed, gone, then observed again, one resolved by the
+     declared person, and one superseded into another. The open proposal of that routine lists a live finding in
+     `findings`, and the accepted-minted one lists another and sets `delivered` after its closure.
 
    A fresh isolated hub may have no packaged graphs. Sync them for this tenant before capturing the baseline, and
    confirm the graph inventory includes `garden-routine`:
@@ -479,9 +483,26 @@ to independently confirm source records and project links, including on the unch
 
    Change the graph definition and one proposal closure in scratch copies. Run check and apply with text and JSON
    reports; each exits 3 and identifies `definition_yaml` and `closure`. Confirm held records and graph version count
-   are unchanged, then restore the inputs. Apply the files with `--prefix p1-`, then `--prefix p2-`; independently read
+   are unchanged, then restore the inputs.
+
+   Read the runs and findings back, taking chunk and finding IDs from the lists:
+
+   ```bash
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runs?since=$SINCE"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runs/$CHUNK_ID"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/findings?include_gone=true&limit=200"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/findings/$FINDING_ID"
+   ```
+
+   Confirm each run is listed `done` at its declared time with its measurement and counts, and its delta names the
+   added, observed and gone findings; each finding reads in the state its history implies, its facts in order with the
+   person's user ID as actor; the delivered finding's note is `delivered by hub:<proposal ID>`; and the proposals list
+   their findings. In a scratch copy, change one finding's history: check and apply exit 3, naming the finding, and
+   nothing is written for it. In another, add `reopened` to a live finding: check exits 2 naming that file and line,
+   before any write. Restore the inputs. Apply the files with `--prefix p1-`, then `--prefix p2-`; independently read
    exports and proposal APIs for both projects. Confirm distinct scopes, routines, cadences and proposals, unchanged
-   packaged graph IDs, and that the reference to the held packaged graph remains unprefixed.
+   packaged graph IDs, separate runs and findings with `run-p1-` and `run-p2-` work item refs, and that the reference to
+   the held packaged graph remains unprefixed.
 
    Finally, run the live hub invariant check with ambient runner target variables unset:
 
@@ -807,6 +828,13 @@ board of chunks across every derived status, with the hub daemon never restarted
 8. On the hub's Fleet page at `http://localhost:${BZ_HUB_WEB_PORT}/fleet`, open host `rack-a` and confirm its
    `rack-a-ws` workspace lists a line held by `build-box-1`, reading `2 envs`. The line shows no title: match its
    `C-xxxx` id to the one "Product images load at full resolution on mobile" carries on the board.
+9. Gardening: on Runs, confirm four *Dependency hygiene* rows a week apart, each done with counts; open one and confirm
+   its measurement and its added, observed and gone findings render. On Findings, filter by class and then by state and
+   confirm the list narrows each time, with several states present; open the finding that was observed, gone, then
+   observed again and confirm its timeline shows the sweeps in order. Resolve a live finding with a note in the triage
+   dialog and read its new state back from `/api/findings`. On Proposals, confirm "Bump fastapi 0.115 to 0.118" shows
+   the finding it answers and that the link opens it. Open a run's chunk page and confirm it renders done with its work
+   item and `delta` artifact. The browser console and network log stay clean.
 
 **Passes when.** Every rendered check holds against the same hub process `service up` started, with no restart, reset,
 or re-init between the seed command and the view.
