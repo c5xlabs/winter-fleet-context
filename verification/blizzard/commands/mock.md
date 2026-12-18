@@ -59,8 +59,13 @@ forge's REST routes, ingest an issue into a chunk's work items, apply prefixed c
 refuse an undeclared label, finish a multi-request apply stopped after one write, and recover a hub item after a crash
 between its POST and its `done` row. Graph and gardening coverage reads real graph, configuration and proposal APIs,
 checks same-apply relationships, closure actors and proposal states, prefixed copies, reconciliation and the invariant
-CLI. Runners-kind hosts and runners, applied beside a shell, are read back through the real hub's runner and host lists:
-each presence and brake, a host's runners under it, and the declared-roster distinction. Coverage also exercises refusal
+CLI. Garden runs and findings (`tests/test_fixture_garden_runs_e2e.py`) are read back through the runs, run-delta,
+findings and proposal APIs: each run listed `done` at its declared time with its measurement and counts, each finding's
+state and fact chain with person actors, a proposal's findings, and the run's work item through its chunk and the `hub`
+source. Coverage also exercises an unchanged rerun, two prefixed copies, a changed run, finding or link reported
+unreconciled with what depends on it unwritten, recovery on either side of the store commit, and the invariant CLI.
+Runners-kind hosts and runners, applied beside a shell, are read back through the real hub's runner and host lists: each
+presence and brake, a host's runners under it, and the declared-roster distinction. Coverage also exercises refusal
 before writes of a too-recent offline `last_seen` against a raised cutoff, a subscription outside the host's roster, and
 a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
 (`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
@@ -88,10 +93,10 @@ apart by `detail`, with an empty message reading its kind's phrase. The same cas
 fresh tenant, a rerun finishing an apply stopped on either side of the store commit without doubling a row, and the
 invariant CLI. A world setting every field of the fixture models (`tests/test_fixture_full_format_e2e.py`) applies
 beside a live runner and its rerun writes nothing. `starter` (`tests/test_fixture_starter_e2e.py`) runs against a
-scratch env it can reset, with the runner a winter service: a census finds each edge state of the starter world through
-the hub API, the forge and the runner, before and after runner ticks and hub polls; a rerun over a changed env repeats
-the generated text; with the hub, forge or runner down it exits 2 naming the service and changes nothing; and the
-library's files apply one by one.
+scratch env it can reset, with the runner a winter service: a census finds each edge state of the starter world, its
+four weekly dependency-hygiene sweeps and their findings among them, through the hub API, the forge and the runner,
+before and after runner ticks and hub polls; a rerun over a changed env repeats the generated text; with the hub, forge
+or runner down it exits 2 naming the service and changes nothing; and the library's files apply one by one.
 
 ### blizzard-mock:gate
 
