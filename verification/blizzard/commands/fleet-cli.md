@@ -6,7 +6,7 @@ From the [matrix](../../blizzard.md), see [commands](../commands.md) for other t
 PATH; `rust-toolchain.toml` pins Rust, rustfmt and Clippy. For comparisons provision the Python CLI and use Node from
 mise.toml. `scripts/fleet-cli-setup` builds the Winter launcher from the commit pinned in `scripts/fleet_setup.py`:
 point `WINTER_SOURCE` at a local Winter git repository containing it, or let setup fetch it. With
-`BLIZZARD_FLEET_STAGED_LAUNCHER=1` it installs the published launcher that `packaging/fleet-cli/launcher.toml` pins
+`BLIZZARD_FLEET_PINNED_LAUNCHER=1` it installs the published launcher that the root `fleet-cli-release.toml` pins
 instead, which needs network access to GitHub releases and no Winter source. For full checks provision sibling
 blizzard-mock too and run `npm ci` under `tests/`. Use only synthetic sessions and disposable loopback fixtures.
 
@@ -24,10 +24,9 @@ failures before token rotation or a state change.
 
 ### fleet-cli:launcher-pins
 
-`python3 scripts/fleet_release.py launcher-pins packaging/fleet-cli/launcher.toml` checks the staged Winter launcher
-pins against live GitHub. It needs network access and a `gh` that has `attestation verify`, authenticated through
-`gh auth login` or `GH_TOKEN`: that command refuses anonymous calls. `GITHUB_TOKEN`, when set, also raises the REST rate
-limit.
+`python3 scripts/fleet_release.py launcher-pins fleet-cli-release.toml` checks the root Winter launcher pins against
+live GitHub. It needs network access and a `gh` that has `attestation verify`, authenticated through `gh auth login` or
+`GH_TOKEN`: that command refuses anonymous calls. `GITHUB_TOKEN`, when set, also raises the REST rate limit.
 
 It requires that the pinned tag peels to the pinned commit and has a published release, that the pinned run is a
 successful first-attempt tag run of `release.yml` at that commit and that for every target the archive's bytes, its
@@ -40,18 +39,18 @@ It never extracts or runs a download, so it cannot show that the launcher suppor
 ### fleet-cli:release-evidence
 
 The native packaging evidence lives only in GitHub Actions: `.github/workflows/client-packages.yml` on a pull request
-that changes a packaging input, and later the tag run that calls it. No local command substitutes for it. Each run's
-install record is
+that changes a packaging input, and every tag run, whose `release.yml` calls it. No local command substitutes for it.
+Each run's install record is
 `(run URL, commit, V, Q, role, launcher version, R, mode, archive SHA-256, direct and launched
 results)` with mode
 `loopback` or `published`, printed as an `install record` JSON line and written to the job summary only after every
 check for that role passed.
 
-| Evidence for | Require                                                                                                                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pull request | Four successful `client-packages (Q)` jobs, a successful `client-packages collect` reporting eight checked pairs and 8 loopback records for each of `paul-gross/blizzard` and `c5xlabs/winter-fleet`             |
-| Marked tag   | The pull-request evidence from the tag run's preflight, publication, the verifier, four successful `client-install (Q)` jobs, 8 published records for the tagged repository and `blizzard:manual-release-verify` |
-| Unmarked tag | The original release verification only                                                                                                                                                                           |
+| Evidence for | Require                                                                                                                                                                                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pull request | Four successful `client-packages (Q)` jobs, a successful `client-packages collect` reporting eight checked pairs and 8 loopback records for each of `paul-gross/blizzard` and `c5xlabs/winter-fleet`                                                                                          |
+| Marked tag   | Four successful `client-packages (Q)` jobs with their 8 loopback records per repository, `build` collecting exactly the eight pairs, publication, the verifier, four successful `client-install (Q)` jobs, 8 published records for the tagged repository and `blizzard:manual-release-verify` |
+| Unmarked tag | The original release verification only                                                                                                                                                                                                                                                        |
 
 Each expected `(mode, R, Q, role)` has exactly one record whose run, commit, version and archive digest match the run
 and its checked bundle. A skipped, cancelled or failed target, a missing record or a rerun that reuses another run's
@@ -107,7 +106,7 @@ setup. From there use the absolute path of `target/fleet/launcher/debug/winter` 
 `--version` names the binary either way. `target/fleet/launcher/debug/target-triple` reads the host triple, and each
 package lands under `versions/<role>/<version>/<that triple>/`.
 
-For a change to setup or packaging, repeat this with `BLIZZARD_FLEET_STAGED_LAUNCHER=1`, starting with `target/fleet/`
+For a change to setup or packaging, repeat this with `BLIZZARD_FLEET_PINNED_LAUNCHER=1`, starting with `target/fleet/`
 removed. Expect the triple to be the host's release target (`*-unknown-linux-musl` on Linux, a static binary), no Winter
 source under `target/fleet/`, and a second setup that downloads nothing and leaves the launcher unchanged. Then, without
 the variable, expect the host triple again, and with `target-triple` deleted expect `fleet-cli-package` to refuse.
