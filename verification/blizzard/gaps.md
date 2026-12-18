@@ -351,43 +351,21 @@ hermetic, network-free CI tier's reach.
 
 ## Projects' migration and writes under Postgres
 
-Postgres reads each statement of a READ COMMITTED transaction on its own snapshot and enforces foreign keys. SQLite
-holds one writer lock and leaves foreign keys off, so each mechanism below holds there by construction, and no method
-races two writers through one on Postgres; [`../blizzard.md`](../blizzard.md) inventories the methods that run a hub
-store there. What stays unverified on Postgres:
+Postgres enforces foreign keys, plans its own reads, and alters a table in place; SQLite leaves foreign keys off and
+rebuilds the table. `blizzard:postgres-uow-concurrency` races these records' concurrent writes on Postgres;
+[`../blizzard.md`](../blizzard.md) inventories the methods that run a hub store there. What stays unverified on
+Postgres:
 
 - **The project keys.** The `fk_<table>_projects` foreign keys are enforced against the rows `blizzard:rehearsal`'s
   Postgres journey writes, one write at a time — a project, its links, an ingest, a claim, and a landing — and against
   seeded rows such as the one per tenant-owned table `blizzard:postgres-uow-concurrency`'s drain case seeds and drains.
-  No question or decision a route wrote has met `fk_questions_projects` or `fk_decisions_projects`.
-- **The slug move.** A project's slug move (`update_project`, `src/blizzard/hub/store/internal/project_store.py`) runs
-  in one transaction. It reads for a current holder of the new slug, deletes the new slug's former-slug row, updates the
-  project, then records the slug it left. Under READ COMMITTED each statement reads its own snapshot. What two
-  concurrent writes touching one slug leave is unverified: a uniqueness refusal in place of `ProjectSlugTaken`, or a
-  former-slug row the other write removed.
-- **A work source's slug move.** It takes the project slug move's shape, so it shares that move's race under READ
-  COMMITTED, equally unverified.
-- **An ingest against a link or unlink.** An ingest takes the `keyed_locks` key of the project it mints into before its
-  pointers' keys, and every source link or unlink takes the same project's key (`project_source_links_lock`,
-  `src/blizzard/hub/domain/projects/links.py`), so the links an ingest read stand until it commits. That an unlink
-  racing an ingest under READ COMMITTED waits on the key rather than committing between the ingest's link read and its
-  mint is unverified; SQLite's writer lock serializes the two whatever the key.
+  That proof's races also write a question and a decision through their domain services. No question or decision a route
+  wrote has met `fk_questions_projects` or `fk_decisions_projects`.
 - **A landed repository row's repository.** `delivery_repo_landed`'s `repository_id` carries neither a unique key nor a
   foreign key to the repository record: that a landing names a repository its project linked is held by the invariant
   checker's `hub:landed-repository-linked` (`src/blizzard/hub/store/internal/invariants.py`) alone. Only a hand run
   under `blizzard:manual-postgres-invariants` has run the invariant pass on Postgres; no repeatable method or CI tier
   runs it there.
-- **A chunk's captured targets.** A chunk's repository targets are inserted once under its row lock — at its claim, in
-  the route's own transaction, and at a delivery's submission (`ChunkTargetsStore.capture`,
-  `src/blizzard/hub/store/internal/chunk_targets_store.py`) — reading the held rows and inserting only the missing ones.
-  That the row lock alone, not a SQLite writer lock, keeps a claim and a submission racing on Postgres from both
-  inserting one repository's row is unverified; the `(tenant_id, chunk_id, repository_id)` unique key would refuse the
-  second insert, a refusal no path handles.
-- **A link's base-branch write.** A link's `base_branch` edit compares and sets the link's revision (`record_link`,
-  `src/blizzard/hub/store/internal/project_link_store.py`); that two concurrent edits under READ COMMITTED leave one
-  winner and one revision conflict is unverified.
-- **A question or decision under a contended chunk lock.** A question or decision written while its chunk's row lock is
-  contended is unverified under concurrent writes on Postgres.
 - **The `?project=` read plans.** Every read a `?project=` narrows has its `EXPLAIN QUERY PLAN` shape asserted on SQLite
   only, so whether Postgres's planner uses the project read indexes for it stays unproven, as
   [§The query-plan assertions never run under postgres](#the-query-plan-assertions-never-run-under-postgres) states for
@@ -400,25 +378,21 @@ store there. What stays unverified on Postgres:
   secret retire against a credential enable, and its credential retire against a work-source enable. The verbs
   themselves run on SQLite only, where the writer lock serializes the two whatever the key.
 
-Standing in for a tier: the slug-move and link tests on SQLite, and the portable SQL `bzh:sql-portable` holds each
-statement to. Each racing-write bullet leaves this entry in the change that adds a case racing its mechanism on the
-migrated schema to `blizzard:postgres-uow-concurrency`. The project-keys bullet leaves when a method writes a question
-and a decision through their routes on Postgres, and the landed-row bullet when a repeatable method runs the invariant
-pass there. The read-plan bullet closes with the query-plan entry it points at.
+Standing in for a tier: the project and link tests on SQLite, and the portable SQL `bzh:sql-portable` holds each
+statement to. The project-keys bullet leaves when a method writes a question and a decision through their routes on
+Postgres, and the landed-row bullet when a repeatable method runs the invariant pass there. The read-plan bullet closes
+with the query-plan entry it points at.
 
 ## Hosts under Postgres
 
-Postgres reads each statement of a READ COMMITTED transaction on its own snapshot and enforces foreign keys. SQLite
-holds one writer lock and leaves foreign keys off, so each mechanism below holds there by construction, and no method
-races two writers through one on Postgres; [`../blizzard.md`](../blizzard.md) inventories the methods that run a hub
-store there. What stays unverified on Postgres:
+Postgres enforces foreign keys, plans its own reads, and alters a table in place; SQLite leaves foreign keys off and
+rebuilds the table. `blizzard:postgres-uow-concurrency` races these records' concurrent writes on Postgres;
+[`../blizzard.md`](../blizzard.md) inventories the methods that run a hub store there. What stays unverified on
+Postgres:
 
 - **The host key.** The `fk_runner_registrations_hosts` key is enforced against the one registration
-  `blizzard:postgres-uow-concurrency`'s drain case seeds and its children-first deletes. `blizzard:rehearsal`'s journey
-  neither adopts a runner nor retires a host, so no adoption or retire through `HostRegistryStore` has met the key.
-- **The host fact lane's upserts.** `host_high_water`, `host_external_usage`, and `host_external_usage_misses` are each
-  tenant-keyed and carry no key on `host_id`; the upserts that refresh a `(host_id, slug)` row in place have only run
-  under SQLite's writer lock.
+  `blizzard:postgres-uow-concurrency`'s drain case seeds, its children-first deletes, and the adoptions its race of two
+  hosts makes through `HostRegistryStore`. No host retire through that store has met the key.
 - **The registration columns added above the baseline.** The revisions adding nullable `runner_registrations` columns —
   for the reported version, the refusal reason and when it was judged; `agents`; `declining` — are each a
   `batch_alter_table` rebuild on SQLite and native `ALTER`s on Postgres. They reach head and return to base under
@@ -430,20 +404,11 @@ store there. What stays unverified on Postgres:
   populated host row, which kept its `url` and read `NULL` in the new column. The migration-fixture proof also exercises
   populated host rows. The rebuild has never run over a `hosts` table that rows in other tables bind where foreign keys
   are enforced.
-- **A live host name's uniqueness.** `HostRegistryStore.add` reads the tenant's live host names and inserts under the
-  scoped write's tenant-row lock, so two adds of one name queue on that row. That the lock alone keeps a name unique
-  among live hosts is unverified on Postgres; SQLite's writer lock serializes every add. A report reads the other live
-  names outside any lock and so can record a name an add took in between on either backend.
-- **An adoption racing another.** `HostRegistryStore` places a runner with an `UPDATE … WHERE host_id IS NULL` and rolls
-  the write back on a runner that matched no row. That two adoptions of one runner under READ COMMITTED leave it under
-  exactly one host is unverified; SQLite's writer lock serializes them.
 
-Standing in for a tier: the registration-column revisions' colocated tests, the adoption and name tests on SQLite, and
-the portable SQL `bzh:sql-portable` holds each statement to. The name-uniqueness, adoption, and upsert bullets each
-leave this entry in the change that adds a case racing its mechanism on the migrated schema to
-`blizzard:postgres-uow-concurrency`. The two column-revision bullets leave when a repeatable method takes those
-revisions up and down over populated, key-bound rows on Postgres. The host-key bullet narrows when a method runs an
-adoption or a host retire through `HostRegistryStore` there, and leaves once both have run.
+Standing in for a tier: the registration-column revisions' colocated tests, the host retire tests on SQLite, and the
+portable SQL `bzh:sql-portable` holds each statement to. The two column-revision bullets leave when a repeatable method
+takes those revisions up and down over populated, key-bound rows on Postgres. The host-key bullet leaves when a method
+runs a host retire through `HostRegistryStore` there.
 
 ## The runner store under Postgres
 

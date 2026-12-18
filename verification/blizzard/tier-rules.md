@@ -69,7 +69,7 @@ rather than with the change under test.
 - A diagnostic driving a real external tool runs against the mock fleet's own CLI-surface artifact instead.
 - The Python test tiers run against SQLite. The focused commands below are exceptions, not a second general test matrix;
   other Postgres behavior still rests on the portable SQL surface (`bzh:sql-portable`) and the named gaps.
-  - `blizzard:postgres-uow-concurrency` checks hub unit-of-work lock ordering on Postgres.
+  - `blizzard:postgres-uow-concurrency` checks hub unit-of-work lock ordering and racing domain writes on Postgres.
   - `blizzard:postgres-runner-uow-concurrency` checks runner store locks and first writes on Postgres.
   - `blizzard:postgres-migration-fixtures` runs the shipped migration test trees on both backends with a census, plus
     fixture-marked cases outside them.
