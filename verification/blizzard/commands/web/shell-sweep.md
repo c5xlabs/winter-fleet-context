@@ -162,7 +162,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   subscription pace bars must stay inside the detail at both widths, their aging and stale "refreshed … ago" labels
   resolving to distinct computed colours, with aging also distinct from the root text colour. A clicked bare card is the
   active one yet draws no outline, an arrow key then rings the newly active card and not the list, and blurring the list
-  drops the ring. Proven able to fail by removing the card's focus ring.
+  drops the ring. An idle runner's "holds no chunks" line starts on its own heading's line at 1280px and 390px. Proven
+  able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset.
 - `session-recovery-view.shell-sweep.spec.ts` covers `SessionRecoveryView`, which the runner app renders in place of the
   whole panel when a federation bounce could not complete silently: at 390px and 320px the view must have no horizontal
   overflow; proven able to fail by adding `white-space: nowrap` to `.detail`.
@@ -372,13 +373,13 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   row again on Tab. Proven able to fail by reverting the active-row move on an outside value change, by leaving focus on
   the link, and by not restoring the active row when rows return.
 - `kit-select-row.shell-sweep.spec.ts` covers `KitSelectRow`'s default chrome and its `bare` opt-out, drawn on the row's
-  inner element, at 800px and at 390px/320px (`bzh:narrow-viewport-tier-rule`): the default keeps its `6px 8px` padding,
-  bottom hairline, left edge and `--surface-selected` background, while `bare` draws no padding, border or background
-  selected or hovered, and a flex rule on the host lays the projected children on one line with the host's gap. The
-  active default row is outlined only while the list has keyboard focus, and an active bare row never is. A row given a
-  project colour, default or `bare`, paints the project's tint at each surface state (resting, hovered, selected) at
-  390px. Proven able to fail by deleting the bare rule's layout inheritance, by removing the active row's outline, and
-  by dropping the tinted rules.
+  inner element, at 800px and at 390px/320px (`bzh:narrow-viewport-tier-rule`): the default keeps its panel-inset
+  padding, bottom hairline, left edge and `--surface-selected` background, while `bare` draws no padding, border or
+  background selected or hovered, and a flex rule on the host lays the projected children on one line with the host's
+  gap. The active default row is outlined only while the list has keyboard focus, and an active bare row never is. A row
+  given a project colour, default or `bare`, paints the project's tint at each surface state (resting, hovered,
+  selected) at 390px. Proven able to fail by deleting the bare rule's layout inheritance, by removing the active row's
+  outline, and by dropping the tinted rules.
 - `kit-combobox.shell-sweep.spec.ts` covers the zone picker's keyboard model in real Chromium input at 390px, over a
   `[formField]`-bound `KitCombobox`: typing filters the options by label, the arrows move the highlight, Enter picks it
   into the field, and Escape closes with the value unchanged. A stored value no option carries is listed first, marked
