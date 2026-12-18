@@ -359,8 +359,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `elementFromPoint` reaches the PR link and the fold. The project tint is checked at 800px and 390px. A failed work
   line stays inside the card at 390px and 320px.
 - `chunk-card-tone.shell-sweep.spec.ts` covers the fleet `ChunkCard`'s and `ChunkListRow`'s status colour with the
-  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor`, card ids stay gold, list-row ids retain
-  their tone, and a selected card's or row's edge resolves to the selection cyan.
+  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor` and the chunk id stays gold, and a
+  selected card's or row's edge resolves to the selection cyan.
 - `kit-select-list.shell-sweep.spec.ts` covers `fleetKitSelectList` with 40 rows in a height-capped scroller in real
   Chromium. Tab from the element before the list lands on the list itself with the selected row as its active
   descendant, and the next Tab leaves it. Up, Down, Home, End and type-ahead move the active descendant without
@@ -533,6 +533,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   overflow.
 - `chunk-awaiting-human.shell-sweep.spec.ts` covers the Gate panel's origin line: a long runner id in "gated by runner …
   (runner config)" renders without horizontal scroll at about 390px; actual wrapping is not measured.
+- `kit-ref-link.shell-sweep.spec.ts` covers `KitRef` and `KitLink` in real Chromium: each in its own role colour and
+  undecorated at rest, an anchor underlined on hover where a span ref is not, and `Tab` passing over the span to draw
+  the focus ring on each anchor in `--c-focus`.
 - `kit-tabs.shell-sweep.spec.ts` covers `KitTabs`' two tiers mounted together, the top strip over a `variant="sub"`
   strip: at each swept width the sub strip renders shorter than the top strip and its active tab cyan beside the top
   strip's amber, with the kit tokens injected so both strips' colours resolve to real values. The same file covers the
