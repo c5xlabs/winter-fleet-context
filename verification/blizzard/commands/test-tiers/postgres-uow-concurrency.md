@@ -53,7 +53,7 @@ guard are the code under test. Cases run on it, each reporting `PASS` or `FAIL` 
   narrower mechanism also orders one — the chunk row, the source-links key, a conditional update, a unique key — the
   pair runs again under the test-only guard, on that mechanism alone. The host-name adds, the usage pushes, and the move
   onto a slug being left have only the tenant row. Admission never lets one chunk be claimable and in the delivery line
-  at once, so the submission side of the first pair runs `FlowReconciler.submit`'s capture step, not the whole verb.
+  at once, so the submission side of the first pair runs `FlowLineReconciler.submit`'s capture step, not the whole verb.
 - **Keyed locks of different keys**: with a guard that takes no tenant-row lock, two units of one tenant declaring
   different keys do not wait on each other.
 
