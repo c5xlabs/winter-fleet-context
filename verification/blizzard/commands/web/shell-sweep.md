@@ -276,9 +276,13 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   ringless panel and a real `Escape` emits `closed`; a field the refusal names, or one clicked during the save, keeps
   focus. Proven able to fail by removing `KitDialog`'s focus restore.
 - `kit-dot-join.shell-sweep.spec.ts` covers `KitDotJoin`'s wrap at 390px and 320px, squeezed until it breaks: a run of
-  short parts, and a long path part that breaks inside itself. No wrapped line starts with a dot — each dot sits on the
-  line of the last character of the part before it — and the page never overflows sideways, layout claims jsdom cannot
-  make.
+  short parts, a long path part that breaks inside itself, and a part whose unbreakable last word fills its line. No
+  wrapped line starts with a dot — each dot sits on the line of the last character of the part before it — and the page
+  never overflows sideways, layout claims jsdom cannot make.
+- `kit-record-head.shell-sweep.spec.ts` covers `KitRecordHead` at set inline sizes: its actions sit beside the name at
+  560px and on their own trailing-aligned row at 559px, one hairline spans the head, the lead stays level with the
+  name's first line, and a long name, part and action set wrap inside the head — container-query and layout claims jsdom
+  cannot make.
 - `kit-confirm-dialog.shell-sweep.spec.ts` covers `KitConfirmDialog`: Cancel and confirm controls share the dialog
   footer row, and repeated real `Tab` presses keep focus inside the composed confirmation prompt.
 - `kit-tooltip.shell-sweep.spec.ts` covers `KitTooltip`: a real pointer hover and a real keyboard `Tab` focus each open

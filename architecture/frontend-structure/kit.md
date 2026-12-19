@@ -8,8 +8,8 @@ What a component builds its chrome from, and how a change a person sees is built
 
 **Rule.** Every presentational component builds its chrome — panel shell, async loading/error/empty state, tone badges,
 action buttons, close controls, choice chips, single-select dropdowns, tab strips and their counts, count-tile strips,
-section headings, inline mutation-error lines, panel columns, divided lists, dot-joined lines — from `fleet/lib/kit/`,
-never a re-typed copy.
+section headings, record headers, inline mutation-error lines, panel columns, divided lists, dot-joined lines — from
+`fleet/lib/kit/`, never a re-typed copy.
 
 **Why.** A shared floor makes "no duplicated chrome" structural rather than a review habit, and a chrome fix (a token, a
 state message) lands once.
