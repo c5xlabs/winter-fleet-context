@@ -379,8 +379,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `elementFromPoint` reaches the PR link and the fold. The project tint is checked at 800px and 390px. A failed work
   line stays inside the card at 390px and 320px.
 - `chunk-card-tone.shell-sweep.spec.ts` covers the fleet `ChunkCard`'s and `ChunkListRow`'s status colour with the
-  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor` and the chunk id stays gold, and a
-  selected card's or row's edge resolves to the selection cyan.
+  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor`, chunk ids stay gold, and a selected
+  card's or row's edge resolves to the selection cyan. A blocked marking resolves to `--c-warn`, its blocker's id to
+  gold, and a count of several blockers stays `--c-warn`.
 - `kit-select-list.shell-sweep.spec.ts` covers `fleetKitSelectList` with 40 rows in a height-capped scroller in real
   Chromium. Tab from the element before the list lands on the list itself with the selected row as its active
   descendant, and the next Tab leaves it. Up, Down, Home, End and type-ahead move the active descendant without
@@ -589,6 +590,6 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   and unit-select controls are 37px tall at `--fs-md` with `8px 12px` padding, the unit text is `--fs-md`, the select's
   trigger button — not only its host — is at least 7rem wide and fills the host, and nothing overflows.
 - `account-view.shell-sweep.spec.ts` covers the account page's profile values at 1280px and 390px: each computes to the
-  `--text` colour, while a fact list setting no `--kit-fact-value-color` keeps `--amber`.
+  `--c-body` colour, never gold.
 - `kit-skeleton.shell-sweep.spec.ts` covers `KitSkeleton`'s shimmer: each running animation's keyframes hold only
   `transform`, on a `::before` layer four bars wide that its bar clips.
