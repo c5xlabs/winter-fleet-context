@@ -48,7 +48,8 @@ The facets:
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
   lease behind its subscription's floor instead ([../execution/throttling.md](../execution/throttling.md)). Omitting
   `retries:` does not lift the bound: the runner takes its retry budget setting (default two retries) at lease mint, so
-  every other failure is budgeted whether or not the graph authored one.
+  every other failure is budgeted whether or not the graph authored one. Mint refuses a retry maximum it cannot read as
+  a number, naming the node.
 - **`time_limit_seconds`** — a runner node's bound, in positive whole seconds, on how long one attempt may run on the
   wall clock from its lease mint. An attempt past its bound fails and spends the node's `retries` budget like any other
   failure. The clock runs on while the attempt waits — on an open ask, a takeover or pause, a usage limit, an overload
