@@ -34,12 +34,12 @@ saying it twice.
 
 ## Roles
 
-| Role          | Marker           | Is                                                                                                                                             | Constraint                                                                                                                         |
-| ------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Domain model  | `@domain_model`  | A concept of the domain, with or without rules: what a repository reconstitutes, what a service takes and returns, what a rule reasons on      | No field mentions a collaborator ([Inferred roles](#inferred-roles)) at any depth; outside the [app boundary](#app-boundary)       |
-| DTO           | `@dto`           | The app's contract with the outside: a request, a response, a command's arguments or output, a payload between the two daemons                 | Inside the [app boundary](#app-boundary); every method is a constructor, a projection, or a property ([DTO methods](#dto-methods)) |
-| Adapter model | `@adapter_model` | A shape private to one adapter: an outside system's format it parses or writes — a table row, a subprocess's output — or its own working state | No Protocol member mentions it; outside the [app boundary](#app-boundary)                                                          |
-| Collaborator  | `@collaborator`  | A class other code calls to do work — a port's implementation, a driver over infrastructure, a flow over IO                                    | Has a method or property beyond its constructors ([Collaborator](#collaborator))                                                   |
+| Role          | Marker           | Is                                                                                                                                                                                    | Constraint                                                                                                                         |
+| ------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Domain model  | `@domain_model`  | A concept of the domain, with or without rules: what a repository reconstitutes, what a service takes and returns, what a rule reasons on                                             | No field mentions a collaborator ([Inferred roles](#inferred-roles)) at any depth; outside the [app boundary](#app-boundary)       |
+| DTO           | `@dto`           | The app's contract with the outside: a request, a response, a command's arguments or output, a message between the two daemons apart from any [shared fact](#shared-facts) it carries | Inside the [app boundary](#app-boundary); every method is a constructor, a projection, or a property ([DTO methods](#dto-methods)) |
+| Adapter model | `@adapter_model` | A shape private to one adapter: an outside system's format it parses or writes — a table row, a subprocess's output — or its own working state                                        | No Protocol member mentions it; outside the [app boundary](#app-boundary)                                                          |
+| Collaborator  | `@collaborator`  | A class other code calls to do work — a port's implementation, a driver over infrastructure, a flow over IO                                                                           | Has a method or property beyond its constructors ([Collaborator](#collaborator))                                                   |
 
 Choose the role by asking, in order:
 
@@ -84,6 +84,21 @@ on ingest — a transcript's turns — is rebuilt from the store into domain mod
 writes into an artifact and the hub stores raw — a garden delta — is parsed at the boundary behind a port the domain
 declares (`blizzard/src/blizzard/hub/domain/garden/formats.py`'s `IGardenFormats`, bound in
 `blizzard/src/blizzard/hub/api/garden_formats.py`).
+
+### Shared facts
+
+A fact a runner or its host records and the hub ingests is one `@domain_model` in `foundation/`, and the wire model
+names it as its payload. It carries no rule only one daemon applies (`bzh:shared-kernel`,
+[./clean-architecture.md](./clean-architecture.md)). The runner writes the fact's JSON to its outbox in the same
+transaction as the state it reports, so its domain already builds this exact shape; a separate wire type would restate
+the fields and add a mapper on each side.
+
+- Only a fact a runner or its host reports to the hub qualifies, not any other record both daemons hold.
+- The model may carry the pydantic directives its parsing and schema need, such as `BeforeValidator` and
+  `PlainValidator`.
+
+`blizzard/src/blizzard/foundation/fact_payloads.py` holds these models. The envelopes in
+`blizzard/src/blizzard/wire/facts.py` that carry them are DTOs.
 
 ### Domain model
 
