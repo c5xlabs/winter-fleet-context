@@ -265,7 +265,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   (`getComputedTextLength()`) and must match within 1.5px; each meta line's SVG bounding-box overhang has an upper bound
   of 1.5px. The spec also requires a wrapped meta line, at least two boxes sized by their name row rather than their
   meta row, and a targeted resume rendered as `resume:<node>`. Proven able to fail by changing `.node-meta`'s font size
-  in `graph-diagram-node-shape.css` without changing the measurer.
+  in `graph-diagram-node-shape.css` without changing the measurer. It also covers the graph's colours: a selected node's
+  outline, and a selected edge's line, label and arrowhead, compute to `--c-selected`, an edge's end node to
+  `--viz-graph-incident` and an unselected retry edge to `--viz-graph-retry`, and the detail panel's node and edge fact
+  values to `--c-body`.
 - `kit-dialog.shell-sweep.spec.ts` covers `KitDialog`, the workspace's modal shell: the scrim genuinely covers the full
   viewport (`getBoundingClientRect` against `window.inner*`, not merely the panel's own box), the panel centres itself
   (near-equal left/right gaps) and its own `.p-body` scrolls a tall projection while the page behind it does not
@@ -577,7 +580,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   palette chips horizontally bounded inside the dialog.
 - `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
   its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
-  inside the viewport, and a switcher's panel opens beside the rail rather than over it.
+  inside the viewport, and a switcher's panel opens beside the rail rather than over it. The active item's label and
+  left edge compute to `--c-selected`.
 - `mobile-titlebar.shell-sweep.spec.ts` covers the mobile titlebar under a project lens: at 430px, 390px, 360px, and
   320px a long project name stays inside the bar, the project's name keeping a visible share, with the live dot and the
   menu on screen and hit-testable.
