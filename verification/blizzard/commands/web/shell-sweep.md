@@ -360,8 +360,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `elementFromPoint` reaches the PR link and the fold. The project tint is checked at 800px and 390px. A failed work
   line stays inside the card at 390px and 320px.
 - `chunk-card-tone.shell-sweep.spec.ts` covers the fleet `ChunkCard`'s and `ChunkListRow`'s status colour with the
-  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor`, card ids stay gold, list-row ids retain
-  their tone, and a selected card's or row's edge resolves to the selection cyan.
+  design tokens loaded: in every `Tone`, the left edge resolves to `toneColor` and the chunk id stays gold, and a
+  selected card's or row's edge resolves to the selection cyan.
 - `kit-select-list.shell-sweep.spec.ts` covers `fleetKitSelectList` with 40 rows in a height-capped scroller in real
   Chromium. Tab from the element before the list lands on the list itself with the selected row as its active
   descendant, and the next Tab leaves it. Up, Down, Home, End and type-ahead move the active descendant without
@@ -393,7 +393,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   less the rail and gutters; below it the hub serves the mobile glance board). Every row and its measured cells
   (excluding the row-open control) stays inside the list, each armed row's reorder grip clears its lane icon, and the
   READY/BACKLOG line sits between the two ranked runs — layout claims jsdom cannot make. A second case seeds a row per
-  status and holds each row's left edge to its lane icon's computed color, and a selected row's edge to cyan.
+  status and holds each row's left edge to its lane icon's computed color, and a selected row's edge to cyan. A third
+  case focuses a row's pull request and commit links and holds each whole focus ring inside every clipping ancestor.
 - `board-shell.shell-sweep.spec.ts` covers `BoardShell`'s lane grid under a long current-node name: one running chunk
   whose node name runs to 120 characters, mounted at 1440px, must leave every lane equal-width and inside the viewport,
   with the name clipped inside its card and readable whole from the card's `title` — a layout claim jsdom cannot make,
@@ -534,6 +535,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   overflow.
 - `chunk-awaiting-human.shell-sweep.spec.ts` covers the Gate panel's origin line: a long runner id in "gated by runner …
   (runner config)" renders without horizontal scroll at about 390px; actual wrapping is not measured.
+- `kit-ref-link.shell-sweep.spec.ts` covers `KitRef` and `KitLink` in real Chromium: each in its own role colour and
+  undecorated at rest, an anchor underlined on hover where a span ref is not, and `Tab` passing over the span to draw
+  the focus ring on each anchor in `--c-focus`.
 - `kit-tabs.shell-sweep.spec.ts` covers `KitTabs`' two tiers mounted together, the top strip over a `variant="sub"`
   strip: at each swept width the sub strip renders shorter than the top strip and its active tab cyan beside the top
   strip's amber, with the kit tokens injected so both strips' colours resolve to real values. The same file covers the
