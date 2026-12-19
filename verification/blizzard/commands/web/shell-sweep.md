@@ -89,6 +89,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
     past the work-item column's `right`, while work item and issues keep distinct `top`s in their shared column. Proven
     able to fail by moving node history's explicit grid placement (`grid-column: 1; grid-row: 3`) into the
     work-item/issues column.
+  - General tab, stack gap: with design tokens loaded, the sections of one column — the whole tab below 720px, the
+    work-item column at and above it, seen through any `display: contents` wrapper — must sit exactly one 12px stack gap
+    apart.
   - General tab, cost figure: at 390px, over a total and its own history step both carrying only a runner-reported
     estimate, the token breakdown's and the timeline's one combined `~$X.XX` figure must each render with no horizontal
     overflow of the tab.
@@ -147,7 +150,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   and, where the phone's Fleet tab offers the hub brake, each runner's pause/resume toggle spans the runner at a
   finger-sized height. Grouped under long-named hosts, the board rail and the phone overview keep every host heading,
   the phone's host link, and each host's environment strip inside the panel with no horizontal overflow at 390px and
-  320px; proven able to fail by dropping `minmax(0, 1fr)` from the overview's runner grid.
+  320px; proven able to fail by dropping `minmax(0, 1fr)` from the overview's runner grid. The hosts form a divided
+  list: no hairline above the first host, exactly one between each pair, and no second border on a host group itself.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
@@ -177,7 +181,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   every swept width, enabled in `--cyan` at 1280px and 390px. Gardening sits in the hub's mobile bottom tab bar, so the
   narrow widths bind (`bzh:narrow-viewport-tier-rule`). On All with several projects the record header leads with its
   project's swatch, named for the project and on screen at 1280px, 390px, and 320px, and no swatch renders without a
-  marker.
+  marker. The record, activity, and strategy panels sit in one panel stack, one equal non-zero gap apart, with no panel
+  body opening a scrollport of its own and no overflow at 1280px, 390px, and 320px.
 - `scope-panel.shell-sweep.spec.ts` covers the gardening tab's scope panel (`FleetScopePanel`), stood up alone with
   `canEdit` on so Edit and Retire render, and with a related-routines list whose second entry is a long hyphenated
   routine name. At 1280px, 390px, and 320px the header's slug, state, Edit, and Retire must be on screen, a generated
@@ -195,7 +200,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   trigger may overflow the dialog, and at 390px and 320px in "chosen" scopes mode every scope checkbox, long slugs
   included, renders inside the dialog with no overflow. With a project marker the header leads with the project's
   swatch, named for the project, with no header overflow at 1280px, 390px, and 320px, and none without one. Gardening
-  sits in the hub's mobile bottom tab bar, so the narrow width binds (`bzh:narrow-viewport-tier-rule`).
+  sits in the hub's mobile bottom tab bar, so the narrow width binds (`bzh:narrow-viewport-tier-rule`). At 1280px,
+  390px, and 320px the cadence and chores panels sit in one panel stack a non-zero gap apart, with no panel body opening
+  a scrollport of its own and no overflow; the chores form a divided list — no hairline above the first, one between
+  consecutive chores, and none drawn by a chore's own `article`.
 - `setup-config.shell-sweep.spec.ts` covers the Setup config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
@@ -267,6 +275,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `KitForm` Save, or a footer of plain kit buttons, including one left with every action disabled), focus is on the
   ringless panel and a real `Escape` emits `closed`; a field the refusal names, or one clicked during the save, keeps
   focus. Proven able to fail by removing `KitDialog`'s focus restore.
+- `kit-dot-join.shell-sweep.spec.ts` covers `KitDotJoin`'s wrap at 390px and 320px, squeezed until it breaks: a run of
+  short parts, and a long path part that breaks inside itself. No wrapped line starts with a dot — each dot sits on the
+  line of the last character of the part before it — and the page never overflows sideways, layout claims jsdom cannot
+  make.
 - `kit-confirm-dialog.shell-sweep.spec.ts` covers `KitConfirmDialog`: Cancel and confirm controls share the dialog
   footer row, and repeated real `Tab` presses keep focus inside the composed confirmation prompt.
 - `kit-tooltip.shell-sweep.spec.ts` covers `KitTooltip`: a real pointer hover and a real keyboard `Tab` focus each open
