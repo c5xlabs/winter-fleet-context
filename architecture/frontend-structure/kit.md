@@ -62,10 +62,10 @@ nothing encapsulates them; the sweep reads them all the same, as a deep selector
 **Detect.** `web:structural-gate`'s deep-selector sweep, which refuses `::ng-deep` and its spellings in a `.css` file. A
 deep selector in an inline `styles:` is a review question.
 
-**Do.** A page wanting a fact list's values in plain text sets `--kit-fact-value-color` on the list's host, which
-`KitFactList` reads.
+**Do.** A form wanting its chips to read as actions sets `--kit-chip-color` on the row holding them, which the kit chip
+reads.
 
-**Don't.** `:host ::ng-deep .kv dd { color: var(--text); }`.
+**Don't.** `:host ::ng-deep .chip { color: var(--c-accent); }`.
 
 ## A kit part arrives with its stories (`bzh:frontend-kit-stories`)
 
