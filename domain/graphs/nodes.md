@@ -42,7 +42,8 @@ The facets:
   ([../../standards/worker-nodes/declarations.md](../../standards/worker-nodes/declarations.md)).
 - **`nudges`** — runner agent nodes only. An exit that leaves a `produces:` name unsubmitted is resumed with a reminder
   instead of judged, up to the node's count per attempt, and each exited worker spends at most one. An omitted `nudges`
-  takes the runner's nudge setting (default one) at lease mint; `0` judges such an exit at once.
+  takes the runner's nudge setting (default one) at lease mint; `0` judges such an exit at once, and so does an exit
+  past the attempt's time limit.
 - **`retries`** — the bounded failure budget — crashes, verdict-less exits, reaps — and where exhaustion escalates; a
   judged failure edge never consumes it, the budget is per visit — a node re-entered through an edge starts it afresh —
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
