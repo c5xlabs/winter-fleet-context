@@ -495,7 +495,8 @@ vocabulary stay in each daemon's domain (`bzh:domain-core`), with one carve-out:
 identically, so that neither accepts what the other refuses, lives once in `foundation/` as pure functions or methods of
 frozen kernel types, with no I/O and no collaborators; a rule only one daemon applies stays in that daemon's domain.
 Within a daemon, a `wire/` model is named only at its app boundary, which maps it to domain models (`bzh:data-roles`,
-[./data-roles.md](./data-roles.md)).
+[./data-roles.md](./data-roles.md)). A fact a runner or its host reports to the hub is already a domain model in
+`foundation/` and needs no mapping ([./data-roles.md § Shared facts](./data-roles.md#shared-facts)).
 
 **Why.** A wire model importing a daemon's domain type makes importing the wire load that daemon, so the hub loads
 runner modules and the runner loads hub modules through it. The wire stops being the one place a vocabulary changes, and
