@@ -227,7 +227,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   multi-line PEM as its value: at 1280px, 390px, and 320px the value field must be a masked multi-line control that
   keeps the value's line breaks, with no page error. It also mounts the actual urgency list and detail at 390px and
   320px: marked and unmarked rows retain their marks or labels, active and retired details and the list show their CLI
-  guidance without write controls, and long names and commands do not cause horizontal overflow.
+  guidance without write controls, and long names and commands do not cause horizontal overflow. The shared field diff
+  renders changed and created values beside a long settings key at 1280px, 390px, and 320px: the label and values stay
+  readable and bounded without horizontal overflow.
 - `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel (`ProjectLinkPanel`), mounted with a long
   repository name, detail and branch override, at 390px and 1280px: link names, details, branch overrides, badges, and
   actions stay readable and bounded, link text wraps without horizontal overflow and keeps a readable width, the panel
