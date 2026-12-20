@@ -828,7 +828,7 @@ the hub knows over a store naming another runner, which the identity check refus
 The window between the add and the sealing transaction is a **real window**, and its loss is **accepted** and named. A
 `kill -9` inside it leaves the hub holding a runner as never connected, under a token nobody holds, while the store
 keeps what it had. That runner shows as never connected in `hub runner list`, and retiring it by its id with
-`blizzard hub runner retire <id> --hub-url <hub>` is the recovery. The loss is one inert registry row: it holds no route
+`winter hub runner retire <id> --hub-url <hub>` is the recovery. The loss is one inert registry row: it holds no route
 and claims nothing, and re-running init adds the runner afresh. No crash point stands in for it.
 
 ## The hosted-runner add
@@ -845,7 +845,7 @@ leaves the runner hosted, and the next boot or tick starts it.
 The window between the mint and the rows is a **real window**, and its loss is **accepted** and named. The hub mints the
 runner's id, so the mint and the rows cannot share a transaction. A `kill -9` inside it leaves the hub holding a runner
 as never connected and the host holding no row and no token for it. The runner is inert: nothing connects as it, it
-holds no route and claims nothing. Recovery is to retire it at the hub with `blizzard hub runner retire <id>` and add it
+holds no route and claims nothing. Recovery is to retire it at the hub with `winter hub runner retire <id>` and add it
 again.
 
 ## The hosted-runner retirement

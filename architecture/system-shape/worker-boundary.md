@@ -102,7 +102,7 @@ within it belongs to the worker.
 from repository state rather than from the worker's declaration through the local API.
 
 **Do.** The worker pushes its branch and declares it with
-`blizzard runner artifact commit --repo <r> --branch <b> --commit <sha>`, and the runner's
+`winter runner artifact commit --repo <r> --branch <b> --commit <sha>`, and the runner's
 `IWorktreeGit.verify(origin_url, branch, commit)` confirms it via `git ls-remote` — consulting no working directory —
 before submitting the `GIT_COMMIT` artifact. The `origin_url` comes from the environment's repo manifest, owned by the
 workspace provider (`IWorkspaceProvider.repos`), never from the worker.

@@ -35,9 +35,9 @@ prompt to the kind-appropriate current verb, deprecated aliases included.
 
 **Do.**
 
-- An `asset`-kind name: `blizzard runner artifact create --name <exact-produces-name>`, the asset's content on stdin.
+- An `asset`-kind name: `winter runner artifact create --name <exact-produces-name>`, the asset's content on stdin.
 - A `git_commit`-kind name (a build node's `produces: [{name: commit, kind: git_commit}]`): push the branch, then
-  `blizzard runner artifact commit --repo <r> --branch <b> --commit <sha>`. A `git_commit` name is satisfied by kind
+  `winter runner artifact commit --repo <r> --branch <b> --commit <sha>`. A `git_commit` name is satisfied by kind
   match, not name match: any `git_commit` artifact the worker declares covers it, whatever the declaration is called,
   both at completion assembly and under the `produces_mode` backstop.
 - For `artifact commit`: `--repo` takes the repo's name in the environment's repo manifest — never an `owner/name` slug,
@@ -56,7 +56,7 @@ prompt to the kind-appropriate current verb, deprecated aliases included.
 
 - *"Write your findings as your judgement answer"*, or *"save your findings to `findings.md`"* — neither reaches the
   declaration path, so the name falls back silently to the judgement assessment.
-- *"`blizzard runner attach --name findings`"* — the deprecated alias; the standing guard rejects any prompt naming it
+- *"`winter runner attach --name findings`"* — the deprecated alias; the standing guard rejects any prompt naming it
   outright.
 
 ## The judgement-assessment fallback (`bzh:worker-node-attach-fallback`)
@@ -106,5 +106,5 @@ authored prose.
 **Detect.** A prompt instructing the worker to pass identity — for example `--lease <lease-id>` — names a flag that does
 not exist: neither declaration CLI's signature has any argument a lease id, runner URL, or token could bind to.
 
-**Don't.** *"`blizzard runner artifact create --name findings --lease $BLIZZARD_LEASE_ID`"* — the flag does not exist,
-and the prompt now carries an identity value the spawn environment already supplies.
+**Don't.** *"`winter runner artifact create --name findings --lease $BLIZZARD_LEASE_ID`"* — the flag does not exist, and
+the prompt now carries an identity value the spawn environment already supplies.

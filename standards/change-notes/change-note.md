@@ -31,7 +31,7 @@ module, a cause, or the work item it came from; a note on a change no operator c
 ## Do
 
 A `fixed` note: *"The board no longer shows a finished chunk as running after a reload."* An `added` note: *"Adds
-`blizzard runner status`, which prints the runner's current lease."*
+`winter runner status`, which prints the runner's current lease."*
 
 ## Don't
 
