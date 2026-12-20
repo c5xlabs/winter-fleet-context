@@ -165,7 +165,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   320px. The hosts form a divided list: no hairline above the first host, exactly one between each pair, no bottom
   border, and no second top border on a subsequent host group itself. Mobile runner items and their cards draw no top or
   bottom borders. At 1280px the unlinked board rail host heading uses `--c-meta`; at 390px the mobile overview heading
-  uses `--c-meta` and its link uses `--c-link`.
+  uses `--c-meta` and its link uses `--c-link`. At 390px and 320px the mobile loading state renders two positive-width
+  runner skeleton rows, 4px apart and within the list, with no horizontal overflow of either row, the panel, or the
+  page.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
