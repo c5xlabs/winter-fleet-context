@@ -34,7 +34,7 @@ headline number.
 | Role           | Plays it                                                                                        |
 | -------------- | ----------------------------------------------------------------------------------------------- |
 | `--c-name`     | A record's own name, at the head of its detail                                                  |
-| `--c-body`     | Body text, and a fact's value                                                                   |
+| `--c-body`     | Body text, and any value in a `KitFactList`, a date or a version included                       |
 | `--c-meta`     | What qualifies something else: a date, a version, a count in passing, a runner named on a chunk |
 | `--c-meta-dim` | An absent value or a tertiary hint                                                              |
 | `--c-ref`      | Gold. A chunk, run, finding, commit, or branch identifier, wherever it appears                  |
