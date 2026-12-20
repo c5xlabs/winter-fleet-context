@@ -235,7 +235,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `setup-config.shell-sweep.spec.ts` covers the Setup config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
-  Edit, Replace, Retire, or Enable and must show the `blizzard hub …` command, and the list must not offer New. At every
+  Edit, Replace, Retire, or Enable and must show the `winter hub …` command, and the list must not offer New. At every
   width the detail must stay within its own width; at phone widths the command and list must also stay within theirs,
   with no page error. Which layout a width gets is decided by `configActions`, which `web:unit-test` covers. The phone
   is read-only, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). It also mounts the secret form with a

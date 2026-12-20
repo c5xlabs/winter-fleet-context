@@ -38,7 +38,9 @@ The job `upper-tiers / ui (blizzard:ui)` runs on every pull request's full suite
   `GET /api/flows/{id}/record` lists a `landed` fact for each.
 - `tests/ui/shell.spec.ts` — the smoke that the served bundle renders the desktop board shell at the wide viewport and
   the glance board at the narrow one, rather than the placeholder the hub serves when no bundle is built. It is the
-  evidence that Chromium installed, the bundle was built and served, and the fixture works.
+  evidence that Chromium installed, the bundle was built and served, and the fixture works. It also reads the hub's
+  product name in the title, the brand image and the loading text shown before scripts run.
+- `tests/ui/product-name.spec.ts` — the same names on the runner panel, at both viewports and before scripts run.
 - `tests/ui/event-log.spec.ts::test_the_events_tab_renders_filters_and_updates_live_in_the_browser` — seeds a
   mixed-severity feed through `POST /api/fleet/events`, opens the Events tab from `nav-events`, and proves rows render
   newest-first (the critical row was seeded first and renders last), the severity filter narrows then restores, a fresh

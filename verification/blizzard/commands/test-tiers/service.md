@@ -552,7 +552,7 @@ wire only at this tier: init runs in its own process against a real hub on `auth
 `POST /api/runners`, and seals the minted token in the host's store, writing none to `.env`; the host then registers
 under the hub-minted `rn_` id, online after a completed step. The same id survives a rename, and a deleted runner store
 once the token it took with it is set again with `blizzard runner token set`. Against a retired runner, init refuses,
-names `blizzard hub runner reinstate <id>`, and leaves the held tokens unchanged. After a reset of the hub's data, init
+names `winter hub runner reinstate <id>`, and leaves the held tokens unchanged. After a reset of the hub's data, init
 refuses without `--allow-readd`, naming the hub URL it asked, adding nothing, and leaving the held tokens unchanged;
 with the flag it adds a fresh runner and replaces the token. The cases whose list reads are whole-tenant run at
 `fresh-tenant`; the hub-data reset runs at `fresh-hub`. Every in-process `runner init` at the unit and component tiers

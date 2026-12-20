@@ -120,18 +120,18 @@ runs the whole default suite by design, so it is a proof run by hand, never a fl
 
 Detail: [`commands/contract-sweeps.md`](./blizzard/commands/contract-sweeps.md).
 
-| Method                       | Command                                                           |
-| ---------------------------- | ----------------------------------------------------------------- |
-| `blizzard:sse-contract`      | `mise run sse-contract`                                           |
-| `blizzard:cli-contract`      | `uv run pytest tests/guards/test_cli_surface_contract.py`         |
-| `blizzard:config-contract`   | `uv run pytest tests/guards/test_config_contract.py`              |
-| `blizzard:store-contract`    | `uv run pytest tests/component/tools/test_store_contract.py`      |
-| `blizzard:trace-contract`    | `uv run pytest tests/guards/test_trace_contract.py`               |
-| `blizzard:egress-contract`   | `uv run pytest tests/unit/hub/egress/test_contract.py`            |
-| `blizzard:docs-references`   | `uv run pytest tests/guards/test_operator_docs.py`                |
-| `blizzard:openapi-drift`     | `mise run export-openapi && git diff --exit-code -- openapi/`     |
-| `blizzard:contract-drift`    | `mise run export-contracts && git diff --exit-code -- contracts/` |
-| `blizzard:restatement-sweep` | `mise run restatement-check`                                      |
+| Method                       | Command                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `blizzard:sse-contract`      | `mise run sse-contract`                                                                    |
+| `blizzard:cli-contract`      | `uv run pytest tests/guards/test_cli_surface_contract.py`                                  |
+| `blizzard:config-contract`   | `uv run pytest tests/guards/test_config_contract.py`                                       |
+| `blizzard:store-contract`    | `uv run pytest tests/component/tools/test_store_contract.py`                               |
+| `blizzard:trace-contract`    | `uv run pytest tests/guards/test_trace_contract.py`                                        |
+| `blizzard:egress-contract`   | `uv run pytest tests/unit/hub/egress/test_contract.py`                                     |
+| `blizzard:docs-references`   | `uv run pytest tests/guards/test_operator_docs.py tests/guards/test_suggested_commands.py` |
+| `blizzard:openapi-drift`     | `mise run export-openapi && git diff --exit-code -- openapi/`                              |
+| `blizzard:contract-drift`    | `mise run export-contracts && git diff --exit-code -- contracts/`                          |
+| `blizzard:restatement-sweep` | `mise run restatement-check`                                                               |
 
 ### Release surface, packaging, and CI
 

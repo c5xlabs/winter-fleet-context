@@ -195,7 +195,14 @@ document the exporter wrote that is not tracked, which `git diff` does not see: 
 ### blizzard:docs-references
 
 `uv run pytest tests/guards/test_operator_docs.py` asserts that every relative link and `#anchor` under `docs/`
-resolves, and that every `blizzard hub` invocation in `docs/deployment/` walks to a command and its options in
-`contracts/cli/hub.json`. It also checks the required reference sections and entry links, the bidirectional inventory of
-registry passes and sessions including their declared defaults, exhaustive classification of record and node fields, and
-reciprocity of account links and transcript pairs. Isolated seeded offenders exercise the inventory checks.
+resolves, and that every `winter` and `blizzard` invocation there walks to a command and its options in the Rust
+clients' `commands.json` or in `contracts/cli/`. A `blizzard` command `winter` replaces is refused, except one that acts
+on a stopped host. `docs/upgrade.md` is held to its links alone, since its steps name the commands of older releases.
+Nor does it see whether a command fits its place: that the host is running, or the client installed. It also checks the
+required reference sections and entry links, the bidirectional inventory of registry passes and sessions including their
+declared defaults, exhaustive classification of record and node fields, and reciprocity of account links and transcript
+pairs. Isolated seeded offenders exercise the inventory checks.
+
+`uv run pytest tests/guards/test_suggested_commands.py` holds the commands the product itself suggests, in the services'
+messages and prompts and in the two web apps, to the same rules. The replaced Python CLIs' own copy is not read. The
+takeover command and the commands the board specs pin as rendered must also hold every operand and value they need.
