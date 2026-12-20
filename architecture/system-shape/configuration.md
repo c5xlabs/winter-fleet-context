@@ -43,12 +43,12 @@ verb set itself:
   unlink, `enable` for a relink — each beside its link fact.
 - **A project's link** is named into being by `PUT /api/projects/{project}/source-links/{source}` (or
   `repository-links/{repository}`), which links or relinks and leaves a standing link as it is, and unlinked by that
-  path's `POST …/retire`; on the CLI, `blizzard hub project link` and `unlink`. A repository link's own base branch is
+  path's `POST …/retire`; on the CLI, `winter hub project link` and `unlink`. A repository link's own base branch is
   edited by a sparse `PATCH /api/projects/{project}/repository-links/{repository}` under the link's revision, where an
-  explicit `null` clears it so the link inherits the repository's again; on the CLI, `blizzard hub project base`.
+  explicit `null` clears it so the link inherits the repository's again; on the CLI, `winter hub project base`.
 - **A project's landing order** is written on its repository links, never on the repository:
   `PUT /api/projects/{project}/landing-order` sets the whole order and
-  `POST /api/projects/{project}/landing-order/position` moves one repository — on the CLI, `blizzard hub project order`
+  `POST /api/projects/{project}/landing-order/position` moves one repository — on the CLI, `winter hub project order`
   and `position` — each appending a position fact only for a link whose position changes, and refusing a repository the
   project does not link with `422 repository_not_linked`.
 - **A repository** carries `landing_policy`, required and never null, which a request takes from the closed policy set
@@ -70,8 +70,8 @@ verb set itself:
   offering a capability an enabled repository acting with it needs is refused `forge_capability_missing` on `settings`,
   naming the repositories that fall short and the capabilities they would lose. Its retire is refused
   `credential_in_use`, listing each enabled repository and work source naming it. Beside the verb set it takes a
-  read-only check — `POST /api/credentials/{credential}/checks`, on the CLI `blizzard hub credential check` — which
-  writes no record and no change row. What a credential is, and who maintains its access, is
+  read-only check — `POST /api/credentials/{credential}/checks`, on the CLI `winter hub credential check` — which writes
+  no record and no change row. What a credential is, and who maintains its access, is
   [../../domain/projects.md](../../domain/projects.md#the-credential-a-source-or-repository-acts-with)'s; how a binding
   becomes what a forge client authenticates with, and what adding one takes, is `bzh:forge-authorization-boundary`'s
   ([./forge-access.md](./forge-access.md)).
@@ -94,7 +94,7 @@ verb set itself:
 - **A work item** is work, not configuration: its patch carries the sparse-merge meaning, and it takes no revision, no
   change row, and keeps its `DELETE`.
 - **A secret** takes replace in place of edit: its value is replaced whole by `PUT /api/secrets/{name}/value` — on the
-  CLI, `blizzard hub secret set NAME`, reading the value from stdin — and the replace still increments the revision and
+  CLI, `winter hub secret set NAME`, reading the value from stdin — and the replace still increments the revision and
   appends its change row.
 - **An urgency** ([../../domain/work/urgency.md](../../domain/work/urgency.md)) is tenant-wide, so its change rows name
   no project, and its slug is fixed at create, so it keeps no former slugs and an edit naming `slug` is refused. Its set
@@ -125,7 +125,7 @@ verb set itself:
   restoring the old value.
 - **The host's workspaces and subscriptions** are the runner host's records, not a tenant's: their routes sit under
   `/api/host/workspaces` and `/api/host/subscriptions` on the runner, keyed by `workspace_id` and `slug`, and their CLI
-  nouns are `blizzard runner workspace` and `blizzard runner subscription`. `workspace_id`, `slug` and a subscription's
+  nouns are `winter runner workspace` and `winter runner subscription`. `workspace_id`, `slug` and a subscription's
   `provider` are immutable: an edit naming one is refused `422`. Each write needs superuser authority, except the
   workspace prompt routes, which write the workspace record's prompt at its current revision with no `If-Match`. Each
   changed write appends one row to the host store's `host_setting_changes`, its `record_kind` `workspace` or

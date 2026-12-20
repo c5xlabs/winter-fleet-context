@@ -225,7 +225,7 @@ reference compose image already makes possible.
 
 ## The worker's push to a real forge
 
-The worker, not the runner, pushes its branch before declaring it (`blizzard runner artifact commit`), and
+The worker, not the runner, pushes its branch before declaring it (`winter runner artifact commit`), and
 `blizzard:service-test` and `blizzard:crash-sweep` only ever exercise that push against the `file://` mock origins the
 fixture workspace mints, never against a real forge.
 
@@ -242,7 +242,7 @@ same gap holds for the packaged `ideation` graph's prompts: its `survey`/`reconc
 resolution and proposal-classing behavior that replaces `garden-routine`'s standard-judged method — resolving the
 target's own charter rather than a standard, and classing a proposal as `direction`/`tweak`/`retire` rather than citing
 findings a fix answers. The declared methods reach the mechanical half only — `blizzard:unit-test`'s packaged-prompt
-byte bars (`blizzard/tests/guards/test_prompt_byte_bars.py`) and its `blizzard hub` verb guard,
+byte bars (`blizzard/tests/guards/test_prompt_byte_bars.py`) and its guard against hub verbs and `blizzard runner`,
 `blizzard:component-test`'s graph mint and choice-edge resolution, and `blizzard:service-test`'s
 `test_garden_routine_runs_end_to_end_on_all_six_paths` and `test_ideation_runs_end_to_end_on_all_authored_paths`, whose
 scripted node bodies deliberately exercise no model at all. That `survey` actually resolves its axis from the target's

@@ -24,10 +24,10 @@ than the `checks:` field, or naming an application file path.
 
 **Scope.** Authored graph YAML, its prompts, and the `artifacts:` content a mint bakes in — authored text that reaches
 the worker verbatim, fetched by name rather than carried in the prompt, and held to the same reusability bar as prompt
-prose. The fleet protocol is not application knowledge and stays in any graph: the `blizzard runner` verbs —
+prose. The fleet protocol is not application knowledge and stays in any graph: the `winter runner` verbs —
 `artifact create`, `artifact commit`, `artifact list` and `get` (with node, graph, or system `--scope`), `ask`,
 `work-items`, `garden findings`, `garden proposals`, `scope list`, chunk history, chunk asks, and chunk notes — are
-blizzard's own surface, identical across every application it drives (`blizzard runner attach` is a deprecated alias for
+blizzard's own surface, identical across every application it drives (`winter runner attach` is a deprecated alias for
 `artifact create` — `bzh:worker-node-attach-instruction` in
 [../../standards/worker-nodes/declarations.md](../../standards/worker-nodes/declarations.md) owns it). Naming a git
 operation directly is likewise permitted — VCS mechanics are as invariant across applications as the fleet protocol —

@@ -17,7 +17,7 @@ label or tooltip should never have to learn one of blizzard's internal terms to 
 
 Binds change-note bodies (`bzh:change-note`) as it binds `docs/` operator prose. It binds only copy a change **authors
 or edits** — it does not indict copy no change has touched. Known, undischarged by this rule alone: the sections of
-`docs/deployment/control-verbs.md` that still carry barred terms, `blizzard hub chunk` help text, and the board surfaces
+`docs/deployment/control-verbs.md` that still carry barred terms, `winter hub chunk` help text, and the board surfaces
 beyond the chunk detail dock. A change touching any of those still owes this rule at the copy it edits.
 
 ## Detect

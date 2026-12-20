@@ -12,8 +12,8 @@ The UI spoke of the test-tier hub [`../test-tiers.md`](../test-tiers.md). Read
 
 `mise run ui` (`npx playwright test --project='ui*'`) builds the board through `web-build` and runs the Playwright
 package's `ui` projects: a real Chromium page against the board the test's hub serves out of
-`src/blizzard/static/{hub,runner}`. It depends on `web-build` because the projects drive the built bundle, never the
-sources (see
+`src/blizzard/static/{hub,runner}`. It depends on `web-build` and `worker-client`, so a direct command needs both run
+first: the workers run this tree's `winter-runner`, and the projects drive the built bundle, never the sources (see
 [`../../pre-release.md`](../../pre-release.md#the-browser-tiers-run-the-built-bundle-bzhbrowser-tiers-run-the-built-bundle)).
 Chromium comes from `npx playwright install chromium` in `tests/`.
 

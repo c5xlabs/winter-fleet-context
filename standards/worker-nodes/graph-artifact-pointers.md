@@ -7,7 +7,7 @@ Parent: [../worker-nodes.md](../worker-nodes.md).
 ## A pointer names its fallback (`bzh:graph-artifact-pointer-fallback`)
 
 **Rule.** A prompt that points a worker at a graph-scoped declaration or a system-scoped one —
-`blizzard runner artifact get <name> --scope graph` or `--scope system` — must also tell the worker what to do when that
+`winter runner artifact get <name> --scope graph` or `--scope system` — must also tell the worker what to do when that
 read does not answer, and the instruction must carry the node-step to completion without the declaration's text. The
 pointer is therefore always additive: the declaration is only the fuller source of what the prompt itself already
 states.
@@ -35,7 +35,7 @@ uncovered. System scope adds a third shape neither of those is: on a hub outage,
 named `404` — so a fallback that treats "not empty and not a 404" as success will not catch it either.
 
 **Do.** *"The full docket this restates is retrievable directly:
-`blizzard runner artifact get docket --scope graph --content`. If that read fails or comes back empty, proceed on the
+`winter runner artifact get docket --scope graph --content`. If that read fails or comes back empty, proceed on the
 restatement above."*
 
 **Don't.** *"The rules for folding findings are in the `docket` graph artifact — read it before you fold."*

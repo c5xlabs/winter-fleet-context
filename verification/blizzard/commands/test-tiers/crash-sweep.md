@@ -19,8 +19,9 @@ halves of `dev check-invariants` (`blizzard.runner.cli.invariants` and `blizzard
 and convergence after an unarmed restart — startup is REAP. The work file lands exactly once, except at `spawn.` points,
 where delivery matches surviving declarations: exactly once if declared, absent otherwise. Dedicated scenarios use the
 setup and recovery assertions appropriate to their boundaries, as described below. The sweep needs the sibling
-`blizzard-mock` worktree and no winter source — its runners use the built-in `basic` provider. It is skipped without
-`BLIZZARD_CRASH_SWEEP=1`.
+`blizzard-mock` worktree and no winter source — its runners use the built-in `basic` provider. The workers run this
+tree's `winter-runner`, which the `mise` task builds first; a direct command needs `mise run worker-client` before it.
+It is skipped without `BLIZZARD_CRASH_SWEEP=1`.
 
 In CI the `push` workflow runs the bounded CI profile —
 `BLIZZARD_CRASH_SWEEP=1 BLIZZARD_CRASH_SWEEP_CI=1 uv run pytest -n auto -m crash_sweep tests/crash/`

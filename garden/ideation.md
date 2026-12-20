@@ -94,10 +94,10 @@ guarantee it leaves unproven, argues that proving it is worth what the mechanism
 gives against a tier. `usage` and `cost` read the fleet's own numbers through the runner's lease-scoped analytics
 surface; the summaries are the evidence, the transcripts behind them are not:
 
-| Scope   | Evidence                                                                                                                                                                      |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `usage` | `blizzard runner analytics counts skills`, `blizzard runner analytics counts agent-types`, `blizzard runner analytics counts files`, `blizzard runner analytics counts nodes` |
-| `cost`  | `blizzard runner analytics spend nodes`, `blizzard runner analytics spend graphs`                                                                                             |
+| Scope   | Evidence                                                                                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `usage` | `winter runner analytics counts skills`, `winter runner analytics counts agent-types`, `winter runner analytics counts files`, `winter runner analytics counts nodes` |
+| `cost`  | `winter runner analytics spend nodes`, `winter runner analytics spend graphs`                                                                                         |
 
 Every usage count covers three kinds of tool call and nothing else: a read-tool call, a skill invocation, and an agent
 spawn. A skill is used only through a skill invocation, so a zero for a skill is evidence of disuse. For an agent type

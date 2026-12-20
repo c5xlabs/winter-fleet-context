@@ -974,7 +974,7 @@ not measured.
 
 - Jaeger all-in-one in docker: `docker run -d -p 4317:4317 -p 16686:16686 jaegertracing/jaeger:latest` (OTLP gRPC on
   4317, UI and query API on 16686).
-- Honeycomb as the hosted service. The key is the operator's own: ask for it through `blizzard runner ask`, naming only
+- Honeycomb as the hosted service. The key is the operator's own: ask for it through `winter runner ask`, naming only
   where it lives, never its value, and pass it to the collector as `HOSTED_TRACES_API_KEY` from that location.
 - The documented collector config, the file itself unchanged, with `TRACE_STORE_ENDPOINT=127.0.0.1:4317`,
   `TRACE_STORE_INSECURE=true`, `HOSTED_TRACES_ENDPOINT=https://api.honeycomb.io` and the key. Where the machine already

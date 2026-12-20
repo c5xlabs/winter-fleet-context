@@ -17,11 +17,12 @@ configuration removal with an inherited pending intent, and re-enabling closers)
 forge item, clean invariants, and normal closure for a fresh ref with a bound closer.
 
 The daemon-HTTP half runs `npx playwright test` (`mise run playwright`), selecting service projects with
-`mise run playwright -- --project='service-*'` from the repo root. New daemon behavior tests live in that package under
-`tests/service/`, in three folders that each run as their own project: `hub/` as `service-hub` and one
-`service-hub-<profile>` per profile subfolder; `runner/` as `service-runner`, a real runner host on the test's own mock
-hub with no setup; and `fleet/` as `service-fleet`, a real runner host enrolled in a tenant of the test's own on the
-shared real hub, with a `service-fleet-<profile>` for each subfolder named after a hub profile. One `service-*`
+`mise run playwright -- --project='service-*'` from the repo root. The workers run this tree's `winter-runner`, which
+the `mise` task builds first; a direct command needs `mise run worker-client` before it. New daemon behavior tests live
+in that package under `tests/service/`, in three folders that each run as their own project: `hub/` as `service-hub` and
+one `service-hub-<profile>` per profile subfolder; `runner/` as `service-runner`, a real runner host on the test's own
+mock hub with no setup; and `fleet/` as `service-fleet`, a real runner host enrolled in a tenant of the test's own on
+the shared real hub, with a `service-fleet-<profile>` for each subfolder named after a hub profile. One `service-*`
 selection reaches all of them; its authoring rules are [service-tests.md](../../service-tests.md). The Python half runs
 `BLIZZARD_SERVICE=1 uv run pytest -n auto tests/service/` (`mise run service-test`) and keeps only the cases whose
 subject is Python itself, in four kinds: store-file subjects (host graduation, host ingest), wire parity and the mock
