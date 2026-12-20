@@ -297,7 +297,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `kit-dot-join.shell-sweep.spec.ts` covers `KitDotJoin`'s wrap at 390px and 320px, squeezed until it breaks: a run of
   short parts, a long path part that breaks inside itself, and a part whose unbreakable last word fills its line. No
   wrapped line starts with a dot — each dot sits on the line of the last character of the part before it — and the page
-  never overflows sideways, layout claims jsdom cannot make.
+  never overflows sideways, layout claims jsdom cannot make. At both widths a `oneLine` join keeps one row: the part its
+  consumer lets shrink clips, and every dot and every other part keeps its width.
 - `kit-record-head.shell-sweep.spec.ts` covers `KitRecordHead` at set inline sizes: its actions sit beside the name at
   560px and on their own trailing-aligned row at 559px, one hairline spans the head, the lead stays level with the
   name's first line, and a long name, part and action set wrap inside the head — container-query and layout claims jsdom
@@ -448,7 +449,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   renders inside the Transcript section head, no transcript viewer mounts, and neither the head nor the drawer overflows
   horizontally (`bzh:visual-change-needs-a-render`). The drawer docks under the desktop `BoardPage` alone — the mobile
   shell routes `/board` to the glance board — so no phone width reaches it. Proven able to fail by dropping the
-  unlisted-executor branch from `step-drawer-view.html`.
+  unlisted-executor branch from `step-drawer-view.html`. At the same widths, with a model name too long to show, the
+  identity line holds one row with only the model clipping, and the links to the steps either side end flush with the
+  strip above them.
 - `gardening-page.shell-sweep.spec.ts` covers a project's garden page: a bare `/p/{project}/gardening` lands on the
   Proposals tab; the gardening strip wears the kit's sub-strip — 30px tall on desktop, on `--panel-deep`, its active tab
   cyan on `--overlay-30` with a `--cyan-dim` underline — beneath the app's own strip; the Proposals count turns
