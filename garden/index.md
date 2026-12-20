@@ -14,6 +14,7 @@ Parent: [../index.md](../index.md).
 | [`agent-facing-context`](./agent-facing-context.md) | Guidance drift in this harness's own prose                                                                          |
 | [`architecture`](./architecture.md)                 | Structural drift in blizzard's code                                                                                 |
 | [`comments`](./comments.md)                         | Prose drift in blizzard's code comments and docstrings                                                              |
+| [`design-consistency`](./design-consistency.md)     | Screens of the hub board, the runner panel, and the kit that depart from the design language when seen or read      |
 | [`domain-conformance`](./domain-conformance.md)     | Disagreement between the behavior the domain model declares and the behavior the code implements and the suite pins |
 | [`fitness`](./fitness.md)                           | Headroom and warnings no gate enforces                                                                              |
 | [`ideation`](./ideation.md)                         | What the product could become, against its charter                                                                  |
