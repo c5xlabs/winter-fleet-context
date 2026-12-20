@@ -211,7 +211,7 @@ idempotent insert — so it earns no point.
 
 The window after the entry fact commits and before the HTTP response is the ordinary lost-response case, accepted and
 named: the response is all it loses, the takeover stays open and entered, and the retry is refused naming
-`blizzard runner takeover <chunk> --end` as the remedy.
+`winter runner takeover <chunk> --end` as the remedy.
 
 ## The graph-artifact mirror
 

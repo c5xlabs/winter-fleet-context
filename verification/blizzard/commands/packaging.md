@@ -123,8 +123,9 @@ above and `owed` both hold them.
 
 `mise run build` (`./scripts/build-wheel.sh`) — the one build entrypoint: it builds both Angular apps into
 `src/blizzard/static/`, builds the single wheel (`uv build --wheel`) embedding those assets plus both migration trees,
-then installs it into a clean node-free venv and runs `blizzard --version` in it. `BLIZZARD_VERSION` overrides the wheel
-version for dev builds and tag releases.
+checks that each embedded page names Winter Fleet and its role in its title and its loading text, then installs it into
+a clean node-free venv and runs `blizzard --version` in it. `BLIZZARD_VERSION` overrides the wheel version for dev
+builds and tag releases.
 
 ### blizzard:wheel-smoke
 

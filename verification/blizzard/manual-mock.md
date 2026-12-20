@@ -861,7 +861,7 @@ tick.
    - "Remove the deprecated v1 /orders endpoint" sits at its `signoff` node reading `ENDED · PARKED`. The gate itself
      renders on the hub board, as that card's `GATE` badge;
    - "Upgrade to Python 3.13" reads `HUMAN IN SESSION`; selecting it shows an ESCALATED — RESUME SESSION block whose
-     command is a `blizzard runner takeover` of that chunk id, with the lease's session id in its own SESSION field.
+     command is a `winter runner takeover` of that chunk id, with the lease's session id in its own SESSION field.
 4. Read the transcripts back for the session-redis and python-313 chunks, expecting one segment each, the python-313 one
    `final`:
 
