@@ -76,10 +76,10 @@ class CheckATests(unittest.TestCase):
         self.assertEqual(_shape(findings), [("A", "fail")])
 
     def test_repo_prefixed_literals_resolve_in_named_checkout(self):
-        _write(self.blizzard / "src" / "blizzard" / "x.py", "# x\n")
+        _write(self.blizzard / "src" / "winter_fleet" / "x.py", "# x\n")
         _write(self.blizzard_mock / "src" / "y.py", "# y\n")
         text = (
-            "`blizzard/src/blizzard/x.py` and `blizzard-mock/src/y.py` both resolve."
+            "`blizzard/src/winter_fleet/x.py` and `blizzard-mock/src/y.py` both resolve."
         )
         findings = self._run(text)
         self.assertEqual(findings, [])
@@ -698,7 +698,7 @@ class RunEffectivenessGateTests(unittest.TestCase):
         # sibling sweep can be deleted with the suite still green.
         self._write_stub_interpreter()
         _write(self.blizzard / "docs" / "bound.md", "The gate runs four sweeps today.\n")
-        _write(self.blizzard / "src" / "blizzard" / "static" / "README.md", "Also four sweeps here.\n")
+        _write(self.blizzard / "src" / "winter_fleet" / "static" / "README.md", "Also four sweeps here.\n")
         _write(self.blizzard / "tests" / ".run" / "run-id" / "snapshot.md", "Also four sweeps here.\n")
         _write(self.blizzard / "tests" / "authored.md", "Also four sweeps here.\n")
         _write(
@@ -712,7 +712,7 @@ class RunEffectivenessGateTests(unittest.TestCase):
         f_fails = [f for f in findings if f.check == "F" and f.status == "fail"]
         files = {f.file for f in f_fails}
         self.assertIn("blizzard/docs/bound.md", files)
-        self.assertNotIn("blizzard/src/blizzard/static/README.md", files)
+        self.assertNotIn("blizzard/src/winter_fleet/static/README.md", files)
         self.assertNotIn("blizzard/tests/.run/run-id/snapshot.md", files)
         self.assertIn("blizzard/tests/authored.md", files)
 
@@ -1435,7 +1435,7 @@ class EscalationCause(StrEnum):
 
 def _write_escalation_fixture(context: Path, blizzard: Path) -> None:
     _write(context / "domain" / "humans" / "escalation.md", ESCALATION_DOC)
-    _write(blizzard / "src" / "blizzard" / "foundation" / "escalation_causes.py", ESCALATION_ENUM)
+    _write(blizzard / "src" / "winter_fleet" / "foundation" / "escalation_causes.py", ESCALATION_ENUM)
 
 
 class CheckITests(unittest.TestCase):
@@ -1446,7 +1446,7 @@ class CheckITests(unittest.TestCase):
         self.blizzard = Path(self.tmp.name) / "blizzard"
         _write_escalation_fixture(self.context, self.blizzard)
         self.doc = self.context / "domain" / "humans" / "escalation.md"
-        self.enum = self.blizzard / "src" / "blizzard" / "foundation" / "escalation_causes.py"
+        self.enum = self.blizzard / "src" / "winter_fleet" / "foundation" / "escalation_causes.py"
 
     def _run(self):
         return drift.check_I(self.context, {"blizzard": self.blizzard})

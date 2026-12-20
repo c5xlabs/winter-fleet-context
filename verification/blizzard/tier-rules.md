@@ -112,9 +112,9 @@ its borrower.
 
 Every daemon any tier spawns runs with the tenant statement guard on, whether the suite is Python or Playwright. The
 Python suite plugin's (`tests/support/suite_plugin.py`) `pytest_configure` sets `BLIZZARD_TENANT_GUARD=1` and installs
-the guard (`src/blizzard/hub/store/tenant_guard.py`) in the test process, and every hub a service or crash test spawns
-inherits the variable and installs the guard as it opens its engine (`open_hub_engine`,
-`src/blizzard/hub/composition.py`). The Playwright harness sets it through `tests/daemon-env.json`; its daemon-log
+the guard (`src/winter_fleet/hub/store/tenant_guard.py`) in the test process, and every hub a service or crash test
+spawns inherits the variable and installs the guard as it opens its engine (`open_hub_engine`,
+`src/winter_fleet/hub/composition.py`). The Playwright harness sets it through `tests/daemon-env.json`; its daemon-log
 refusal check fails the request's test, or the run when no request owns the refusal. Only the value `1` switches the
 guard on. Fixture SQL a test writes raw is outside the guard's reach, so it names the tenant itself.
 `bzh:tenant-scoped-store`'s Detect
@@ -124,11 +124,11 @@ owns what the guard refuses and its exemption.
 ## The runner statement guard is on in every tier
 
 The runner store has a guard of its own, switched on beside the tenant guard in every spawned daemon. Python's same
-`pytest_configure` sets `BLIZZARD_RUNNER_GUARD=1` and installs the guard (`src/blizzard/runner/store/runner_guard.py`)
-in the test process. Every runner a service or crash test spawns inherits the variable and installs the guard as it
-composes its host graph (`build_host_process`, `src/blizzard/runner/composition.py`). Playwright's
-`tests/daemon-env.json` also sets it; the harness fails a refusal in a daemon log against the responsible test or the
-run.
+`pytest_configure` sets `BLIZZARD_RUNNER_GUARD=1` and installs the guard
+(`src/winter_fleet/runner/store/runner_guard.py`) in the test process. Every runner a service or crash test spawns
+inherits the variable and installs the guard as it composes its host graph (`build_host_process`,
+`src/winter_fleet/runner/composition.py`). Playwright's `tests/daemon-env.json` also sets it; the harness fails a
+refusal in a daemon log against the responsible test or the run.
 
 Only the value `1` switches the guard on. `bzh:runner-scoped-store`'s Detect
 ([../../architecture/system-shape/runner-scoping.md](../../architecture/system-shape/runner-scoping.md#adapters-hold-the-bound-seam-bzhrunner-scoped-store))
@@ -158,12 +158,12 @@ initialization pass.
 ## A migration test sits beside its revision (`bzh:colocated-migration-tests`)
 
 **Rule.** A test that pins an older store revision to prove that revision lives beside it, as
-`src/blizzard/{hub,runner}/store/migrations/tests/<revision-stem>_test.py`, one file per revision: the filename names
-the revision the test upgrades into, not the parent it pins, and is the only thing tying test to revision. A revision
-that reshapes or backfills rows ships with its colocated test in the same change. A test covering several revisions
-takes the newest stem it pins. A test that only puts a store behind head, so that current behavior is its subject, stays
-in `tests/` and is never retired. Its helpers live in `tests/support/migrations/`, beside the other shared helpers
-(`bzh:mirrored-test-layout`).
+`src/winter_fleet/{hub,runner}/store/migrations/tests/<revision-stem>_test.py`, one file per revision: the filename
+names the revision the test upgrades into, not the parent it pins, and is the only thing tying test to revision. A
+revision that reshapes or backfills rows ships with its colocated test in the same change. A test covering several
+revisions takes the newest stem it pins. A test that only puts a store behind head, so that current behavior is its
+subject, stays in `tests/` and is never retired. Its helpers live in `tests/support/migrations/`, beside the other
+shared helpers (`bzh:mirrored-test-layout`).
 
 - A colocated test skips automatically once its revision is more than 30 days old, by the date in the stem.
   `BLIZZARD_RUN_RETIRED_MIGRATION_TESTS=1` runs them all, for example to vet an Alembic or SQLAlchemy upgrade.
@@ -204,22 +204,23 @@ reason, or is skipped. No check enforces that a reshaping revision has its test.
 **Rule.** A unit or component test sits in a folder of `blizzard/tests/` whose name gives its tier, and takes that tier
 from the folder, never from a marker.
 
-- `tests/unit/` and `tests/component/` mirror `src/blizzard/`: a test of `src/blizzard/runner/harness/opencode/paths.py`
-  is a test module named for it in the matching `runner/harness/opencode/` folder of `tests/unit/`. A folder under a
-  tier folder is named for a package, a directory holding an `__init__.py`, under `src/blizzard/`. A test spanning
-  packages sits at their deepest common package, so one spanning two top-level packages (hub and runner, or `cli` or
-  `wire` with either) sits directly in the tier folder. The packages a test spans are those whose code it proves, not
-  every package it imports: a collaborator it seeds through or reads back by, such as a store adapter or another
-  domain's service, places nothing. A component test of a route that seeds through a store adapter mirrors the route
-  (the `hub/api/` folder of `tests/component/`), not the adapter.
-- A test whose subject is the repository rather than `src/blizzard/` — its files (a workflow file, a contract, the
+- `tests/unit/` and `tests/component/` mirror `src/winter_fleet/`: a test of
+  `src/winter_fleet/runner/harness/opencode/paths.py` is a test module named for it in the matching
+  `runner/harness/opencode/` folder of `tests/unit/`. A folder under a tier folder is named for a package, a directory
+  holding an `__init__.py`, under `src/winter_fleet/`. A test spanning packages sits at their deepest common package, so
+  one spanning two top-level packages (hub and runner, or `cli` or `wire` with either) sits directly in the tier folder.
+  The packages a test spans are those whose code it proves, not every package it imports: a collaborator it seeds
+  through or reads back by, such as a store adapter or another domain's service, places nothing. A component test of a
+  route that seeds through a store adapter mirrors the route (the `hub/api/` folder of `tests/component/`), not the
+  adapter.
+- A test whose subject is the repository rather than `src/winter_fleet/` — its files (a workflow file, a contract, the
   source tree), a script under `scripts/`, or the suite's own code in `tests/support/` — sits in `tests/guards/` at the
   unit tier and directly in `tests/component/` at the component tier. The sub-folders of `tests/guards/` mirror nothing.
 - Every folder under a tier folder is a package.
 - A test declares no `unit` or `component` marker under a tier folder.
 - No `test_*.py` module sits directly under `tests/`.
-- The exemplar tree follows the same rule with `exemplar/` in place of `src/blizzard/`. Its tier folders are packages,
-  and `exemplars/python/tests/` itself is not, so pytest imports them as top-level packages.
+- The exemplar tree follows the same rule with `exemplar/` in place of `src/winter_fleet/`. Its tier folders are
+  packages, and `exemplars/python/tests/` itself is not, so pytest imports them as top-level packages.
 - Service, crash, UI, rehearsal and winter-binding tests keep the folders their own rules name.
 - Shared helpers live in `tests/support/`, and migration helpers in `tests/support/migrations/`, even a helper only one
   folder uses. The `tests/` root holds no module but `conftest.py` and `__init__.py`, and a tier folder none but

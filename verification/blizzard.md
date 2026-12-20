@@ -233,14 +233,14 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `blizzard:manual-egress-warehouse`                        | A kept egress directory loaded into a warehouse and read in a BI tool                 |
 | `blizzard:manual-sweep-pass-cost`                         | One derivation `sweep()` pass's wall time, statements, and bytes                      |
 | `blizzard:manual-branch-protection`                       | Each protected repo's live `master` protection against its documented set             |
-| `blizzard:manual-postgres-migrations`                     | The hub chain via `blizzard hub migrate` on a throwaway Postgres cluster              |
-| `blizzard:manual-postgres-runner-migrations`              | The runner chain via `blizzard runner migrate --dir` on throwaway Postgres            |
+| `blizzard:manual-postgres-migrations`                     | The hub chain via `winter-fleet hub migrate` on a throwaway Postgres cluster          |
+| `blizzard:manual-postgres-runner-migrations`              | The runner chain via `winter-fleet runner migrate --dir` on throwaway Postgres        |
 | `blizzard:manual-postgres-invariants`                     | The invariant routes against a hub on a throwaway Postgres cluster                    |
 | `blizzard:manual-live-routine`                            | A garden routine run end to end by a real-harness runner                              |
 | `blizzard:manual-live-node`                               | One packaged-graph node run by a real-harness runner                                  |
-| `blizzard:manual-change-notes`                            | `blizzard-change-notes` driven over a throwaway clone and tag                         |
-| `blizzard:manual-compat`                                  | `blizzard-compat` driven over a throwaway clone with synthetic tags                   |
-| `blizzard:manual-flag-lifecycle`                          | `blizzard-flag-lifecycle` driven over a throwaway clone with synthetic tags           |
+| `blizzard:manual-change-notes`                            | `winter-fleet-change-notes` driven over a throwaway clone and tag                     |
+| `blizzard:manual-compat`                                  | `winter-fleet-compat` driven over a throwaway clone with synthetic tags               |
+| `blizzard:manual-flag-lifecycle`                          | `winter-fleet-flag-lifecycle` driven over a throwaway clone with synthetic tags       |
 | `blizzard:manual-store-fold`                              | `scripts/fold_store.py` driven over a throwaway clone                                 |
 | `blizzard:manual-release-verify`                          | A published release proven by `scripts/verify-release.sh`                             |
 | `blizzard:manual-fleet-preflight`                         | Staged Fleet clients installed by the pinned Winter launcher over loopback            |

@@ -27,8 +27,8 @@ tree.
 ### blizzard:import-boundaries
 
 `mise run import-boundaries` from the repo root runs Ruff's banned-api rule, under its own config
-(`blizzard/contracts/import-boundaries/work-sources.toml`), over `src/blizzard/hub/work_sources`. It fails any static
-import of `blizzard.hub.forge` there (`bzh:forge-rate-budget`,
+(`blizzard/contracts/import-boundaries/work-sources.toml`), over `src/winter_fleet/hub/work_sources`. It fails any
+static import of `winter_fleet.hub.forge` there (`bzh:forge-rate-budget`,
 [`../../../architecture/system-shape/forge-access.md`](../../../architecture/system-shape/forge-access.md)). It cannot
 see a dynamic `importlib` import. `mise run lint`, `blizzard:gate` and `gate.yml` run it.
 
@@ -57,8 +57,8 @@ its own job. [`../../../exemplars/conformance.md`](../../../exemplars/conformanc
 
 ### blizzard:flag-lifecycle
 
-`mise run flag-lifecycle` runs `blizzard-flag-lifecycle`, which reads the registry's flags against every release tag. It
-has three modes: `pr` (the default, against `--base origin/master`), `cut`, and `tag` (`bzh:flags-procedure`).
+`mise run flag-lifecycle` runs `winter-fleet-flag-lifecycle`, which reads the registry's flags against every release
+tag. It has three modes: `pr` (the default, against `--base origin/master`), `cut`, and `tag` (`bzh:flags-procedure`).
 
 ### blizzard:ci-workflows
 

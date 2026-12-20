@@ -232,7 +232,7 @@ through a second surface.
 
 ### `blizzard:manual-runner-ingest`
 
-**Surface.** The stopped-host `blizzard runner ingest` CLI: classification, configuration and file transfer, store
+**Surface.** The stopped-host `winter-fleet runner ingest` CLI: classification, configuration and file transfer, store
 movement, refusals, and resumption. This is an offline host operation against an env-local hub, not the running runner
 HTTP exercise `blizzard:manual-runner`.
 
@@ -253,7 +253,7 @@ environment. Keep both scratch hosts stopped throughout; never start either runn
 **Steps.**
 
 1. Prepare distinct source and destination host configurations using the current scaffold, with distinct runner and
-   workspace names. Initialize and register each with `uv run blizzard runner init <directory> --hub "$BZ_HUB_URL"`,
+   workspace names. Initialize and register each with `uv run winter-fleet runner init <directory> --hub "$BZ_HUB_URL"`,
    then declare each host's `[[workspace]]` under the name its runner binds — `init` declares none. Record host and
    runner ids, baseline parsed configuration, marker files, and read-only store observations.
 2. Set a registered source runner path key to a marker beneath its runner directory and another to an absolute path
@@ -265,9 +265,9 @@ environment. Keep both scratch hosts stopped throughout; never start either runn
    uv run blizzard hub runner-host adopt <destination-host-id> <runner-id>
    ```
 
-3. Run `uv run blizzard runner ingest <source> --runner <runner-id> --dir <destination>`. Compare its output with parsed
-   destination TOML, copied marker bytes and the unchanged outside path. Independently check token placement without
-   exposing token values, destination identity and ingest records, and source row removal or store set-aside.
+3. Run `uv run winter-fleet runner ingest <source> --runner <runner-id> --dir <destination>`. Compare its output with
+   parsed destination TOML, copied marker bytes and the unchanged outside path. Independently check token placement
+   without exposing token values, destination identity and ingest records, and source row removal or store set-aside.
 4. Repeat the ingest and independently check the resumed outcome and that the destination has no duplicate runner
    configuration. Record the outcome even if the completed first ingest set the source store aside.
 5. Invoke the same verb with a non-SQLite file and a nonexistent path as sources. Compare each refusal's text with the
@@ -293,8 +293,8 @@ this method's.
 while `host` accepts either form and is the only one that binds `--port`:
 
 ```bash
-blizzard hub init <dir> && blizzard hub host --dir <dir> --port <p>
-blizzard runner init <dir> --hub <hub-url> && blizzard runner host --dir <dir> --port <p>
+winter-fleet hub init <dir> && winter-fleet hub host --dir <dir> --port <p>
+winter-fleet runner init <dir> --hub <hub-url> && winter-fleet runner host --dir <dir> --port <p>
 ```
 
 The probe is not hub-only — the runner host serves the identical stream shape at its root `GET /api/events/stream` — so
@@ -308,7 +308,7 @@ answering at `<hub-url>`; one on `auth.mode = "none"` needs no sign-in.
    driving the act.
 3. Drive each publish site over HTTP — the endpoint or CLI call behind the `broker.publish_*` call under test.
 4. Assert that the reserved comment opens the stream, that a keepalive comment arrives on an idle connection within the
-   cadence `src/blizzard/foundation/events/stream.py`'s `DEFAULT_KEEPALIVE_SECONDS` declares, and that the frames'
+   cadence `src/winter_fleet/foundation/events/stream.py`'s `DEFAULT_KEEPALIVE_SECONDS` declares, and that the frames'
    `id`/reconnect-replay behavior holds on a live socket. The hub's and the runner's reserved open-of-stream comments
    carry different literal text, so check the one the daemon under test actually owns.
 
@@ -330,12 +330,12 @@ a scratch dir, or a provisioned env's own `$BZ_HUB_RUNTIME` if that env's hub is
 `[[auth.oauth.provider]] type = "oidc"` entry whose `issuer` points at the standing IdP and that sets
 `emails_authoritative = true`, which an invitation's acceptance needs. The auth mode value is `"oauth"`, not `"oidc"`;
 `oidc` is the provider `type` (`hub/config.py`'s `AUTH_MODE_OAUTH`). `auth.mode = "none"` is the default a
-`winter service up <env>`-started hub scaffolds via `blizzard hub init`, so a running env's own service stack serves
+`winter service up <env>`-started hub scaffolds via `winter-fleet hub init`, so a running env's own service stack serves
 everything unauthenticated until this setup is applied to it.
 
 **Steps.**
 
-1. Start the hub with `blizzard hub host --dir <hub-dir> --port <hub-port>`.
+1. Start the hub with `winter-fleet hub host --dir <hub-dir> --port <hub-port>`.
 2. Drive a real browser to `http://127.0.0.1:<hub-port>/` and confirm the `/login` gate renders the configured
    provider's button. Sign in as the identity whose email the runtime dir names as `[auth] superuser`: the claim admits
    it without an invitation — a hub administrator with an `admin` membership in the hub's one tenant — and the board
@@ -373,7 +373,7 @@ with no `[[subscription]]` declared has exactly one slug to name, the legacy `an
 declarations names any of its own slugs instead, and none of them is guaranteed to be `anthropic`.
 
 **Setup.** The runner machine's own real OAuth credentials for the slug under test (`~/.claude/.credentials.json` for
-`anthropic`) and a working `blizzard runner` binary.
+`anthropic`) and a working `winter-fleet` binary.
 
 **Steps.** Run `blizzard runner external-usage probe <slug>` (e.g. `probe anthropic`), a read-only diagnostic
 subcommand, then separately read that provider's own usage view for the same account (Claude Code's own `/usage`
@@ -397,9 +397,9 @@ by default, or the declaration's own `credentials_path`) is inside the renewer's
 access-token `exp` — and a working `codex` binary the runner's environment can reach. Record the credential file's own
 `tokens.refresh_token` and access-token `exp` before starting.
 
-**Steps.** Run the runner under `blizzard runner host` and let its credential-renewal pass fire naturally: the pass runs
-on its own driver, beside the tick, and renews a due credential once the subscription's cadence has elapsed since its
-newest renewal. A `runner tick` never renews. Optionally, run `codex` by hand at the same time (e.g.
+**Steps.** Run the runner under `winter-fleet runner host` and let its credential-renewal pass fire naturally: the pass
+runs on its own driver, beside the tick, and renews a due credential once the subscription's cadence has elapsed since
+its newest renewal. A `runner tick` never renews. Optionally, run `codex` by hand at the same time (e.g.
 `codex login status`), so the live proof also covers the concurrent-writer path the mock only simulates.
 
 **Passes when.** The credential file's `tokens.refresh_token` and access-token `exp` have both changed from what was
@@ -480,7 +480,7 @@ gates a candidate owes before this diagnostic applies to it, and when a new corp
 For OpenCode 2, follow that page's "OpenCode 2" section. Start the operator's service first and leave it idle so the
 proof may restart it once. Pass `--opencode1-binary` and `--opencode1-model` so `store_migration` is observed rather
 than ambiguous. The run commits nothing: a corpus for a newly admitted version is the evidence directory, landed under
-`src/blizzard/runner/harness/contracts/opencode/<version>/`.
+`src/winter_fleet/runner/harness/contracts/opencode/<version>/`.
 
 **Retained evidence.** Retain the diagnostic output and the sanitized evidence directory: `report.json` and
 `runtime.json` for OpenCode 1; for OpenCode 2, `report.json`, `manifest.json`, and the fixtures.
@@ -812,7 +812,7 @@ into `default-delivery` ends the chunk after the one `triage` node.
 
 **Passes when.** The probe exits 0 and its reading is recorded with the `claude` version: outcome A or B per source, the
 scope names, and the parenting. Part (b)'s observations hold. Walk it again whenever the admitted range in
-`blizzard/src/blizzard/runner/harness/claude_code/health.py` or the installed `claude`'s minor version moves: the
+`blizzard/src/winter_fleet/runner/harness/claude_code/health.py` or the installed `claude`'s minor version moves: the
 precedence is undocumented behavior.
 
 **Hazards.** As `blizzard:manual-live-node`'s: never the systemd runners' stores, and never the hosted hub. An
@@ -826,7 +826,7 @@ only on a host with none, and remove it afterward.
 **Surface.** Whether a real `claude -p --output-format stream-json --verbose` writes `tool_progress` heartbeats while a
 foreground tool runs — the evidence the Claude Code binding's execution observation reads off a worker's stdout. Only
 the real CLI decides whether, how often, and on whose behalf it heartbeats, so no mock tier stands in. The recorded
-streams are the contract corpus under `blizzard/src/blizzard/runner/harness/contracts/claude_code/<version>/`.
+streams are the contract corpus under `blizzard/src/winter_fleet/runner/harness/contracts/claude_code/<version>/`.
 
 **Setup.** Every Claude Code version installed in the environment inside the admitted range (`>=2.1`) — the installed
 binaries sit under `~/.local/share/claude/versions/` — and a login. A disposable cwd under `$BLIZZARD_TMPDIR` (a
@@ -870,8 +870,8 @@ packaging changes (`packaging/docker/`), and whenever `docs/rollback.md`'s comma
 **Setup.** A running compose stack (`docker compose up -d`, `packaging/docker/compose.yaml`) on at least two published
 or locally-built image tags, so a real previous tag exists to roll back to.
 
-**Steps.** Stop the hub, run `docker compose run --rm hub blizzard-hub migrate --dir … --down <rev>`, then swap to the
-previous image tag and bring the hub back up. The `--down` step runs on the still-current, newer image because that
+**Steps.** Stop the hub, run `docker compose run --rm hub winter-fleet hub migrate --dir … --down <rev>`, then swap to
+the previous image tag and bring the hub back up. The `--down` step runs on the still-current, newer image because that
 image carries the `downgrade()` steps the older image's tree never heard of.
 
 **Passes when.** The hub then serves at the previous tag's version — `GET /api/health` reports the older `version` — and
@@ -907,16 +907,16 @@ copy of the live directory's `blizzard-runner.toml` and an empty `data/`.
    `data/host.db` applies, and no `token_env`; then rename the copied file to `blizzard-runner.toml.graduated`. The
    conversion is the procedure under rehearsal, so a step that does not work as the page words it is a finding against
    the page. This method departs from the page in one place, deliberately: it is a matrix check on scratch copies with
-   no hub, so it does not run `blizzard runner host --check`, which resolves each token at a hub. The page is the
+   no hub, so it does not run `winter-fleet runner host --check`, which resolves each token at a hub. The page is the
    operator's deploy rehearsal and runs it.
 3. Record the copy's AUTOINCREMENT counters, which a table rebuild can reset:
    `sqlite3 <scratch dir>/data/runner.db 'select name, seq from sqlite_sequence order by name'`.
-4. Migrate the copy from the scratch install: `blizzard runner migrate --dir <scratch dir>`. It adopts `data/runner.db`
-   as `data/host.db` and applies the pending revisions.
+4. Migrate the copy from the scratch install: `winter-fleet runner migrate --dir <scratch dir>`. It adopts
+   `data/runner.db` as `data/host.db` and applies the pending revisions.
 5. Check its invariants: `blizzard dev check-invariants --runner-dir <scratch dir>`.
 6. Run the downgrade and upgrade round trip:
-   `blizzard runner migrate --dir <scratch dir> --down <the revision's parent>`, then
-   `blizzard runner migrate --dir <scratch dir>` again, then check invariants once more.
+   `winter-fleet runner migrate --dir <scratch dir> --down <the revision's parent>`, then
+   `winter-fleet runner migrate --dir <scratch dir>` again, then check invariants once more.
 7. Read `sqlite_sequence` again, from `data/host.db`, after the upgrade and after the round trip. After the upgrade, the
    one table that stays AUTOINCREMENT, `in_flight_elicitations`, is not below its recorded value; the outboxes keep
    their counters in `outbox_counters` instead and have no row. After the round trip, every table recorded is back and
@@ -924,7 +924,7 @@ copy of the live directory's `blizzard-runner.toml` and an empty `data/`.
 
 **Passes when.** Each migration exits 0, both invariant checks exit 0, and no `sqlite_sequence` value is below its
 pre-migrate value, with every write having landed in the scratch directory. A refusal naming the missing identity row is
-a store whose runner never registered, and is reported rather than worked around. `blizzard runner host --check`
+a store whose runner never registered, and is reported rather than worked around. `winter-fleet runner host --check`
 resolves each token at a real hub, which the scratch directory has none of, so it stays the deploy's own rehearsal.
 
 ### `blizzard:manual-fleet-read-latency`
@@ -952,7 +952,7 @@ exists, a scratch `tests.support.scaffolding.build_hub` instance seeded to the s
 2. Warm the connection (one untimed call to the read path), then time several repeated calls and record the mean.
 3. Repeat step 2 against the same store, unchanged, on the other side of the code change — the "before" reading taken
    ahead of the change landing (the baseline is unmeasurable once it has), the "after" reading once it has.
-4. Optional, for a change that carries a hub revision: on the same store copy, time `blizzard hub migrate`, then
+4. Optional, for a change that carries a hub revision: on the same store copy, time `winter-fleet hub migrate`, then
    `migrate --down <prior-rev>`, then `migrate` back up, so the migration's own pause at deploy is sized alongside the
    read-path change it enables.
 
@@ -1143,7 +1143,7 @@ plan.
 
 ### `blizzard:manual-postgres-migrations`
 
-**Surface.** The hub store's migration chain, driven by `blizzard hub init` and `blizzard hub migrate` against a
+**Surface.** The hub store's migration chain, driven by `winter-fleet hub init` and `winter-fleet hub migrate` against a
 throwaway local Postgres cluster. This exercises the operator CLI; `blizzard:postgres-migration-fixtures` supplies
 repeatable migration-case coverage on Postgres independently of the CLI.
 
@@ -1157,9 +1157,9 @@ the hub at it with `BZ_HUB_DB_URL='postgresql+psycopg://@/hub?host=<socket dir>&
 
 **Steps.**
 
-1. `blizzard hub init` — an empty database migrates to head.
-2. `blizzard hub migrate --down base`, then read `alembic_version` and `\dt`.
-3. `blizzard hub migrate` — head again.
+1. `winter-fleet hub init` — an empty database migrates to head.
+2. `winter-fleet hub migrate --down base`, then read `alembic_version` and `\dt`.
+3. `winter-fleet hub migrate` — head again.
 4. When the change touches a backfill revision, `migrate --down <that revision's parent>`, seed the rows it reads (more
    than one flush batch, with the rows its markers or links name), then `migrate` to head and read the backfilled column
    and its closing constraint.
@@ -1170,7 +1170,7 @@ unfilled and its column required.
 
 ### `blizzard:manual-postgres-runner-migrations`
 
-**Surface.** The runner store's migration chain, driven by `blizzard runner migrate --dir` against a throwaway local
+**Surface.** The runner store's migration chain, driven by `winter-fleet runner migrate --dir` against a throwaway local
 Postgres cluster. This exercises the operator CLI and a counter race; `blizzard:postgres-migration-fixtures` supplies
 repeatable migration-case coverage independently of the CLI and does not race writers.
 
@@ -1180,8 +1180,8 @@ scratch host directory scaffolded by `Runtime.init`, its `blizzard-host.toml` `d
 
 **Steps.**
 
-1. `blizzard runner migrate --dir <dir>` from the empty store to head, `--down base`, and `migrate` again. Compare the
-   schema after the second `migrate` with the first.
+1. `winter-fleet runner migrate --dir <dir>` from the empty store to head, `--down base`, and `migrate` again. Compare
+   the schema after the second `migrate` with the first.
 2. When the change touches a backfill revision, `--down` to that revision's parent, seed a populated store — an identity
    row and more rows than one batch in each table the revision reads — and `migrate`. Read the backfilled columns and
    their closing constraints, compare the schema with step 1's head, and run `blizzard dev check-invariants`.
@@ -1227,9 +1227,9 @@ uv run python - <<'PY'
 import os
 from pathlib import Path
 import sqlalchemy as sa
-from blizzard.foundation.store.engine import create_engine_from_url
-from blizzard.runner.store import schema
-from blizzard.tools.invariants import runner_invariants
+from winter_fleet.foundation.store.engine import create_engine_from_url
+from winter_fleet.runner.store import schema
+from winter_fleet.tools.invariants import runner_invariants
 from tests.support.config_inputs import load_host_config_for_store
 from tests.support.migrations.invariant_checker import NOW, insert
 from tests.support.runner_fakes import FakeProbe
@@ -1296,16 +1296,16 @@ with a routine's charge.
 **Setup.** `tool:service-up` as for `blizzard:manual-hub`, then stop the env's own mock runner
 (`winter service down <env>/runner`) so it cannot claim the run. The preconditions the stack does not give you:
 
-- The hub store is at head: run `blizzard hub migrate --dir "$BZ_HUB_RUNTIME"` and restart the hub, or re-`init` a fresh
-  runtime. A store left by an earlier tenant can carry a stamped revision without its columns, and delivery then fails
-  with a 500 that no artifact can fix.
+- The hub store is at head: run `winter-fleet hub migrate --dir "$BZ_HUB_RUNTIME"` and restart the hub, or re-`init` a
+  fresh runtime. A store left by an earlier tenant can carry a stamped revision without its columns, and delivery then
+  fails with a 500 that no artifact can fix.
 - The routine's graph is minted: `blizzard hub graph sync`, then `hub routine create` for the routine, plus one
   throwaway routine per extra scope slug (a scope is minted by the routine that names it) so `routine scope add` can
   link it.
 - The hub holds no repository record — create none. With the env's mock forge, delivery resolves each cited commit
   against fixture origins that hold no real commit, and rejects every delta.
 - The verification runner has its own runtime directory, joined to the env-local hub with
-  `blizzard runner init <dir> --hub <env-local hub url>`, which adds it there and seals its token in its host store.
+  `winter-fleet runner init <dir> --hub <env-local hub url>`, which adds it there and seals its token in its host store.
   Then set the `[[runner]]`'s `name`, add the `[[workspace]]` its binding names — `init` declares none — with `envs` set
   to the dedicated env, the runner's binding to `agents = 1`, `[worker] path_prepend` to the mise shims, and
   `[opencode] enabled = false`, with `BZ_HARNESS_BINARY` set to the real harness and `base_branch` set to the branch
@@ -1373,8 +1373,8 @@ node consumed the asset as its addendum directs, and the runner's lease never re
 
 ### `blizzard:manual-change-notes`
 
-**Surface.** `blizzard-change-notes guide`, `cut`, `render` and `owed`, and `mise run release-notes`, driven by hand —
-the commands a release engineer runs and the Markdown a person reads on a release page. No test fixture shows how the
+**Surface.** `winter-fleet-change-notes guide`, `cut`, `render` and `owed`, and `mise run release-notes`, driven by hand
+— the commands a release engineer runs and the Markdown a person reads on a release page. No test fixture shows how the
 rendered notes read, or that the task resolves the tag's tree rather than the working tree's.
 
 **Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
@@ -1386,24 +1386,25 @@ clone's CLI must load the implementation under exercise.
 1. Add a released deprecation promising the next line and an earlier released postponement that advances a second
    deprecation's line. Stage a retiring `removed` note with its `## Upgrade` section and `upgrade-guide`, plus an
    unrelated breaking note. Put the boundary under `## Upgrading to the next release` in `docs/upgrade.md`.
-2. Run `blizzard-change-notes guide <line>` and inspect the order, removal prose, upgrade instructions and boundary
+2. Run `winter-fleet-change-notes guide <line>` and inspect the order, removal prose, upgrade instructions and boundary
    link. Stage a due deprecation without a removal; confirm `guide` and an opening `cut <X.Y.0>` refuse it by name and
    leave all files byte-for-byte unchanged. Also stage an invalid postponement and a new deprecation due at the cut;
    confirm each refusal by name for both a pre-1.0 minor and a major. Advance the promised lines and provide removals.
-3. Run `blizzard-change-notes cut <X.Y.0>`, then `blizzard-change-notes check`. Commit, tag `v<X.Y.0>`, and run
+3. Run `winter-fleet-change-notes cut <X.Y.0>`, then `winter-fleet-change-notes check`. Commit, tag `v<X.Y.0>`, and run
    `mise run release-notes v<X.Y.0>` twice. Add an unrelated working-tree note after tagging and compare the output.
    Repeat a candidate cut into the same version directory and confirm the guide and rendered tag remain deterministic.
 4. In the real worktree, run `mise run release-notes v0.1.0-rc.1` for the legacy no-notes-directory fallback.
-5. In the same clone, commit each case on a branch off `master` and run `blizzard-change-notes owed --against master`,
-   reading the output as well as the exit code: (a) a one-field edit to `openapi/hub.openapi.json` with no note; (b) the
-   same edit with an added unreleased note; (c) the same edit with `Change-Note: none — <reason>`; (d) the same edit
-   with `Change-Note: none`; (e) a `feat!:` commit with no note; (f) a `breaking: true` note with `## Upgrade` and no
-   `!`; (g) a body edit to a released note; (h) a frontmatter edit to a released note.
+5. In the same clone, commit each case on a branch off `master` and run
+   `winter-fleet-change-notes owed --against master`, reading the output as well as the exit code: (a) a one-field edit
+   to `openapi/hub.openapi.json` with no note; (b) the same edit with an added unreleased note; (c) the same edit with
+   `Change-Note: none — <reason>`; (d) the same edit with `Change-Note: none`; (e) a `feat!:` commit with no note; (f) a
+   `breaking: true` note with `## Upgrade` and no `!`; (g) a body edit to a released note; (h) a frontmatter edit to a
+   released note.
 6. Breaks cross-check, in a clone whose supported release carries a deprecated route that HEAD removes under a `!`
    commit. Stage an unrelated breaking note and run `cut <X.Y.0>`: it refuses naming the route's surface, `where` and
    release, and leaves `changes/` and `docs/upgrade.md` byte-for-byte unchanged. Name the route in a breaking note's
    `surfaces` and `breaks`, plus a second `breaks` value compat does not record: the cut succeeds and prints that value
-   as a non-failing line. Commit, tag, run `blizzard-compat --tag <X.Y.0>`, then
+   as a non-failing line. Commit, tag, run `winter-fleet-compat --tag <X.Y.0>`, then
    `render v<X.Y.0> --breaks
    compat-breaks.json`: **Upgrade notes** ends with the recorded break beside its note, the
    unrecorded value goes to stderr, the exit code is 0. Add an entry no note names to `compat-breaks.json` and
@@ -1420,33 +1421,33 @@ and (g) pass, (c) printing its reason.
 
 ### `blizzard:manual-compat`
 
-**Surface.** `uv run blizzard-compat` driven by hand: its verdicts against the supported releases, the inherited-finding
-rule, the declared-break admission, the open-marked response enum, recorded allowances, tag mode, and the two outputs
-(`--json` and `compat-breaks.json`). The unit tests build their repositories from hand-made documents; this method reads
-the verdicts and files as a person running the check would.
+**Surface.** `uv run winter-fleet-compat` driven by hand: its verdicts against the supported releases, the
+inherited-finding rule, the declared-break admission, the open-marked response enum, recorded allowances, tag mode, and
+the two outputs (`--json` and `compat-breaks.json`). The unit tests build their repositories from hand-made documents;
+this method reads the verdicts and files as a person running the check would.
 
 **Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
 there are never pushed. Tag two synthetic releases (a stable `v0.2.0` and a candidate) on commits whose committed
-documents carry a deprecated route and an undeprecated one, and set `src/blizzard/wire/window.toml` to the matching
+documents carry a deprecated route and an undeprecated one, and set `src/winter_fleet/wire/window.toml` to the matching
 `floor`. For steps 6 to 9, tag `v0.2.0` and `v0.3.0` instead, with `floor = "0.2"`, on commits whose wire route answers
 a response enum: `v0.2.0`'s position reaching it unmarked, `v0.3.0`'s marked `x-blizzard-open`. The clone's CLI must
 load the implementation under exercise.
 
 **Steps.**
 
-1. An additive change (a new route, a new optional field): run `blizzard-compat --commits <base>..HEAD`.
+1. An additive change (a new route, a new optional field): run `winter-fleet-compat --commits <base>..HEAD`.
 2. Remove an undeprecated route, then a deprecated one without a `!` commit, then with a `!` commit.
 3. Commit a document that already carries a finding, take that commit as the range base, and make an unrelated change.
 4. Add `opening = "1"` to the window. Remove a route with a `!` commit and a `changes/unreleased/` note
    (`breaking: true`, the surface, the route under `breaks`); then delete the note.
-5. Run `blizzard-compat --tag <version>` for a candidate and for a patch (`X.Y.1`), and read `compat-breaks.json`; run
-   again with `--json`.
-6. Gain a value in the enum and run `blizzard-compat`.
-7. Add an entry to `contracts/compat/allowances.toml` for line `0.2`'s finding, with a `because`. Run `blizzard-compat`,
-   `--tag 0.4.0` (then read `compat-breaks.json` and run again with `--json`), and `--tag 0.2.1`.
+5. Run `winter-fleet-compat --tag <version>` for a candidate and for a patch (`X.Y.1`), and read `compat-breaks.json`;
+   run again with `--json`.
+6. Gain a value in the enum and run `winter-fleet-compat`.
+7. Add an entry to `contracts/compat/allowances.toml` for line `0.2`'s finding, with a `because`. Run
+   `winter-fleet-compat`, `--tag 0.4.0` (then read `compat-breaks.json` and run again with `--json`), and `--tag 0.2.1`.
 8. Change the entry's `where` to one no finding has and run `--tag 0.4.0`; then run `--line release/0.3`. Point the
-   entry at line `0.1` and run `blizzard-compat`.
-9. Restore the step 7 entry, tag `v0.2.1` on `v0.2.0`'s commit, and run `blizzard-compat`, `--tag 0.4.0`, and
+   entry at line `0.1` and run `winter-fleet-compat`.
+9. Restore the step 7 entry, tag `v0.2.1` on `v0.2.0`'s commit, and run `winter-fleet-compat`, `--tag 0.4.0`, and
    `--tag 0.2.2`.
 
 **Passes when.** Step 1 exits 0 and reports the documents additive. Step 2: the undeprecated removal exits 1 as a
@@ -1467,31 +1468,31 @@ clone only.
 
 ### `blizzard:manual-flag-lifecycle`
 
-**Surface.** `uv run blizzard-flag-lifecycle` driven by hand: the tombstone rules (`tombstone-removable`,
+**Surface.** `uv run winter-fleet-flag-lifecycle` driven by hand: the tombstone rules (`tombstone-removable`,
 `tombstone-removed`) in `pr`, `cut` and `tag` mode, the flip rule (`flip-without-note`) against `--base`, and the
-check's refusal when `blizzard-compat` cannot name the supported releases. The unit and component tests build their
-repositories from synthetic snapshots and a stubbed `blizzard-compat`; this method runs the real one.
+check's refusal when `winter-fleet-compat` cannot name the supported releases. The unit and component tests build their
+repositories from synthetic snapshots and a stubbed `winter-fleet-compat`; this method runs the real one.
 
 **Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
 there are never pushed. Tag two synthetic releases (a candidate and a stable `v0.2.0`) on commits whose
-`src/blizzard/foundation/flags/registry.toml` declares one flag `off`, and set `src/blizzard/wire/window.toml` so
-`uv run blizzard-compat releases` lists them. The clone's CLI must load the implementation under exercise.
+`src/winter_fleet/foundation/flags/registry.toml` declares one flag `off`, and set `src/winter_fleet/wire/window.toml`
+so `uv run winter-fleet-compat releases` lists them. The clone's CLI must load the implementation under exercise.
 
 **Steps.**
 
-1. Move the flag into `[retired]`, commit, and run `blizzard-flag-lifecycle pr`. Tag a further stable release on a
+1. Move the flag into `[retired]`, commit, and run `winter-fleet-flag-lifecycle pr`. Tag a further stable release on a
    commit that no longer declares the flag, advance the window past the older tags, and run it again.
-2. Restore the state of step 1's first run, delete the `[retired]` entry, and run `blizzard-flag-lifecycle pr`, then
+2. Restore the state of step 1's first run, delete the `[retired]` entry, and run `winter-fleet-flag-lifecycle pr`, then
    `cut`, then `tag`.
 3. Flip a declared flag `off` to `on`, commit it on a branch from `origin/master`, and run `mise run flag-lifecycle`.
    Add a `changes/unreleased/` note with `flag: <name>` and run it again.
-4. Corrupt the clone's `src/blizzard/wire/window.toml` and run `blizzard-flag-lifecycle pr`.
+4. Corrupt the clone's `src/winter_fleet/wire/window.toml` and run `winter-fleet-flag-lifecycle pr`.
 
 **Passes when.** Step 1: the first run prints `NOTE [tombstone-removable]` for the name only once no supported release
 holds it live, and exits 0 in both runs; before that point it prints no note for it. Step 2: all three modes exit 1 with
 `FAIL [tombstone-removed]` naming the flag and the supported release that holds it. Step 3: the first run exits 1 with
 `FAIL [flip-without-note]`; with the note it exits 0 and prints no such finding. Step 4 exits 1 with a one-line message
-naming `blizzard-compat`.
+naming `winter-fleet-compat`.
 
 **Hazards.** Read-only against the clone's git history; nothing is pushed.
 
@@ -1504,8 +1505,8 @@ real release's wheel, history and files as an operator running a fold would.
 
 **Setup.** A throwaway `git clone` of the `blizzard` worktree on the branch under verification, under
 `$BLIZZARD_TMPDIR`, run from its root, with `GH_TOKEN` set and `GH_REPO` naming the repository (the clone's origin is
-not on GitHub). The floor is the `oldest` entry of `uv run blizzard-compat releases --json`. The clone's CLI must load
-the implementation under exercise.
+not on GitHub). The floor is the `oldest` entry of `uv run winter-fleet-compat releases --json`. The clone's CLI must
+load the implementation under exercise.
 
 **Steps.**
 
@@ -1515,7 +1516,8 @@ the implementation under exercise.
 3. Read each tree through Alembic's `ScriptDirectory`: one base, the baseline, and the first kept revision's
    `down_revision` resolves to it.
 4. `uv run pytest tests/unit/foundation/store/test_migrations.py::test_migrate_up_and_down tests/unit/foundation/store/test_baseline_floor.py`.
-5. Stamp a scratch hub store (`blizzard hub init`) at an absorbed revision id, then `blizzard hub migrate --dir` on it.
+5. Stamp a scratch hub store (`winter-fleet hub init`) at an absorbed revision id, then `winter-fleet hub migrate --dir`
+   on it.
 6. `blizzard:typecheck` and `blizzard:structural-gate` on the clone.
 7. Run the tool a second time.
 

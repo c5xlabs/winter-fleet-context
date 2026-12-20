@@ -15,8 +15,8 @@ name per effect.
 
 ## Scope
 
-Binds every verb in the `blizzard hub` and `blizzard runner` trees that reads a single record, sample, or artifact.
-Verbs that read a collection or a facet (`list`, `history`, `work-items`, `status`) keep their own names.
+Binds every verb in the hub and runner command trees that reads a single record, sample, or artifact. Verbs that read a
+collection or a facet (`list`, `history`, `work-items`, `status`) keep their own names.
 
 ## Detect
 

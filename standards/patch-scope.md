@@ -18,9 +18,9 @@ change what an operator who pinned the line relies on, and a pin on a patch is a
 ## Detect
 
 On a pull request into `release/**`: a diff touching `openapi/`, `contracts/`, a store's `versions/` directory, or a
-flag's default in `src/blizzard/foundation/flags/registry.toml`; and a commit that is not a fix, its test, or its note.
-`blizzard:compat --line` catches only a break, and `line-provenance` only a commit that is no cherry-pick, `Line-only:`
-commit, or cut commit; no gate refuses additive surface on a line, so a review asserts it.
+flag's default in `src/winter_fleet/foundation/flags/registry.toml`; and a commit that is not a fix, its test, or its
+note. `blizzard:compat --line` catches only a break, and `line-provenance` only a commit that is no cherry-pick,
+`Line-only:` commit, or cut commit; no gate refuses additive surface on a line, so a review asserts it.
 
 ## Do
 

@@ -8,13 +8,13 @@ forge. Every rule here follows the slot skeleton owned by `winter-canon:/rule-sh
 ## A forge credential becomes an authorization at one boundary (`bzh:forge-authorization-boundary`)
 
 **Rule.** Turn a credential into what a forge client authenticates with only at the forge authorization boundary,
-`IForgeAuthorizations` (`blizzard/src/blizzard/hub/forge/auth.py`) — the only forge code that reveals a secret
+`IForgeAuthorizations` (`blizzard/src/winter_fleet/hub/forge/auth.py`) — the only forge code that reveals a secret
 (`bzh:secret-write-only`, [./configuration.md](./configuration.md)). A caller hands it the credential a record resolved
 to and the scope it is asking for, and takes back an authorization, never a secret. The boundary is a seam of its own,
 apart from the landing seam and the work-source family: both sit behind it, and neither knows how its calls are
 authenticated. Word a forge's refusal of a credential in one vocabulary wherever it is raised — at the boundary's mint,
 on a landing call, or on a work-source call: each forge kind's adapter classifies the answer into an `AuthRefusal` and a
-sanitized `ForgeDiagnostic` (`blizzard/src/blizzard/hub/domain/kernel/forge_refusals.py`), and that module owns each
+sanitized `ForgeDiagnostic` (`blizzard/src/winter_fleet/hub/domain/kernel/forge_refusals.py`), and that module owns each
 refusal's sentence and remedy and the `forge-auth-refused` event's detail.
 
 **Why.** With one boundary between a credential and a client, a new way to authenticate changes a binding and its
@@ -23,19 +23,19 @@ check's outcome word one refusal one way.
 
 **Scope.** Binds every forge client the hub builds. The scopes a caller asks for:
 
-| Scope         | Asked by                                                                                                              |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `landing`     | The forge registry, building a repository's adapter bundle                                                            |
-| `work-source` | The work-source family, through its own `IWorkSourceAuthorizations`, seated in the forge area's wiring                |
-| `check`       | The credential check (`blizzard/src/blizzard/hub/forge/readiness.py`), whose client is held to reads by its transport |
+| Scope         | Asked by                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `landing`     | The forge registry, building a repository's adapter bundle                                                                |
+| `work-source` | The work-source family, through its own `IWorkSourceAuthorizations`, seated in the forge area's wiring                    |
+| `check`       | The credential check (`blizzard/src/winter_fleet/hub/forge/readiness.py`), whose client is held to reads by its transport |
 
 The work-source family declares that narrow Protocol itself so it imports nothing of `hub/forge/`
-(`bzh:forge-rate-budget` below); the forge area's wiring (`blizzard/src/blizzard/hub/forge/wiring.py`) seats the one
+(`bzh:forge-rate-budget` below); the forge area's wiring (`blizzard/src/winter_fleet/hub/forge/wiring.py`) seats the one
 boundary behind it, fixed to its scope. The authorization carries the `auth` its client authenticates each request with,
 the authority the calls go out as — which keys the rate budget every caller acting as it shares, and the write lane its
 landing writes go out under — and the capabilities it offers, narrowing its forge kind's set — so what the registry
 offers a repository is that narrowed set. `ForgeAuthorizations`
-(`blizzard/src/blizzard/hub/forge/internal/authorizations.py`) builds one by the credential's binding, and a binding
+(`blizzard/src/winter_fleet/hub/forge/internal/authorizations.py`) builds one by the credential's binding, and a binding
 that mints access mints it there, narrowed to the scope. `AuthRefusal` and `ForgeDiagnostic` sit in the kernel because
 the landing seam, the work-source family, and the forge-status pass all name them and the work-source family may not
 import the forge package. What an operator does with a refusal is
@@ -46,9 +46,10 @@ work-source binding, or an action that reads a credential's binding or secret to
 credential refusal's sentence or remedy worded outside `forge_refusals.py`.
 
 **Do.** A new way to authenticate is a `CredentialBinding`
-(`blizzard/src/blizzard/hub/domain/config/credential_bindings.py`) and its builder in `ForgeAuthorizations`, behind the
-boundary — beside its entry in `PROVIDER_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/work_sources.py`) for each
-work-source provider that may act with it — with no change to the landing seam, a work-source binding, or any action.
+(`blizzard/src/winter_fleet/hub/domain/config/credential_bindings.py`) and its builder in `ForgeAuthorizations`, behind
+the boundary — beside its entry in `PROVIDER_BINDINGS` (`blizzard/src/winter_fleet/hub/domain/config/work_sources.py`)
+for each work-source provider that may act with it — with no change to the landing seam, a work-source binding, or any
+action.
 
 **Don't.** A work-source binding that reads its credential's secret and sets its own request header; an escalation that
 composes its own sentence for a token the forge refused.

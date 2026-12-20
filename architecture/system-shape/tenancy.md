@@ -47,9 +47,9 @@ built; the domain call that wrote it passed only the fact.
 
 ## The global list is closed (`bzh:global-tables-closed`)
 
-**Rule.** A hub table that carries no tenant key is named in `GLOBAL_TABLES` (`src/blizzard/hub/store/schema.py`), its
-entry stating why it is global; nothing else is global. A table joins the list only when its rows are read before any
-tenant is known or concern no tenant at all — the tenant boundary itself, hub-level identity, and the hub's own
+**Rule.** A hub table that carries no tenant key is named in `GLOBAL_TABLES` (`src/winter_fleet/hub/store/schema.py`),
+its entry stating why it is global; nothing else is global. A table joins the list only when its rows are read before
+any tenant is known or concern no tenant at all — the tenant boundary itself, hub-level identity, and the hub's own
 machinery.
 
 **Why.** Every table must be accounted for, or a table added without thought is silently hub-wide. A closed list with a
@@ -92,8 +92,8 @@ sees that close's commit.
 For the opener and locked-scope obligations of a domain unit of work, see `bzh:short-locked-unit`
 ([../repository-access.md](../repository-access.md)).
 
-**Detect.** The test-suite statement guard — a `before_execute` listener (`src/blizzard/hub/store/tenant_guard.py`) the
-test suite switches on in every tier that opens a hub store, and production leaves off — fails a select, update, or
+**Detect.** The test-suite statement guard — a `before_execute` listener (`src/winter_fleet/hub/store/tenant_guard.py`)
+the test suite switches on in every tier that opens a hub store, and production leaves off — fails a select, update, or
 delete naming a tenant-owned table without a `tenant_id` equality in its `WHERE` or join `ON`, and an insert whose
 values lack `tenant_id`, raising `UnscopedTenantStatement`. Raw SQL is never walked. Only statements marked hub-scoped
 are exempt: `HubScopedReads` (`bzh:hub-scoped-reads-confined`), the invariant checker's hub half, and migrations.
@@ -125,8 +125,8 @@ before a tenant is known, or that by its nature covers every tenant.
 membership turns "where can a tenant leak?" into a list a reviewer can read whole.
 
 **Exception.** The invariant audit: the hub half of the invariant checker
-(`blizzard/src/blizzard/hub/store/internal/invariants.py`) is an admin-only read, every check of which is a `SELECT`, on
-a connection it marks hub-scoped itself, and it never holds `HubScopedReads`.
+(`blizzard/src/winter_fleet/hub/store/internal/invariants.py`) is an admin-only read, every check of which is a
+`SELECT`, on a connection it marks hub-scoped itself, and it never holds `HubScopedReads`.
 
 **Scope.** The members are of these kinds and no others:
 
@@ -191,9 +191,9 @@ lock `UPDATE` then matches nothing, and its write runs unserialized.
 **Rule.** A hub sweep stays one pass per hub (`bzh:steppable-loop`): it reads its corpus through `HubScopedReads`,
 leaving closed tenants out, and makes each write for a row through the stores and services of that row's own tenant. A
 pass never holds one tenant's scope while acting on another tenant's row. Every hub-scoped corpus or export-status read
-builds its statements through `OpenTenantStatements` (`blizzard/src/blizzard/hub/store/internal/open_tenants.py`), so
-closed tenants are excluded by construction. Its one named opt-out, `AllTenantStatements`, is the only way to see closed
-tenants deliberately, and serves only the probe signatures, credential and invitation resolution, and tenant
+builds its statements through `OpenTenantStatements` (`blizzard/src/winter_fleet/hub/store/internal/open_tenants.py`),
+so closed tenants are excluded by construction. Its one named opt-out, `AllTenantStatements`, is the only way to see
+closed tenants deliberately, and serves only the probe signatures, credential and invitation resolution, and tenant
 administration reads.
 
 **Why.** One pass per hub keeps the loop's cost and crash points independent of how many tenants exist, and acting

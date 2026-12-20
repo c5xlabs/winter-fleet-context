@@ -9,8 +9,8 @@ the check then says when the next one is owed.
 
 ## Landing work behind a flag
 
-1. **Is there a flag already?** Read `src/blizzard/foundation/flags/registry.toml` in `blizzard`. Work belonging to the
-   same capability joins the live flag of its epic; a new capability declares a new one.
+1. **Is there a flag already?** Read `src/winter_fleet/foundation/flags/registry.toml` in `blizzard`. Work belonging to
+   the same capability joins the live flag of its epic; a new capability declares a new one.
 2. **Choose the scope** — `hub`, `runner`, or `fleet` — by who must agree on the behavior. Split behavior is one `fleet`
    flag.
 3. **Declare it** under `[flag.<name>]` with `owner`, `summary`, `scope`, and `default = "off"`.

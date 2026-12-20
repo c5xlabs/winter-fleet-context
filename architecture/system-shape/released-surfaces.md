@@ -43,13 +43,13 @@ every release.
 
 **Rule.** Every vocabulary field on a model that only leaves a server — a field typed by a `StrEnum`, or by a `Literal`
 of more than one value — is open or declared closed. An open field, `Annotated[E | Unrecognized, OPEN]` from
-`src/blizzard/wire/vocabulary.py`, parses a value outside `E` as `Unrecognized` (`src/blizzard/foundation/`), keeps
-`E`'s own schema in the OpenAPI document, and marks the position open there. A field is declared closed,
+`src/winter_fleet/wire/vocabulary.py`, parses a value outside `E` as `Unrecognized` (`src/winter_fleet/foundation/`),
+keeps `E`'s own schema in the OpenAPI document, and marks the position open there. A field is declared closed,
 `Annotated[E, DeclaredClosed("…")]`, only when no safe fallback exists: acting without knowing the value would do wrong
 work, as for the envelope's dispatch fields. A request field, and any class a server validates as input — a request body
 or parameter, an ingested document, a class used as both request and response — stays closed, with one carve-out: a
 request field whose server reads every unknown value as a declared default takes the tolerated-request annotation
-(`ToleratedRequestVocabulary` in `src/blizzard/wire/vocabulary.py`), which parses `E | Unrecognized` and keeps the
+(`ToleratedRequestVocabulary` in `src/winter_fleet/wire/vocabulary.py`), which parses `E | Unrecognized` and keeps the
 field's schema a plain `string`. `QueuePeekRequest.policy` is the one such field. A single-value `Literal`, a code or
 discriminator, counts as declared closed.
 
@@ -74,9 +74,9 @@ then reports every typed consumer that receives `E | Unrecognized` where it expe
 **Do.** Open the field, and give the consumer its unknown branch where a decision rests on the value — in the domain
 rule that decides, its orchestrating caller logging the raw value. The runner accepts an `ApplyOutcome` it cannot read
 and defers to the chunk's hub status, and an unreadable `ChunkStatus` satisfies no status test, so it neither abandons,
-resumes, spawns into, nor releases a lease on one (`src/blizzard/runner/lifecycle/model.py`). A proxy route passes the
-value through raw, and a display prints it raw. `NodeConfig.executor`, `.session` and `.judged_by`, and the envelope's
-artifact kinds, are declared closed: a runner cannot run a node-step whose dispatch it does not know.
+resumes, spawns into, nor releases a lease on one (`src/winter_fleet/runner/lifecycle/model.py`). A proxy route passes
+the value through raw, and a display prints it raw. `NodeConfig.executor`, `.session` and `.judged_by`, and the
+envelope's artifact kinds, are declared closed: a runner cannot run a node-step whose dispatch it does not know.
 
 **Don't.** Type a response vocabulary as plain `str` to make it tolerant, which hides the decision from the type
 checker, or add a sentinel member to the vocabulary, which reaches the OpenAPI document and loses the raw value. Open a
@@ -90,9 +90,9 @@ the unknown branch lives.
 
 ## A field the server always sends is required in the schema (`bzh:wire-sent-is-required`)
 
-**Rule.** A response-only wire model subclasses `blizzard.wire.base.WireModel`, so its exported schema lists every field
-as required — a defaulted one included. "Response-only" means all three hold: no request body reaches the model, it is
-not an `SseFramePayload` (whose `to_payload` omits unset fields), and no route serves it with a
+**Rule.** A response-only wire model subclasses `winter_fleet.wire.base.WireModel`, so its exported schema lists every
+field as required — a defaulted one included. "Response-only" means all three hold: no request body reaches the model,
+it is not an `SseFramePayload` (whose `to_payload` omits unset fields), and no route serves it with a
 `response_model_exclude_*` flag. A model that fails one of them stays on `BaseModel`: marking a field required where the
 server can omit it misleads the client, and marking one required where a request parses it splits the schema into
 `-Input` and `-Output` components, which the released surface may not do (`bzh:released-surface-additive`).

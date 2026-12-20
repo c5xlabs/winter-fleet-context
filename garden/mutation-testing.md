@@ -29,7 +29,7 @@ for each slug's mutate globs and test selection, so a slug here means exactly th
 A delta run's ground is the slug's functions changed since the baseline revision, per `--since` in
 [`../verification/blizzard/commands/mutation.md`](../verification/blizzard/commands/mutation.md).
 
-No `web-suite` slug: `blizzard:mutation` mutates `src/blizzard` only, and the Angular suite has no mutation method.
+No `web-suite` slug: `blizzard:mutation` mutates `src/winter_fleet` only, and the Angular suite has no mutation method.
 
 ## Criteria
 

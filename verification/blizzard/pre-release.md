@@ -82,10 +82,10 @@ the first already renders.
 **Rule.** Run a browser tier through its task — `mise run ui` — never past it with a bare
 `npx playwright test --project='ui*'`.
 
-**Why.** The browser scenarios drive the built bundle `blizzard hub host` serves out of `src/blizzard/static/`, never
-the sources, so the task carries `depends = ["web-build"]`. An unbuilt tree fails loudly before the first assertion, but
-a bundle present and stale fails quietly: the scenario exercises the previous UI and can go green against a layout that
-no longer exists.
+**Why.** The browser scenarios drive the built bundle `winter-fleet hub host` serves out of `src/winter_fleet/static/`,
+never the sources, so the task carries `depends = ["web-build"]`. An unbuilt tree fails loudly before the first
+assertion, but a bundle present and stale fails quietly: the scenario exercises the previous UI and can go green against
+a layout that no longer exists.
 
 **Detect.** A `blizzard:ui` claim resting on a bare `npx playwright test` invocation, or on a run with no `web-build`
 ahead of it.

@@ -63,7 +63,7 @@ verb set itself:
   apply plans.
 - **A credential** names its `forge` and its `binding` at create and neither ever changes: an edit naming either at all,
   or a declared document entry naming another, is refused `credential_binding_immutable`. A binding is looked up by name
-  in `CREDENTIAL_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/credential_bindings.py`); it says whether its
+  in `CREDENTIAL_BINDINGS` (`blizzard/src/winter_fleet/hub/domain/config/credential_bindings.py`); it says whether its
   secret is supplied by the operator or its access renewed by the hub, validates and canonicalizes the record's
   `settings`, and derives its `authority`, which no write states and which a second credential on the forge is refused
   `credential_authority_taken` for claiming, a retired holder keeping its claim. An edit whose settings would stop
@@ -80,7 +80,7 @@ verb set itself:
   retired while the record is enabled, `credential_unavailable`. A write sending the removed `secret_name` or `secret`
   is refused `field_moved_to_credential` at that field on every door, a document's apply included, whether or not it
   names a `credential` beside it. A work source names only a binding its provider lists in `PROVIDER_BINDINGS`
-  (`blizzard/src/blizzard/hub/domain/config/work_sources.py`), any other refused `credential_binding_unsupported`.
+  (`blizzard/src/winter_fleet/hub/domain/config/work_sources.py`), any other refused `credential_binding_unsupported`.
 - **A record a project owns** — a scope, a routine, or a kind added beside them — is created in the project the call
   names — `--project` on the CLI, by id or slug — and a call naming none falls back or is refused as
   [../../domain/projects.md](../../domain/projects.md) §A call that needs a project states, the refusal
@@ -106,7 +106,7 @@ verb set itself:
   and is refused in order `409 urgency-is-default`, `409 urgency-in-use` (its `open_chunks` member counting them) when
   open chunks carry it and no `move_to` is named, then `422 urgency_unknown`, `422 urgency_retired`, or
   `422 urgency_move_to_self` on `move_to`; a retire that moves open work needs `chunk:control` beside `config:edit`. The
-  model, the order, and the refusal ladder live in `blizzard/src/blizzard/hub/domain/urgency/`.
+  model, the order, and the refusal ladder live in `blizzard/src/winter_fleet/hub/domain/urgency/`.
 - **The tenant's settings** are a keyless singleton, one per tenant, taking show and edit only: `GET /api/settings` and
   `PATCH /api/settings`, with no `{key}`, since the tenant the request resolved is the key, and no create, retire, or
   enable, since a tenant always holds its settings. Its change rows, of kind `tenant_settings`, are keyed by the tenant
@@ -118,7 +118,7 @@ verb set itself:
   enable. Every read and write on these routes requires the hub-only `SETTINGS_ADMIN` permission; a tenant role grants
   no access. Their own revision and audit live in `hub_settings`, `hub_setting_entries`, and `hub_setting_changes`, not
   tenant-scoped `config_changes`. The write decision is shared and pure, in
-  `blizzard/src/blizzard/foundation/settings_record/`; the revision-conditioned transaction is the hub settings
+  `blizzard/src/winter_fleet/foundation/settings_record/`; the revision-conditioned transaction is the hub settings
   adapter's own. A matching revision is required, validation of the whole candidate precedes the write, and a no-op
   moves neither revision nor audit. A changed write moves the revision and appends its audit in the same transaction.
   Set and unset are distinct: unset restores the default and leaves an entry that prevents a later file seed from
@@ -131,16 +131,16 @@ verb set itself:
   changed write appends one row to the host store's `host_setting_changes`, its `record_kind` `workspace` or
   `subscription` and its `record_key` the record's key, never `config_changes`. The host file's `[[workspace]]` and
   `[[subscription]]` seed a record once, when the store holds none of that key; the file is not read for them after. The
-  models own the lifecycle rules and the service the validation, in `blizzard/src/blizzard/runner/host_records/`; the
-  store adapter writes the record, its lifecycle fact and its change row in one transaction; the decision and the
-  refusals are `blizzard/src/blizzard/foundation/settings_record/`'s, shared with the hub-wide settings.
+  models own the lifecycle rules and the service the validation, in `blizzard/src/winter_fleet/runner/host_records/`;
+  the store adapter writes the record, its lifecycle fact and its change row in one transaction; the decision and the
+  refusals are `blizzard/src/winter_fleet/foundation/settings_record/`'s, shared with the hub-wide settings.
 
-Implement tenant configured kinds against `blizzard/src/blizzard/hub/domain/config/records.py`: `ConfiguredRecord`
+Implement tenant configured kinds against `blizzard/src/winter_fleet/hub/domain/config/records.py`: `ConfiguredRecord`
 requires only revision and its check; retirement, name and slug are separate capabilities, and `ConfiguredLink` names
 the link-specific capabilities. Reuse the applicable revision, transition, ordered field comparison, change-row,
-slug-left and label-merge mechanics in `blizzard/src/blizzard/hub/domain/config/lifecycle.py`, which uses
-`ConfigChange.of` in `blizzard/src/blizzard/hub/domain/config/changes.py`. Kinds own validation, projection, identity
-and construction. Projects use the base capability without retirement; links use linked polarity and project
+slug-left and label-merge mechanics in `blizzard/src/winter_fleet/hub/domain/config/lifecycle.py`, which uses
+`ConfigChange.of` in `blizzard/src/winter_fleet/hub/domain/config/changes.py`. Kinds own validation, projection,
+identity and construction. Projects use the base capability without retirement; links use linked polarity and project
 attribution, and position facts are not link revisions. Secrets' encryption and revision exception is outside these
 helpers.
 
@@ -170,9 +170,9 @@ identified and resolved is `bzh:configured-record-names` below.
   not read the whole tenant without it.
 - A patch handler that cannot tell an omitted field from an explicit `null`.
 
-**Do.** `WorkItemPatchRequest` (`blizzard/src/blizzard/wire/work_source.py`) is the reference for telling an omitted
+**Do.** `WorkItemPatchRequest` (`blizzard/src/winter_fleet/wire/work_source.py`) is the reference for telling an omitted
 field from an explicit `null`: every field optional, `extra="forbid"`, and its nullable `stated_priority` told apart
-through `model_fields_set` and `UNSET` (`blizzard/src/blizzard/hub/domain/kernel/unset.py`). A non-nullable field
+through `model_fields_set` and `UNSET` (`blizzard/src/winter_fleet/hub/domain/kernel/unset.py`). A non-nullable field
 refuses an explicit `null` with a 422 rather than reading it as unchanged. Retirement is an appended lifecycle fact, the
 newest row deciding, as `scope_lifecycle_facts` holds it (`bzh:facts-not-status`, [./store-facts.md](./store-facts.md)).
 
@@ -180,10 +180,10 @@ Consumer semantics are proven in `blizzard/tests/unit/hub/domain/config/test_con
 `blizzard/tests/unit/hub/domain/projects/test_model.py`, `blizzard/tests/unit/hub/domain/projects/test_links.py`,
 `blizzard/tests/unit/hub/domain/garden/test_scopes.py` and `blizzard/tests/unit/hub/domain/garden/test_routines.py`.
 
-For project editing or link authoring, follow `blizzard/src/blizzard/hub/domain/projects/model.py` and
-`blizzard/src/blizzard/hub/domain/projects/links.py` into the shared records and lifecycle modules above. Reuse their
-applicable mechanics: a project has no retirement capability, while a link's own linked state, composite identity and
-project-attributed history are distinct from repository position facts.
+For project editing or link authoring, follow `blizzard/src/winter_fleet/hub/domain/projects/model.py` and
+`blizzard/src/winter_fleet/hub/domain/projects/links.py` into the shared records and lifecycle modules above. Reuse
+their applicable mechanics: a project has no retirement capability, while a link's own linked state, composite identity
+and project-attributed history are distinct from repository position facts.
 
 **Don't.** An edit request that requires every field and a restated `name` under `PATCH` — two operators changing
 different fields of one record silently revert each other.
@@ -198,11 +198,12 @@ reference; `bzh:fleet-wire-additive` ([./fleet-wire.md](./fleet-wire.md)) govern
 hub-minted, immutable `<prefix>_<ulid>` id that every stored reference holds, a **slug** unique within its tenant that
 is the handle people type, and a free display **name** that nothing resolves. A route's `{key}` for such a record is its
 id or its slug, resolved once at the edge to the record by the shared id-or-slug resolution
-(`blizzard/src/blizzard/hub/domain/kernel/id_or_slug.py`) — an id never as a slug, a current slug before a former one —
-and nothing past the edge holds a slug. A slug the record leaves keeps resolving to it until another record claims it,
-by one former-slug claim and release shared across kinds (`blizzard/src/blizzard/hub/store/internal/former_slugs.py`).
-The record's change rows are keyed by its id and report its current slug as a label. The slug grammar is one for every
-such kind: 1 to 64 lowercase letters, digits and single inner hyphens.
+(`blizzard/src/winter_fleet/hub/domain/kernel/id_or_slug.py`) — an id never as a slug, a current slug before a former
+one — and nothing past the edge holds a slug. A slug the record leaves keeps resolving to it until another record claims
+it, by one former-slug claim and release shared across kinds
+(`blizzard/src/winter_fleet/hub/store/internal/former_slugs.py`). The record's change rows are keyed by its id and
+report its current slug as a label. The slug grammar is one for every such kind: 1 to 64 lowercase letters, digits and
+single inner hyphens.
 
 **Why.** A reference that held a slug would break on the next rename, and a slug resolved past the edge would resolve
 differently at each door; one immutable id for references and one resolution for handles keep a rename a label change.
@@ -240,8 +241,8 @@ turning `no` into a boolean, a duplicate key silently winning — that the other
 
 **Detect.** `yaml.safe_load`, `json.loads`, or any other parser called on an ingested document outside a codec binding;
 a second model validating a kind that already has a wire model; a binding that validates or defaults fields itself. The
-`bzh:config-codec` ast-grep rule fails a PyYAML import anywhere under `blizzard/src/blizzard/` outside the YAML binding.
-In the Rust clients, `serde_json::from_*`, `toml::from_str` or `serde_yaml::from_*` on a document under
+`bzh:config-codec` ast-grep rule fails a PyYAML import anywhere under `blizzard/src/winter_fleet/` outside the YAML
+binding. In the Rust clients, `serde_json::from_*`, `toml::from_str` or `serde_yaml::from_*` on a document under
 `projects/{hub,runner}-cli/`.
 
 **Do.** A new format is a new `IConfigCodec` binding selected by `Content-Type` on the API and by file extension in the
@@ -272,20 +273,20 @@ apply above. A kind added to the tenant document adds its writes to the one tran
 rows; it takes no transaction of its own. An apply reconciles the records of the tenant its request resolved, in that
 tenant's one transaction; a document never reaches a second tenant. An apply composed with another write — seeding a
 tenant at its creation — either joins `TenantAdministration.create`'s unit of work through `ScopedConnections.founding`
-(`blizzard/src/blizzard/hub/store/scoped.py`), as [../crash-correctness/hub.md](../crash-correctness/hub.md) §Tenant
+(`blizzard/src/winter_fleet/hub/store/scoped.py`), as [../crash-correctness/hub.md](../crash-correctness/hub.md) §Tenant
 creation, one identity unit of work describes, or names the window between its commits in that file, owing what
 `bzh:recorded-crash-exemption` ([../crash-correctness.md](../crash-correctness.md)) sets for an entry on that ground. A
 document's `projects` section reconciles first, so an entry of any kind a project owns — a scope, a routine, or a kind
 added beside them — may name a project the same document declares. The apply itself resolves no project: the package
 that owns projects plans the section and the project each entry acts in, and hands both to it planned
-(`blizzard/src/blizzard/hub/domain/projects/declarations.py`). A project entry's stated `sources` or `repositories` list
-is that project's whole set, so a name the list leaves out is unlinked — the one write an omission drives, retiring a
-link and never a record; a list the entry omits leaves the stored links. A project entry's `landing_order` lists the
+(`blizzard/src/winter_fleet/hub/domain/projects/declarations.py`). A project entry's stated `sources` or `repositories`
+list is that project's whole set, so a name the list leaves out is unlinked — the one write an omission drives, retiring
+a link and never a record; a list the entry omits leaves the stored links. A project entry's `landing_order` lists the
 repositories it ranks, first to land first, leaves every other linked repository unranked, and is planned after the
 entry's links; an entry that omits it leaves the order as it stands, and export writes it only for a project that ranks
 a repository. The `urgencies`, `urgency_order`, and `settings` sections reconcile after `projects` and before the
 routines and cadences that may name an urgency, in that order, planned by the package that owns urgencies
-(`blizzard/src/blizzard/hub/domain/urgency/`). An `urgencies` entry naming a retired urgency is refused
+(`blizzard/src/winter_fleet/hub/domain/urgency/`). An `urgencies` entry naming a retired urgency is refused
 `urgency_retired` rather than enabled — the one kind an apply never revives, since reviving an urgency is an act an
 operator takes on purpose — and so is any reference to a retired urgency anywhere in the document. A project entry
 naming a former slug is refused rather than taking the slug back ([../../domain/projects.md](../../domain/projects.md)
@@ -295,8 +296,8 @@ by its slug, the `projects` section first, so applying an export back writes not
 and repositories it writes to the tenant's only project, and is refused when the tenant holds several; each names the
 `github.token` credential reading its secret on its forge, the one held or one the import creates beside the records.
 The runner host's settings document binds too: `POST /api/host/settings/apply` on the runner host
-(`blizzard/src/blizzard/runner/api/host_settings.py`) reconciles it through
-`blizzard/src/blizzard/runner/settings/apply.py`, refuses the whole document on any entry's refusal, commits in one
+(`blizzard/src/winter_fleet/runner/api/host_settings.py`) reconciles it through
+`blizzard/src/winter_fleet/runner/settings/apply.py`, refuses the whole document on any entry's refusal, commits in one
 transaction with door `apply` and one `apply_id`, and rolls a dry run back.
 
 **Detect.**
@@ -313,13 +314,13 @@ transaction with door `apply` and one `apply_id`, and rolls a dry run back.
 - A document entry of a kind a project owns that does not take `project` by id or slug, does not act in the tenant's
   only project when it names none, or is not refused when the tenant holds several.
 
-**Do.** `ConfigAuthoring.apply` in `blizzard/src/blizzard/hub/domain/config/authoring.py` is the reference:
-`blizzard/src/blizzard/hub/domain/config/apply.py` decides the plan and
-`blizzard/src/blizzard/hub/store/internal/config_apply_store.py` runs it. The plan is pure, the writer runs each planned
-write through the same per-operation bodies the per-record adapters run, and a dry run raises a private sentinel after
-the last write so the store rolls back. The runner host's apply mirrors it:
-`blizzard/src/blizzard/runner/settings/apply.py` plans and `HostSettingsApplication`
-(`blizzard/src/blizzard/runner/settings/authoring.py`) runs the plan in one runner unit.
+**Do.** `ConfigAuthoring.apply` in `blizzard/src/winter_fleet/hub/domain/config/authoring.py` is the reference:
+`blizzard/src/winter_fleet/hub/domain/config/apply.py` decides the plan and
+`blizzard/src/winter_fleet/hub/store/internal/config_apply_store.py` runs it. The plan is pure, the writer runs each
+planned write through the same per-operation bodies the per-record adapters run, and a dry run raises a private sentinel
+after the last write so the store rolls back. The runner host's apply mirrors it:
+`blizzard/src/winter_fleet/runner/settings/apply.py` plans and `HostSettingsApplication`
+(`blizzard/src/winter_fleet/runner/settings/authoring.py`) runs the plan in one runner unit.
 
 **Don't.** A dry run that checks "would this name collide" with a select of its own — it passes while the real apply
 fails on a check the select did not know to make.
@@ -338,12 +339,12 @@ replacement. A value that nothing can read back needs no read permission to guar
 
 **Scope.** A secret belongs to one tenant, like every tenant configured record, and its name is unique within that
 tenant (`bzh:tenant-scoped-uniqueness`). The hub's one secret key seals every tenant's values, each against its own
-`(name, revision)` (`blizzard/src/blizzard/foundation/secrets/internal/aes_gcm.py`); the tenant boundary on a value is
-the store's, never the cipher's. A runner host's hub tokens are secret values too: the host's own key —
+`(name, revision)` (`blizzard/src/winter_fleet/foundation/secrets/internal/aes_gcm.py`); the tenant boundary on a value
+is the store's, never the cipher's. A runner host's hub tokens are secret values too: the host's own key —
 `BZ_HOST_SECRET_KEY`, or the host directory's `data/secret-keys/` — seals each under the name
-`runner-hub-token/<runner_id>` at its row's revision (`blizzard/src/blizzard/runner/hub/sealed_tokens.py`), so a token
-copied to another runner's row or restored at an older revision does not open, and the prefix keeps its binding apart
-from any hub secret's.
+`runner-hub-token/<runner_id>` at its row's revision (`blizzard/src/winter_fleet/runner/hub/sealed_tokens.py`), so a
+token copied to another runner's row or restored at an older revision does not open, and the prefix keeps its binding
+apart from any hub secret's.
 
 **Detect.** A `SecretValue` reaching a controller, a serializer, or a logger; an `ISecretReader` injected anywhere but
 an object the composition root builds to call an external system — for a forge, only the forge authorization boundary
@@ -367,7 +368,7 @@ one hub process or several. A cache keyed by revision holds nothing true only in
 second process reading the same revisions builds equivalent objects.
 
 **Scope.** Binds configured records, including hub-wide settings. Each tenant's records build into that tenant's own
-cache, the tenant's registered `ConfigObjectCache` (`blizzard/src/blizzard/hub/live_config/wiring.py`), so an object
+cache, the tenant's registered `ConfigObjectCache` (`blizzard/src/winter_fleet/hub/live_config/wiring.py`), so an object
 built from one tenant's record never serves another's request or pass. Hub-wide settings are shared across tenants, not
 placed in a tenant cache. A hub setting's declared lifetime decides when a change takes effect: a `boot` value is fixed
 for the running process and needs a restart; a later-lifetime value is read at its use. The hub's file seeds a stated
@@ -412,8 +413,8 @@ the process. The store snapshot rule for a pass's deciding data reads remains `b
 **Detect.** A request, pass, or hub step resolving settings more than once, or a long-lived hub service using a
 boot-captured pass-lifetime setting.
 
-**Do.** `blizzard/src/blizzard/hub/api/request_config.py` memoizes the effective configuration on the request;
-`blizzard/src/blizzard/hub/settings/pass_config.py` binds it for a pass.
+**Do.** `blizzard/src/winter_fleet/hub/api/request_config.py` memoizes the effective configuration on the request;
+`blizzard/src/winter_fleet/hub/settings/pass_config.py` binds it for a pass.
 
 **Don't.** Read a setting again halfway through a sweep after an operator edit: the pass would act on two revisions.
 
@@ -422,8 +423,8 @@ boot-captured pass-lifetime setting.
 ## A process setting is read only through its daemon's registry (`bzh:config-key-declared`)
 
 **Rule.** Seed or validate a key of `blizzard-hub.toml` or `blizzard-host.toml` through the strict accessor over its
-daemon's registry (`blizzard/src/blizzard/hub/config_keys.py`, `blizzard/src/blizzard/runner/config_keys.py`), and
-declare in that registry every key read and every durable path under the daemon's runtime root. Adding, retiring or
+daemon's registry (`blizzard/src/winter_fleet/hub/config_keys.py`, `blizzard/src/winter_fleet/runner/config_keys.py`),
+and declare in that registry every key read and every durable path under the daemon's runtime root. Adding, retiring or
 retyping a key changes `contracts/config/`. A retired key stays declared `deprecated`, with `replaced_by` naming its
 home.
 
@@ -436,7 +437,7 @@ held in the store. Runtime consumers take the effective settings snapshot at the
 reading the file or its accessor. The runner host holds the same line: a `pass` or `session` key of `blizzard-host.toml`
 read through `ConfigView` outside the seed is a finding, since the host and runner settings records own those values
 once seeded. Shared settings-record write and seed decisions remain owned by
-`blizzard/src/blizzard/foundation/settings_record/`, not a daemon-specific copy.
+`blizzard/src/winter_fleet/foundation/settings_record/`, not a daemon-specific copy.
 
 **Why.** A key the code reads and no document lists is a setting an operator cannot discover and a release cannot diff.
 Refusing a retired key is itself a read of it, so the registry stays complete only while those keys stay declared.
@@ -454,9 +455,9 @@ ignored: an undeclared key in a file loads, and an undeclared read in the test s
 - A key whose lifetime moved later than the latest supported release declares: `blizzard:compat` fails on the `config`
   surface.
 
-The `bzh:config-key-declared` ast-grep rule fails a `tomllib` import anywhere under `blizzard/src/blizzard/runner/` or
-`blizzard/src/blizzard/hub/` outside `runner/config_table.py`, `hub/config.py`, `hub/domain/runners/version_window.py`,
-and the document codec `hub/documents/internal/toml_codec.py`.
+The `bzh:config-key-declared` ast-grep rule fails a `tomllib` import anywhere under `blizzard/src/winter_fleet/runner/`
+or `blizzard/src/winter_fleet/hub/` outside `runner/config_table.py`, `hub/config.py`,
+`hub/domain/runners/version_window.py`, and the document codec `hub/documents/internal/toml_codec.py`.
 
 **Do.** Pass the registry to the loader's root view, and hand each section parser the view at its table; declare a
 section's keys beside its parser. The Rust runner client reads `blizzard-host.toml` only through `fleet_cli_core::host`,
@@ -493,11 +494,12 @@ settings API also reads the store, so an ongoing store error can prevent the vie
 **Detect.** A pass re-reading live entries midway through its work, an object cached without its settings inputs, a
 failed rebuild replacing only part of the context, or a running invocation switched to a new transcript root.
 
-**Do.** `RunnerSettingsReader` (`blizzard/src/blizzard/runner/settings_reader.py`) and the registered `RunnerStepper`
-(`blizzard/src/blizzard/runner/loop_wiring.py`) resolve the snapshot at the pass boundary; `HostSettingsReader`'s
-snapshot carries the host's active workspace and subscription records and their revisions, read once per pass, and the
-host tick rebuilds the workspace registry and each moved subscription's sampler and renewer from it, with no restart;
-`SessionSettings` (`blizzard/src/blizzard/runner/harness/session_settings.py`) retains invocation ownership.
+**Do.** `RunnerSettingsReader` (`blizzard/src/winter_fleet/runner/settings_reader.py`) and the registered
+`RunnerStepper` (`blizzard/src/winter_fleet/runner/loop_wiring.py`) resolve the snapshot at the pass boundary;
+`HostSettingsReader`'s snapshot carries the host's active workspace and subscription records and their revisions, read
+once per pass, and the host tick rebuilds the workspace registry and each moved subscription's sampler and renewer from
+it, with no restart; `SessionSettings` (`blizzard/src/winter_fleet/runner/harness/session_settings.py`) retains
+invocation ownership.
 
 **Don't.** Resolve the budget separately at every step of one tick, allowing an edit halfway through to change its
 remaining decisions.
@@ -511,12 +513,13 @@ Stated so a reviewer need not re-derive them — each is a site the rules above 
 the change that brings it under the rule:
 
 - **A graph's flag patch moves no revision** (`bzh:configured-record`). `PATCH /graphs/{graph_id}`
-  (`blizzard/src/blizzard/hub/api/graphs.py`) appends a policy fact for a graph's mutable flag, with no `revision` or
-  change row.
+  (`blizzard/src/winter_fleet/hub/api/graphs.py`) appends a policy fact for a graph's mutable flag, with no `revision`
+  or change row.
 - **A secret's retire and enable move no revision** (`bzh:configured-record`). `record_lifecycle_fact`
-  (`blizzard/src/blizzard/hub/store/internal/secret_store.py`) appends a change row at the secret's unchanged revision,
-  because its value is sealed against `(name, revision)` and a revision moved without resealing would leave the value
-  undecryptable. A forge's, a credential's, a work source's, or a repository's retire and enable do move its revision.
+  (`blizzard/src/winter_fleet/hub/store/internal/secret_store.py`) appends a change row at the secret's unchanged
+  revision, because its value is sealed against `(name, revision)` and a revision moved without resealing would leave
+  the value undecryptable. A forge's, a credential's, a work source's, or a repository's retire and enable do move its
+  revision.
 - **The work-item patch reads `null` as unchanged** (`bzh:configured-record`). `WorkItemPatchRequest` declares `title`
-  and `body` nullable, and its handler (`blizzard/src/blizzard/hub/api/work_sources.py`) maps an explicit `null` on
+  and `body` nullable, and its handler (`blizzard/src/winter_fleet/hub/api/work_sources.py`) maps an explicit `null` on
   either to unchanged rather than refusing it.

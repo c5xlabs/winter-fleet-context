@@ -18,26 +18,27 @@ requesting runner's own leases (`blizzard/docs/deployment/runner-auth.md` owns t
 nothing a plane-local read didn't already have.
 
 **Detect.** A change removing or conditionally bypassing `reject_runner_principal` on
-`blizzard/src/blizzard/hub/api/transcripts.py`'s router, or a new operator-plane transcript route with no runner-id
+`blizzard/src/winter_fleet/hub/api/transcripts.py`'s router, or a new operator-plane transcript route with no runner-id
 filter, motivated by a runner needing to read transcripts across nodes or leases; or new runner-side code calling an
 operator-plane transcript endpoint instead of its own store or the runner-scoped fleet route.
 
 **Do.** Serve a runner-context transcript read from the runner's own store, keyed
 `(chunk_id, node_id, epoch,
-generation)` (`blizzard/src/blizzard/runner/store/schema.py:486`). The node-grouped read is
-served by the runner-plane `GET /runners/{runner_id}/api/chunks/{chunk_id}/transcripts` segment index and
+generation)` (`blizzard/src/winter_fleet/runner/store/schema.py:486`). The node-grouped read
+is served by the runner-plane `GET /runners/{runner_id}/api/chunks/{chunk_id}/transcripts` segment index and
 `GET /runners/{runner_id}/api/chunks/{chunk_id}/transcripts/{segment_id}` content route
-(`blizzard/src/blizzard/runner/api/transcript_segments.py`), resolved through
-`TranscriptService.segments_for_chunk`/`segment_content` (`blizzard/src/blizzard/runner/transcripts/service.py:104,111`)
-— the same seam `for_lease` resolves behind, never a second resolution path. A cross-lease read instead goes through the
-runner-scoped `GET /api/fleet/chunks/{chunk_id}/transcript-segments` route, gated by `_demand_lease_owner`
-(`blizzard/src/blizzard/hub/api/fleet.py:113,585`). `TranscriptService.for_lease`
-(`blizzard/src/blizzard/runner/transcripts/service.py:64`) already resolves local-versus-hub per lease behind that same
-seam — extend it for a future cross-runner requirement rather than opening the operator router.
+(`blizzard/src/winter_fleet/runner/api/transcript_segments.py`), resolved through
+`TranscriptService.segments_for_chunk`/`segment_content`
+(`blizzard/src/winter_fleet/runner/transcripts/service.py:104,111`) — the same seam `for_lease` resolves behind, never a
+second resolution path. A cross-lease read instead goes through the runner-scoped
+`GET /api/fleet/chunks/{chunk_id}/transcript-segments` route, gated by `_demand_lease_owner`
+(`blizzard/src/winter_fleet/hub/api/fleet.py:113,585`). `TranscriptService.for_lease`
+(`blizzard/src/winter_fleet/runner/transcripts/service.py:64`) already resolves local-versus-hub per lease behind that
+same seam — extend it for a future cross-runner requirement rather than opening the operator router.
 
-**Don't.** Relax or bypass `reject_runner_principal` on `blizzard/src/blizzard/hub/api/transcripts.py:36`'s router to
-let a runner read node-grouped transcripts — that widens the whole operator transcript router's exposure to serve one UI
-feature.
+**Don't.** Relax or bypass `reject_runner_principal` on `blizzard/src/winter_fleet/hub/api/transcripts.py:36`'s router
+to let a runner read node-grouped transcripts — that widens the whole operator transcript router's exposure to serve one
+UI feature.
 
 ### Recorded position
 

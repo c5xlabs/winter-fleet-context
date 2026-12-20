@@ -10,9 +10,9 @@ never one of that taxonomy's barred internal terms.
 
 It calls the product Winter Fleet, with the role, hub or runner, where a surface belongs to one, and shows a live
 command as `winter hub` or `winter runner`. The app header's wordmark is the short form, "winter" over the role. A
-`blizzard runner` command that also acts on a stopped host keeps that form where the host may be stopped. "Blizzard"
-stays in what still carries it: the `blizzard` service commands, package and file names, machine keys, recorded data,
-anything a user named, and the README.
+command that runs or maintains the services is `winter-fleet`, and so is a runner command where the host may be stopped.
+"Blizzard" stays in what still carries it: file names, machine keys, recorded data, anything a user named, the README,
+and the former `blizzard` commands where a page is about them.
 
 ## Why
 
@@ -31,8 +31,8 @@ beyond the chunk detail dock. A change touching any of those still owes this rul
 
 A term [`domain/execution/claim-vocabulary.md`](../domain/execution/claim-vocabulary.md) §Internal terms bars, appearing
 in a UI string, CLI help text, or operator doc prose the change under review authors or edits; a term the taxonomy
-defines used with a different meaning than the table gives it. "Blizzard" naming the product, or a `blizzard hub` or
-`blizzard runner` command the `winter` client replaces, in that same copy.
+defines used with a different meaning than the table gives it. "Blizzard" naming the product, or a `blizzard` command
+given as the one to run, in that same copy.
 
 ## Do
 

@@ -47,8 +47,8 @@ Dependency, cache, dot-directory, and generated build output are excluded; `bliz
 `# pyright: basic` or `# pyright: standard` header in any repo-owned `.py`, riding `blizzard-mock:unit-test`.
 
 **Do.** `# pyright: ignore[reportMissingTypeStubs]  # ships no py.typed` on the import of a library that ships no type
-information, as `src/blizzard/foundation/platform_tracing/internal/pipeline.py` does; a JSON payload typed where it is
-decoded, `decoded: dict[str, list[object]] = json.loads(payload)`.
+information, as `src/winter_fleet/foundation/platform_tracing/internal/pipeline.py` does; a JSON payload typed where it
+is decoded, `decoded: dict[str, list[object]] = json.loads(payload)`.
 
 **Don't.** A `# type: ignore[...]` naming a mypy code — the repo never runs mypy; a `cast` or `Any` that quiets an
 unknown whose real type is knowable; a `# pyright: standard` header.
@@ -68,8 +68,8 @@ same 120 even though `per-file-ignores` disables `E501` there — one ceiling ev
 change deletes (*"unlike the old X"*, *"as of this change"*); a process reference in any shape `bzh:comment-locality`'s
 Detect names ([`./comments.md`](./comments.md)), gated regardless of whether it would still resolve.
 
-**Do.** `src/blizzard/hub/runtime.py`'s module docstring states its carve-out as a present fact: `init` and `migrate`
-run while the daemon is down, the one exception to a daemon alone opening its own store.
+**Do.** `src/winter_fleet/hub/runtime.py`'s module docstring states its carve-out as a present fact: `init` and
+`migrate` run while the daemon is down, the one exception to a daemon alone opening its own store.
 
 **Don't.** The same fact framed as change narrative — *"migrations no longer run at startup; the verbs moved to the
 CLI"* — a docstring explaining the module by contrast with the code the change deleted.
@@ -83,16 +83,16 @@ function the property returns.
 `_skip_node_and_children` declines a decorator's side effects in the trampoline copy and a `@property`'s signature
 assignment. Decision logic in a property body is therefore never mutated, and mutation testing reports nothing about it.
 
-**Scope.** `src/blizzard/**`; the property family is `@property`, `@cached_property`, `@functools.cached_property`, and
-`@<name>.setter` / `@<name>.deleter`, alone or stacked with other decorators.
+**Scope.** `src/winter_fleet/**`; the property family is `@property`, `@cached_property`, `@functools.cached_property`,
+and `@<name>.setter` / `@<name>.deleter`, alone or stacked with other decorators.
 
 **Detect.** `bzh:property-delegates`, an `ast-grep` rule in the structural gate, flags an `if`, conditional expression,
 `match`, comprehension `if`, `and`/`or`/`not`, or comparison anywhere in a property-family body. Every site that
 predates the rule carries a `# ast-grep-ignore: bzh:property-delegates` directive on its `def` line; the gate's
 unused-suppression check makes that list shrink-only.
 
-**Do.** `LeaseActivity.state` in `src/blizzard/runner/leases/activity.py` returns `self._derive_state()`, a plain method
-that holds the precedence chain.
+**Do.** `LeaseActivity.state` in `src/winter_fleet/runner/leases/activity.py` returns `self._derive_state()`, a plain
+method that holds the precedence chain.
 
 **Don't.** A `# pragma: no mutate` workaround, a second decorator on the delegate (any decorator but a lone
 `@staticmethod`/`@classmethod` puts it back out of mutmut's reach), or a new directive on a new site.

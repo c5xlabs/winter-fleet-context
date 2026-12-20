@@ -96,8 +96,8 @@ stay green under every other web tier.
 
 `npm run generate:client` in `web/` — openapi-ts codegen from `openapi/{hub,runner}.openapi.json` — then failing on any
 unstaged diff in `web/`; owner [`../../../../standards/frontend.md`](../../../../standards/frontend.md), rule
-`bzh:generated-client`. The Python half regenerates the specs via `uv run blizzard-export-openapi --out-dir openapi` and
-fails the same way on an unstaged diff in `openapi/`. The diff is working tree against index, not `HEAD` — a
+`bzh:generated-client`. The Python half regenerates the specs via `uv run winter-fleet-export-openapi --out-dir openapi`
+and fails the same way on an unstaged diff in `openapi/`. The diff is working tree against index, not `HEAD` — a
 regeneration already `git add`ed passes.
 
 ### web:structural-gate
@@ -308,12 +308,12 @@ local-reexport, and wildcard barrels, even when the original declaration is miss
 re-exports follow the same chains, including property, string-literal index, and qualified-type references. The
 retired-rule citation and API-name prose scans cover `README.md`, `SECURITY.md`, and the `docs/`, `exemplars/`, `src/`,
 `scripts/`, `tests/`, and `web/` trees: TypeScript comments and text in JavaScript, Markdown, HTML, CSS, Python, shell,
-YAML, and TOML. The scan ignores generated `.gen.ts`/`.gen.js`, the generated `src/blizzard/static/hub/` and
-`src/blizzard/static/runner/` build outputs, build, dependency, cache, and environment directories, and the detector's
-own controlled self-test literals; other `src/` content remains in scope. Prose has no compiler identity: a bare
-inventoried name is reported, while a name qualified with a `.domain.ts#` or `.gen.ts#` source is not. A bare same-named
-domain or generated symbol in prose needs manual disambiguation. Legal generated exports, fixture translators,
-transport, and same-named domain symbols in TypeScript are not retired by name.
+YAML, and TOML. The scan ignores generated `.gen.ts`/`.gen.js`, the generated `src/winter_fleet/static/hub/` and
+`src/winter_fleet/static/runner/` build outputs, build, dependency, cache, and environment directories, and the
+detector's own controlled self-test literals; other `src/` content remains in scope. Prose has no compiler identity: a
+bare inventoried name is reported, while a name qualified with a `.domain.ts#` or `.gen.ts#` source is not. A bare
+same-named domain or generated symbol in prose needs manual disambiguation. Legal generated exports, fixture
+translators, transport, and same-named domain symbols in TypeScript are not retired by name.
 
 The self-test exercises Storybook enumeration, ignored dependency directories, generated static-output exclusions and
 handwritten source siblings, resolved and dangling aliased barrel chains and consumers, a wildcard, local and namespace

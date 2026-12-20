@@ -37,11 +37,11 @@ log was the diagnostic. `event=` is the natural name for a hook or SSE field; na
 ## Bound context
 
 A request's tenant joins every line it logs without the call site naming it: the tenant router dependency
-(`tenant_bound`, `src/blizzard/hub/api/auth_session.py`) binds `tenant_id` into structlog's context variables, and the
-configured processor chain merges them into each event (`src/blizzard/foundation/logging.py`). The binding is made in an
-async dependency so it lands in the request's own context rather than a worker thread's copy. A handler or service on a
-tenant-bound route never passes `tenant_id=` itself. A hub-level pass that acts across tenants has no request tenant
-bound, and names the tenant each line concerns as a field.
+(`tenant_bound`, `src/winter_fleet/hub/api/auth_session.py`) binds `tenant_id` into structlog's context variables, and
+the configured processor chain merges them into each event (`src/winter_fleet/foundation/logging.py`). The binding is
+made in an async dependency so it lands in the request's own context rather than a worker thread's copy. A handler or
+service on a tenant-bound route never passes `tenant_id=` itself. A hub-level pass that acts across tenants has no
+request tenant bound, and names the tenant each line concerns as a field.
 
 ## Detect
 

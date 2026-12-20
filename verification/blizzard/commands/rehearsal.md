@@ -79,7 +79,7 @@ database on; unset, those legs skip and say why, and under `CI` unset fails. It 
 
 **Seeded values.** A history seeds rows whose ids are minted from the clock and `os.urandom` and whose instants are
 stamped when they run, so no two runs agree. The baseline mints and stamps those afresh, and the comparison reads them
-as `blizzard.tools.store_fold.seeds.normalize` does: ids up to a consistent renaming, instants by presence.
+as `winter_fleet.tools.store_fold.seeds.normalize` does: ids up to a consistent renaming, instants by presence.
 
 **The runner on Postgres.** The runner's history cannot reach head on Postgres from an empty store (one of its revisions
 sets a Boolean `server_default` of `0`, which Postgres rejects), so that one leg holds the baseline's Postgres store to

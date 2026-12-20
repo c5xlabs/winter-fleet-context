@@ -11,7 +11,7 @@ version-skewed deploy, and how every client reads a daemon's refusal or answer. 
 release's runner parse path (`bzh:released-surface-additive`, [./released-surfaces.md](./released-surfaces.md), owns
 when a break is admitted). A hub reader must not require a fact payload key that deployed runners omit. Give the key a
 default that preserves the meaning of its absence. A removed route or field keeps its old form beside the replacement,
-the way `GET /api/fleet/queue/peek` (`src/blizzard/hub/api/fleet.py`) stays beside its matched `POST` counterpart.
+the way `GET /api/fleet/queue/peek` (`src/winter_fleet/hub/api/fleet.py`) stays beside its matched `POST` counterpart.
 
 **Why.** A deployment moves its hub onto a release before its runners, which follow at their own pace
 (`docs/versioning.md`'s skew window), so an unacknowledged break reaches a live runner with nothing to catch it before
@@ -25,16 +25,16 @@ outside that surface selection is invisible to it.
 outside the declared surface, extending the wire selection in the same change. The reference shapes:
 
 - **An optional response field.** `tenant_id` and `tenant_name` on `RunnerRegistrationResponse` and `RunnerIdentityView`
-  (`src/blizzard/wire/runner.py`) are each optional and `None` by default, so a runner that does not know them parses
-  the reply unchanged.
+  (`src/winter_fleet/wire/runner.py`) are each optional and `None` by default, so a runner that does not know them
+  parses the reply unchanged.
 - **An optional request field whose absence means "unchanged".** `RunnerRegistrationRequest.projects` is optional:
   absent (`None`) keeps the declaration the hub holds, where `[]` serves none, so a runner that sends no `projects` key
   never erases its declaration. `RunnerRegistrationResponse.projects` is `None` from a hub that does not know projects.
 - **A new refusal cause on the body the refusal already has.** A claim refused because the runner does not serve the
-  chunk's project is the incompatible-claim `409` (`RouteClaimIncompatibleDenial`, `src/blizzard/wire/route.py`), which
-  keeps its `detail`, now naming the project, and adds a `reason` (`ClaimDenialReason`, `capability` by default), so a
-  runner that does not know `reason` reads it as the refusal it already handles.
-- **A capability a runner opts into.** `QueuePeekRequest.repository_targets` (`src/blizzard/wire/queue.py`) defaults
+  chunk's project is the incompatible-claim `409` (`RouteClaimIncompatibleDenial`, `src/winter_fleet/wire/route.py`),
+  which keeps its `detail`, now naming the project, and adds a `reason` (`ClaimDenialReason`, `capability` by default),
+  so a runner that does not know `reason` reads it as the refusal it already handles.
+- **A capability a runner opts into.** `QueuePeekRequest.repository_targets` (`src/winter_fleet/wire/queue.py`) defaults
   `false`, so a runner of an earlier release is never offered a chunk whose targets it would ignore; an opted-in peek's
   entry names `repository_targets`, and the claim echoes them (`RouteClaim.repository_targets`, `None` from an earlier
   runner), refused with the gained `ClaimDenialReason` `targets` on a mismatch.
@@ -86,15 +86,15 @@ meaning, and cannot tell an unknown refusal from a known one.
 **Scope.** Refusals the CLI verbs, the proxy and the board read. A response outcome that is not a refusal (`202`, `410`
 on a deletion) keeps its status. The hub CLI retains legacy `detail.code` discrimination when `type` is absent; the
 runner's hub adapter has no absent-type fallback. The runner CLI also retains `detail.code` discrimination for an
-untyped flag-off refusal from an older host in `blizzard/src/blizzard/runner/cli/daemon.py`, showing the host's words.
-Four retained old-hub exceptions use status when `type` is absent: the invariant-check `409` in
-`blizzard/src/blizzard/cli/dev.py`, the `401` login hint and the `403` forbidden in
-`blizzard/src/blizzard/hub/cli/context.py`, and the old-hub runner-add with no host ID in
-`blizzard/src/blizzard/hub/cli/runner.py`. The invariant-check `409` also recognizes its known typed problem. Each keeps
-its reasoned `cli-refusal-body-confined` suppression. `blizzard/docs/versioning.md` owns the released refusal contract.
-A new caller or a new fallback stays forbidden. A route missing from an older host is not a refusal: the `404` from a
-host too old to serve `/api/flags`, in `blizzard/src/blizzard/runner/cli/flag_gate.py`, keeps its own reasoned
-suppression and is no fallback.
+untyped flag-off refusal from an older host in `blizzard/src/winter_fleet/runner/cli/daemon.py`, showing the host's
+words. Four retained old-hub exceptions use status when `type` is absent: the invariant-check `409` in
+`blizzard/src/winter_fleet/cli/dev.py`, the `401` login hint and the `403` forbidden in
+`blizzard/src/winter_fleet/hub/cli/context.py`, and the old-hub runner-add with no host ID in
+`blizzard/src/winter_fleet/hub/cli/runner.py`. The invariant-check `409` also recognizes its known typed problem. Each
+keeps its reasoned `cli-refusal-body-confined` suppression. `blizzard/docs/versioning.md` owns the released refusal
+contract. A new caller or a new fallback stays forbidden. A route missing from an older host is not a refusal: the `404`
+from a host too old to serve `/api/flags`, in `blizzard/src/winter_fleet/runner/cli/flag_gate.py`, keeps its own
+reasoned suppression and is no fallback.
 
 **Detect.** `cli-refusal-body-confined` (`blizzard:structural-gate`) fails a CLI-tree read of `resp.json()["detail"]`, a
 status-code read of a response the function also passes to `refusal_of` or `daemon.refusal`, a status-code comparison on
@@ -110,9 +110,9 @@ problem variants and its observation test.
 ## Decode a daemon's answer against its model (`bzh:clients-decode-answers`)
 
 **Rule.** Every Python CLI tree reads a daemon's success answer only through its tree's wrapper over
-`blizzard/src/blizzard/cli/answer.py::decode_answer`, validated against the route's served response model. For Rust, use
-the generated role decoder from `projects/fleet-cli-core/codegen/` through `fleet_cli_core::Request::decode` for each
-single JSON answer. The verb reads the typed value, never an indexed dict. `--json` prints the raw body the decoder
+`blizzard/src/winter_fleet/cli/answer.py::decode_answer`, validated against the route's served response model. For Rust,
+use the generated role decoder from `projects/fleet-cli-core/codegen/` through `fleet_cli_core::Request::decode` for
+each single JSON answer. The verb reads the typed value, never an indexed dict. `--json` prints the raw body the decoder
 returns, not a dump of the model.
 
 **Why.** A verb that indexes a raw body fails with a `KeyError` or `TypeError` traceback when the answer's shape skews
@@ -125,7 +125,7 @@ Decoding never relaxes the model: a body the served model rejects is an unreadab
 model.
 
 **Detect.** `hub-cli-answer-decoded` (`blizzard:structural-gate`) fails any `.json()` call under
-`blizzard/src/blizzard/hub/cli/`. It is a floor for that one tree: search the runner and dev CLI trees for a raw
+`blizzard/src/winter_fleet/hub/cli/`. It is a floor for that one tree: search the runner and dev CLI trees for a raw
 `.json()` read of a success answer, and compare each decoded call's model with the route's declared response model. For
 Rust, follow `projects/{hub,runner}-cli/bindings.json` to the role OpenAPI document, check that success projections use
 `Answer.value` and only JSON output uses paired raw values. Run `fleet-cli:full` for schema drift and malformed-answer
@@ -158,5 +158,5 @@ call. CLI input, generated models, HTTP, files, time-zone conversion and output 
 Each is a site a rule above names as a violation, standing until a change brings it under the rule:
 
 - **`artifact get` reads a refusal's status** (`bzh:clients-read-problem-types`). `_is_not_found`
-  (`blizzard/src/blizzard/runner/cli/artifact.py`) takes a `404` status to mean the artifact is not found, and only then
-  looks for the name in the staged set.
+  (`blizzard/src/winter_fleet/runner/cli/artifact.py`) takes a `404` status to mean the artifact is not found, and only
+  then looks for the name in the staged set.

@@ -179,7 +179,7 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   ranking locks and the fresh chunk's id, which names no row yet and so contends with nothing. The canonical sort takes
   chunk ids first, then keys by namespace, so `cadence_errand` is taken ahead of the ranking locks, and an operator's
   promote, which takes its chunk and then the ranking locks, waits on the mint at the ranking locks rather than
-  deadlocking with it. The urgency's three namespaces (`blizzard/src/blizzard/hub/domain/urgency/ports.py`) are
+  deadlocking with it. The urgency's three namespaces (`blizzard/src/winter_fleet/hub/domain/urgency/ports.py`) are
   `urgency`, keyed by urgency id, and `urgency_order` and `tenant_settings`, each on one fixed key; they sort after
   `queue_ranking` and before `work_ref`, `cadence_errand` ahead of them all. A retire takes the settings lock, the
   retiring urgency's, and `move_to`'s, and re-reads the default and the open chunks under them. In the same `lock_set`
@@ -190,10 +190,10 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   named urgency's. A mint takes the settings lock, the urgency a read ahead of its unit found as the default, and every
   urgency a link of its chain named ahead of it, retired or not — the stated one, the chore's override, the routine's
   default — beside its own lock set. It re-reads those urgency entities and the current default under the settings lock,
-  then resolves the chain (`blizzard/src/blizzard/hub/domain/urgency/chain.py::resolve_chain`); the chore and routine
-  references themselves were read ahead and are not re-read in this unit. A chunk edit naming an urgency opens through
-  `IHubTransactions.begin()` and takes a `lock_set` with `keys=`, taking the chunk row and that urgency's key and no
-  settings lock, and re-reads the urgency under them. A routine or cadence write that newly names urgencies — a
+  then resolves the chain (`blizzard/src/winter_fleet/hub/domain/urgency/chain.py::resolve_chain`); the chore and
+  routine references themselves were read ahead and are not re-read in this unit. A chunk edit naming an urgency opens
+  through `IHubTransactions.begin()` and takes a `lock_set` with `keys=`, taking the chunk row and that urgency's key
+  and no settings lock, and re-reads the urgency under them. A routine or cadence write that newly names urgencies — a
   routine's default, a chore override its stored cadence names on no chore — opens a unit locking each one's key and
   re-checks each live under it (`UrgencyReferences.held`); a configuration apply adds those keys to its plan's locks and
   refuses an entry as stale when such an urgency's revision has moved since the plan read it. A reference the write
@@ -203,9 +203,9 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   under it. A decision graduates its unit with `lock_keys`, or `lock_set` when it spans namespaces; the default graph's
   first mint declares `graph_name_lock` through `lock_set`. A pointer's key comes from `work_ref_lock`.
 - **The runner's store.** The runner takes the keyed form over its own `store_locks` table. Each of these declares
-  `runner_lock(runner_id)` on a runner unit (`blizzard/src/blizzard/runner/transactions.py`), which creates that key's
-  row if absent and takes a no-op `UPDATE` on it before the guard's read
-  (`blizzard/src/blizzard/runner/store/internal/host_lock_store.py`):
+  `runner_lock(runner_id)` on a runner unit (`blizzard/src/winter_fleet/runner/transactions.py`), which creates that
+  key's row if absent and takes a no-op `UPDATE` on it before the guard's read
+  (`blizzard/src/winter_fleet/runner/store/internal/host_lock_store.py`):
   - the operator's pause and lift;
   - the ceiling's self-engagement;
   - the takeover open;
@@ -220,9 +220,9 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
   A runner exclusion whose work is all in the store takes a declared lock. An in-process exclusion is admitted only for
   work outside the store, where a lock row would hold a unit, and on SQLite the database's writer lock, open across a
   network call or a provisioning step: `HostedRunnerService._adding`
-  (`blizzard/src/blizzard/runner/hosting/service.py`), which spans an add's name check and its hub mint, and the pool
-  draw's per-workspace acquisition lock (`bzh:pool-acquisition-exclusive` below). It is sound because one daemon owns
-  the host's database, so an in-process lock already excludes every writer that can exist
+  (`blizzard/src/winter_fleet/runner/hosting/service.py`), which spans an add's name check and its hub mint, and the
+  pool draw's per-workspace acquisition lock (`bzh:pool-acquisition-exclusive` below). It is sound because one daemon
+  owns the host's database, so an in-process lock already excludes every writer that can exist
   (`decision:runner-transactions/in-process-exclusions`).
 - **An epoch-fenced write.** An epoch-fenced write takes the lock-then-guard form through `fence`
   (`hub/store/internal/chunk_rows.py`), normally called on the caller's locked unit after the replay probe and before
@@ -241,8 +241,8 @@ rule, in the keyed-lock form below. The lock a decision takes follows what its r
 
 - An in-process lock (`threading.Lock` or equivalent) in `hub/`, guarding a check-then-act sequence against another
   writer — mechanically flagged by this rule's ast-grep rule (`contracts/ast-grep/rules/store-exclusive-write.yml`),
-  which flags any `import threading` under `src/blizzard/hub/**`.
-- A `.with_for_update()` call under `src/blizzard/hub/**` — it renders nothing on SQLite, so the guard read holds no
+  which flags any `import threading` under `src/winter_fleet/hub/**`.
+- A `.with_for_update()` call under `src/winter_fleet/hub/**` — it renders nothing on SQLite, so the guard read holds no
   writer lock. Mechanically flagged by `contracts/ast-grep/rules/store-no-for-update.yml`.
 - A decision guard read ahead of its decision lock, an unrelated statement ahead of lock acquisition, or a write that
   locks a chunk or keyed row before its tenant's row. Opposite lock orders can deadlock. Not mechanically checkable;

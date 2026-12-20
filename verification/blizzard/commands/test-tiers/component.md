@@ -12,8 +12,9 @@ The component spoke of the test-tier hub [`../test-tiers.md`](../test-tiers.md).
 
 `uv run pytest -m component` runs a domain slice wired with real internal collaborators, doubles only at the seams.
 
-- The colocated migration tests under `src/blizzard/{hub,runner}/store/migrations/tests/` — each checks its revision's
-  schema, rerun, and downgrade behavior, and any carry-over or refusal it makes (`bzh:colocated-migration-tests`).
+- The colocated migration tests under `src/winter_fleet/{hub,runner}/store/migrations/tests/` — each checks its
+  revision's schema, rerun, and downgrade behavior, and any carry-over or refusal it makes
+  (`bzh:colocated-migration-tests`).
 - `tests/component/test_checks_gate_agreement.py` — applies the produces-coverage guard's anti-drift shape to the
   `requires_checks` gate: both real decision sites — the runner's local gate at worker exit and the hub's completion
   backstop — must reach the same, and the expected, accept/reject verdict over one scenario matrix — a cross-graph
@@ -37,6 +38,6 @@ Choose the paths the way [`blizzard:unit-test-scoped`](./unit.md#blizzardunit-te
 `tests/component/`, and name a sub-package folder or single files, never a whole top-level package: this tier's tests
 are slow. `tests/component/hub/store/` finishes in about a minute on an idle host, where `tests/component/hub/` whole
 takes over ten, past a fleet node's foreground cap. A change to a store revision also names its colocated tests under
-`src/blizzard/{hub,runner}/store/migrations/tests/`.
+`src/winter_fleet/{hub,runner}/store/migrations/tests/`.
 
 A scoped green claims only the paths it ran. CI runs the whole tier on every pull request (`bzh:ci-job-local-command`).

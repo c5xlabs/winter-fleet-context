@@ -36,14 +36,14 @@ Each surface while its flag is off:
 
 The seams that do it, so a change declares a guard and never writes one:
 
-- **Route** — `flag_guard("name")` in `blizzard/src/blizzard/hub/api/flag_guard.py` or
-  `blizzard/src/blizzard/runner/api/flag_guard.py`, spread into the route's keyword arguments; it adds the dependency
-  and the `404` entry, and the app's one handler serves the `FlagOff` body from `wire/flags.py`. The runner's guard
-  holds a `/runners/{id}` route and reads that runner's flags.
+- **Route** — `flag_guard("name")` in `blizzard/src/winter_fleet/hub/api/flag_guard.py` or
+  `blizzard/src/winter_fleet/runner/api/flag_guard.py`, spread into the route's keyword arguments; it adds the
+  dependency and the `404` entry, and the app's one handler serves the `FlagOff` body from `wire/flags.py`. The runner's
+  guard holds a `/runners/{id}` route and reads that runner's flags.
 - **Field** — `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and `without_off_fields` applied
-  to a request at entry and a response before it returns (`blizzard/src/blizzard/foundation/flags/guard.py`).
-- **CLI** — `hub_flag_command` / `hub_flag_option` in `blizzard/src/blizzard/hub/cli/flag_gate.py`, or
-  `runner_flag_command` / `runner_flag_option` in `blizzard/src/blizzard/runner/cli/flag_gate.py`.
+  to a request at entry and a response before it returns (`blizzard/src/winter_fleet/foundation/flags/guard.py`).
+- **CLI** — `hub_flag_command` / `hub_flag_option` in `blizzard/src/winter_fleet/hub/cli/flag_gate.py`, or
+  `runner_flag_command` / `runner_flag_option` in `blizzard/src/winter_fleet/runner/cli/flag_gate.py`.
 - **Configuration key** — `flag="name"` on the key's `ConfigKey` declaration; a hub key takes a `hub` or `fleet` flag, a
   host key a `runner` flag.
 

@@ -6,16 +6,16 @@ Parent: [../hub-nodes.md](../hub-nodes.md).
 
 ## An action reads only what it is handed and writes only through its sink (`bzh:hub-action-purity`)
 
-**Rule.** An action under `blizzard/src/blizzard/hub/delivery/actions/` reads only its three inputs — the frozen
+**Rule.** An action under `blizzard/src/winter_fleet/hub/delivery/actions/` reads only its three inputs — the frozen
 `Visit`, the forge handles it is handed, and its effect sink — and writes only by handing an effect to the sink and
 waiting for it to be durable. An action that needs more declares it as an input the executor reads into the `Visit`
 before the pass begins; it never reaches for it inside the pass. Every module under `hub/delivery/actions/` imports only
 the allowlist, which the import gate in `blizzard/tests/guards/test_layering.py` owns as its own literal: the
-standard-library modules that reach neither the environment, a process, nor a socket; the named `blizzard.foundation`
-modules; the named pure modules of the hub's domain and its landing seam; and the action's own package. Every blizzard
-module an action reaches, directly or through another, imports nothing that reaches a process or the network, and
-touches no part of `os` but `os.urandom`. Each `Visit` is immutable all the way down, and each action is constructed
-with no arguments.
+standard-library modules that reach neither the environment, a process, nor a socket; the named
+`winter_fleet.foundation` modules; the named pure modules of the hub's domain and its landing seam; and the action's own
+package. Every blizzard module an action reaches, directly or through another, imports nothing that reaches a process or
+the network, and touches no part of `os` but `os.urandom`. Each `Visit` is immutable all the way down, and each action
+is constructed with no arguments.
 
 **Why.** A pass runs on a thread shared by every tenant's passes, beside the process environment that holds the key
 sealing every tenant's secrets. An action that could read the environment, open a process or a socket, write the store,
@@ -24,8 +24,8 @@ durable. Holding it to its inputs and its sink keeps every external effect it ma
 happens, and keeps the action testable from a fixture visit alone.
 
 **Detect.** An import under `hub/delivery/actions/` outside the allowlist — the store, `os`, `sys`, `time`, `threading`,
-an HTTP client, or a `blizzard.foundation` module the allowlist does not name; an attribute of `asyncio` that starts a
-process or opens a connection; an allowlisted module that reaches a process or the network, or any of `os` but
+an HTTP client, or a `winter_fleet.foundation` module the allowlist does not name; an attribute of `asyncio` that starts
+a process or opens a connection; an allowlisted module that reaches a process or the network, or any of `os` but
 `os.urandom`, behind it; a `Visit` holding a `list`, `dict`, `set`, `bytearray`, a mapping that is not a
 `MappingProxyType`, or a dataclass that is not frozen; an action whose constructor takes an argument.
 `blizzard/tests/guards/test_layering.py` fails the unit tier on each import and the transitive reach, and

@@ -18,14 +18,15 @@ and both isolation jobs provision their own clients.
 workflows both call: ruff format --check, ruff check, the import boundaries (`blizzard:import-boundaries`), pyright, the
 ast-grep structural gate (`blizzard:structural-gate`), the repo-path pointer check (`blizzard:pointer-check`), the
 one-home census (`blizzard:restatement-sweep`), pytest, the OpenAPI spec-drift check, the contract-document drift check
-(`blizzard-export-contracts` and a `git diff` over `contracts/`), compatibility against the supported releases
+(`winter-fleet-export-contracts` and a `git diff` over `contracts/`), compatibility against the supported releases
 (`blizzard:compat`), the change-note check (`mise run change-notes`, which runs
-`uv run blizzard-change-notes check && uv run blizzard-change-notes owed --against origin/master`), then eslint, vitest,
-the web structural gate's sweeps (`web:structural-gate`), the bundle-composition check (`web:bundle-composition`), the
-story render check (`web:story-render`), and generated-client drift over `web/`. Stage regenerated `openapi/`,
-`contracts/` or `web/` client output before running it: the drift checks are a working-tree-vs-index `git diff`, so a
-staged-but-uncommitted regeneration passes and an unstaged one fails (`web:client-drift`). The census reads the sibling
-`../blizzard-context` and `../blizzard-mock` checkouts, so both must be present.
+`uv run winter-fleet-change-notes check && uv run winter-fleet-change-notes owed --against origin/master`), then eslint,
+vitest, the web structural gate's sweeps (`web:structural-gate`), the bundle-composition check
+(`web:bundle-composition`), the story render check (`web:story-render`), and generated-client drift over `web/`. Stage
+regenerated `openapi/`, `contracts/` or `web/` client output before running it: the drift checks are a
+working-tree-vs-index `git diff`, so a staged-but-uncommitted regeneration passes and an unstaged one fails
+(`web:client-drift`). The census reads the sibling `../blizzard-context` and `../blizzard-mock` checkouts, so both must
+be present.
 
 CI runs this job on every pull request and on `master`, and the whole run does not fit a fleet node's foreground cap, so
 a fleet node never runs `mise run gate`: it runs the row of each step its change reaches (`bzh:ci-job-local-command`).
@@ -63,12 +64,12 @@ against `.vale.ini`'s `[*.md]`, `[{src,tests,scripts}/**/*.py]`, `[src/**/*.{yam
 lettered-change token) or crisp change-history narration — the shapes `ChangeHistory.yml`'s own token list names — or a
 repository Protocol naming who holds its variant (`depends on this variant`, `held by read-path edges`), or a short-form
 same-repo `.py` pointer, is a hard failure; so is a `client of <METHOD> /route` clause in a `.py` file under
-`src/blizzard/hub/cli/` or `src/blizzard/runner/cli/` (`RouteClause.yml`, enabled only in that section). The test module
-copies its fixtures into a temp tree under the repo's real `.vale.ini` and proves both directory scopes, the clause
-allowed elsewhere, and the other rules still firing; it skips when Vale is absent unless `BLIZZARD_REQUIRE_VALE=1`. The
-generated web clients are excluded; `.html` templates are outside the configured extensions. That token list is the one
-statement of what the gate flags. `gate.yml` runs the command as its own dedicated job, installing Vale through
-`jdx/mise-action`.
+`src/winter_fleet/hub/cli/` or `src/winter_fleet/runner/cli/` (`RouteClause.yml`, enabled only in that section). The
+test module copies its fixtures into a temp tree under the repo's real `.vale.ini` and proves both directory scopes, the
+clause allowed elsewhere, and the other rules still firing; it skips when Vale is absent unless
+`BLIZZARD_REQUIRE_VALE=1`. The generated web clients are excluded; `.html` templates are outside the configured
+extensions. That token list is the one statement of what the gate flags. `gate.yml` runs the command as its own
+dedicated job, installing Vale through `jdx/mise-action`.
 
 ### blizzard:pointer-check
 
@@ -89,11 +90,11 @@ regenerate mode. It needs no sibling checkout, and `blizzard:gate` runs it as on
 
 ### blizzard:compat
 
-`mise run compat` (`uv run blizzard-compat --commits origin/master..HEAD`) holds HEAD's committed contract documents —
-the OpenAPI documents, `contracts/config/`, `contracts/traces/`, `contracts/egress/`, `contracts/store/`, both
+`mise run compat` (`uv run winter-fleet-compat --commits origin/master..HEAD`) holds HEAD's committed contract documents
+— the OpenAPI documents, `contracts/config/`, `contracts/traces/`, `contracts/egress/`, `contracts/store/`, both
 `contracts/sse/` scopes, and `contracts/cli/` — to each supported release's copy (`bzh:released-surface-additive`,
 [`../../../architecture/system-shape/released-surfaces.md`](../../../architecture/system-shape/released-surfaces.md)),
-the releases `src/blizzard/wire/window.toml` and the tags select. A finding the base of the range already carried is
+the releases `src/winter_fleet/wire/window.toml` and the tags select. A finding the base of the range already carried is
 reported as inherited and does not fail. A finding passes only where the window admits a break: deprecated in every
 supported release and a commit in the range carrying `!`; or, on a `master` whose window carries `opening`, a `!` and a
 breaking change note naming it. A change that moves `floor` is judged too, except the change that sets `opening`: a
@@ -109,8 +110,8 @@ field. `gate.yml`'s `compat` job (named `compatibility against supported release
 
 ### blizzard:change-notes
 
-`mise run change-notes` runs two commands. `blizzard-change-notes check` asserts every file under `changes/` is a note
-in the documented format. `blizzard-change-notes owed --against <ref>` asserts the commits in
+`mise run change-notes` runs two commands. `winter-fleet-change-notes check` asserts every file under `changes/` is a
+note in the documented format. `winter-fleet-change-notes owed --against <ref>` asserts the commits in
 `merge-base(HEAD, <ref>)..HEAD` owe no note they do not add: a changed contract document (the compat registry's
 non-store documents) carries an added or edited unreleased note or a reasoned `Change-Note: none —` trailer; a `!`
 commit and a newly breaking note owe each other, the note with an `## Upgrade` section; and a released note changes only
@@ -122,19 +123,19 @@ above and `owed` both hold them.
 ### blizzard:wheel
 
 `mise run build` (`./scripts/build-wheel.sh`) — the one build entrypoint: it builds both Angular apps into
-`src/blizzard/static/`, builds the single wheel (`uv build --wheel`) embedding those assets plus both migration trees,
-checks that each embedded page names Winter Fleet and its role in its title and its loading text, then installs it into
-a clean node-free venv and runs `blizzard --version` in it. `BLIZZARD_VERSION` overrides the wheel version for dev
-builds and tag releases.
+`src/winter_fleet/static/`, builds the single wheel (`uv build --wheel`) embedding those assets plus both migration
+trees, checks that each embedded page names Winter Fleet and its role in its title and its loading text, then installs
+it into a clean node-free venv and runs `blizzard --version` in it. `BLIZZARD_VERSION` overrides the wheel version for
+dev builds and tag releases.
 
 ### blizzard:wheel-smoke
 
-The serve smoke on the built wheel in a node-free venv. `blizzard hub init <dir>` (idempotent, store migrated to head),
-then `blizzard hub host --dir <dir> --port <p>` serves the embedded board — `GET /` returns the Angular `index.html`,
-deep routes falling back to it — and `GET /api/health` returns `200`. Then, with that hub still serving, likewise
-`blizzard runner init <dir> --hub http://127.0.0.1:<p>`/`host`: init adds the runner at that hub, which the scaffold's
-`auth.mode = "none"` lets it do with no sign-in, and exits non-zero, adding nothing, when no hub answers. The scaffold
-declares no `[[workspace]]`, so the started runner claims nothing until one is declared or created.
+The serve smoke on the built wheel in a node-free venv. `winter-fleet hub init <dir>` (idempotent, store migrated to
+head), then `winter-fleet hub host --dir <dir> --port <p>` serves the embedded board — `GET /` returns the Angular
+`index.html`, deep routes falling back to it — and `GET /api/health` returns `200`. Then, with that hub still serving,
+likewise `winter-fleet runner init <dir> --hub http://127.0.0.1:<p>`/`host`: init adds the runner at that hub, which the
+scaffold's `auth.mode = "none"` lets it do with no sign-in, and exits non-zero, adding nothing, when no hub answers. The
+scaffold declares no `[[workspace]]`, so the started runner claims nothing until one is declared or created.
 
 ### blizzard:image-smoke
 

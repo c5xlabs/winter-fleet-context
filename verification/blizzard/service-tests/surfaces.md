@@ -47,13 +47,13 @@ symbolic link to that started host's lock file, and the refusal names that host'
 the harness's `preHostDaemon` counterpart, and a directory no verb builds comes from the `scratchDirs` fixture, which
 starts no mock hub. A directory a verb under test initialized boots through `runnerHosts.create({ runnerDir })`, which
 leaves the directory to its owner. A spec reads a running host's file list, host file, and `.env`, never its store, and
-reads a store's currentness through `blizzard-runner host --check`.
+reads a store's currentness through `winter-fleet runner host --check`.
 
 ## Templates and cold initialization
 
 Every hub stack, shared or fresh, and every runner host starts from a per-run template the harness built once with the
 real `init` of each daemon: the hub restores its durable files, and the runner host copies the migrated `data/host.db`
-before its own `blizzard-runner init` runs. A shared hub has no cold option; a spec that needs a cold hub declares
+before its own `winter-fleet runner init` runs. A shared hub has no cold option; a spec that needs a cold hub declares
 `fresh-hub` and takes `test.use({ coldInit: true })`, beside `runnerStarted` and `runnerDir`, as does a runner-host spec
 whose subject is what `init` produces. `FreshHub.reset()` always runs `init` cold.
 

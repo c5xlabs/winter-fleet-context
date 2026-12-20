@@ -29,12 +29,13 @@ over a caller-supplied list, which trades the fan-out for the driver's bind-para
 substituted for the wide one at a call site whose consumer reaches outside the set the narrowed form names; a plural
 form made from a singular newest-fact read by dropping its `LIMIT 1`, which `bzh:newest-per-key-read` judges.
 
-**Do.** `blizzard/src/blizzard/hub/domain/chunk/ports/facts.py`'s `IReadChunkFactsRepository` pairs `load_facts` with
-the *wide* plural `load_facts_for`, which returns exactly what calling `load_facts` per id would; `status_facts_for` is
-the *narrowed* sibling, reading only the fact families a `ChunkStatusView` reaches and naming that set in its own
-docstring rather than every family `load_facts_for` loads. `blizzard/src/blizzard/hub/store/internal/finding_store.py`'s
-`FindingStore.get_many` batches both its row read and its bounded `fact_summaries` read through
-`blizzard/src/blizzard/foundation/store/batching.py`'s shared `id_batches`.
+**Do.** `blizzard/src/winter_fleet/hub/domain/chunk/ports/facts.py`'s `IReadChunkFactsRepository` pairs `load_facts`
+with the *wide* plural `load_facts_for`, which returns exactly what calling `load_facts` per id would;
+`status_facts_for` is the *narrowed* sibling, reading only the fact families a `ChunkStatusView` reaches and naming that
+set in its own docstring rather than every family `load_facts_for` loads.
+`blizzard/src/winter_fleet/hub/store/internal/finding_store.py`'s `FindingStore.get_many` batches both its row read and
+its bounded `fact_summaries` read through `blizzard/src/winter_fleet/foundation/store/batching.py`'s shared
+`id_batches`.
 
 **Don't.** `{chunk_id: self._facts.load_facts(chunk_id) for chunk_id in chunk_ids}` — and its seam-level cause, a
 Protocol declaring no `load_facts_for` for that comprehension to collapse into.
@@ -81,10 +82,10 @@ handler's docstring stating why the page's ids would not do; a drain that calls 
 `limit`. The fix is the page's own ids through `bzh:bulk-reconstitution`'s plural form, a `limit` on the drain, or the
 reason written at the site.
 
-**Do.** `blizzard/src/blizzard/hub/api/chunks.py`'s `list_chunks` is keyset-paged and its statement count is flat across
-fixture sizes. Its batched reads resolve off-page prerequisites by id and narrow live holders to the page's pointers.
-The comment beside `newest_done` states when the board window's done floor reads past its page: a project with fewer
-done chunks than the floor, which no index can bound.
+**Do.** `blizzard/src/winter_fleet/hub/api/chunks.py`'s `list_chunks` is keyset-paged and its statement count is flat
+across fixture sizes. Its batched reads resolve off-page prerequisites by id and narrow live holders to the page's
+pointers. The comment beside `newest_done` states when the board window's done floor reads past its page: a project with
+fewer done chunks than the floor, which no index can bound.
 
 **Don't.** A handler that takes `limit` and `cursor`, calls `record.list_all()`, slices the page out of the result, and
 loads each page row's facts through the singular getter — bounded in rows returned, fleet-sized in rows read, and
@@ -153,13 +154,13 @@ nothing else; a whole-history select fetched only to test whether any row is new
 rule names, batched through `id_batches` when the keys are caller-supplied; for the newer-row test, an `EXISTS` in the
 statement that needs the answer.
 
-**Do.** `blizzard/src/blizzard/hub/store/internal/newest_fact.py`'s `newest_fact_select` joins a fact table to a
+**Do.** `blizzard/src/winter_fleet/hub/store/internal/newest_fact.py`'s `newest_fact_select` joins a fact table to a
 `max(id) ... GROUP BY key` subquery over the keys asked for, and the stores' plural newest reads share it.
-`blizzard/src/blizzard/hub/store/internal/finding_store.py`'s `FindingSetStore.newest_by_scope_for_routine` is the same
-join over every scope one routine has run against — the keys a `where` on the routine slug leaves, not a supplied set.
-Beside it, `newer_row_exists` builds the scoped "a newer row exists" `EXISTS` over a competing alias, in the order the
-caller names compared as one row value; negated, it keeps the newest row per partition. The competing row carries the
-same filter as the outer one, and its subquery is scoped like any other (`bzh:tenant-scoped-store`).
+`blizzard/src/winter_fleet/hub/store/internal/finding_store.py`'s `FindingSetStore.newest_by_scope_for_routine` is the
+same join over every scope one routine has run against — the keys a `where` on the routine slug leaves, not a supplied
+set. Beside it, `newer_row_exists` builds the scoped "a newer row exists" `EXISTS` over a competing alias, in the order
+the caller names compared as one row value; negated, it keeps the newest row per partition. The competing row carries
+the same filter as the outer one, and its subquery is scoped like any other (`bzh:tenant-scoped-store`).
 
 **Don't.**
 

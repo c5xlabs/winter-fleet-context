@@ -8,41 +8,41 @@ transcript lane is recorded in [`./transcripts.md`](./transcripts.md) instead.
 
 ## A transition's judgement reason
 
-`ChunkMovementStore.record_transition` (`blizzard/src/blizzard/hub/store/internal/chunk_movement_store.py`) writes an
-optional reason on the transition row in the same transaction as the transition and its artifacts. No window: a crash
+`ChunkMovementStore.record_transition` (`blizzard/src/winter_fleet/hub/store/internal/chunk_movement_store.py`) writes
+an optional reason on the transition row in the same transaction as the transition and its artifacts. No window: a crash
 before commit leaves none of that write durable; after commit the reason, when supplied, is durable with the transition.
 The reason adds no separate write or crash point.
 
 ## Promote or demote, then stamp the position
 
-`PromoteService.promote` (`blizzard/src/blizzard/hub/domain/operations/promote.py`) calls
-`ChunkQueueStore.record_promote_with_position` (`blizzard/src/blizzard/hub/store/internal/chunk_queue_store.py`), which
-inserts the `chunk_promoted.promoted_at` fact and an explicit `queue_positions` fact — the queue head, tail, or the slot
-after a named anchor — in the one unit the promote opens, beside any renormalization its landing needs
-(`insert_promote_rows`, `blizzard/src/blizzard/hub/store/internal/chunk_rows.py`). `DemoteService.demote`
-(`blizzard/src/blizzard/hub/domain/operations/demote.py`) is the same shape through `record_demote_with_position` and
-`insert_demote_rows`: the `chunk_demoted.demoted_at` fact and an explicit backlog position. No window: a crash ahead of
-either unit's commit loses every fact it wrote together, and a retry derives its landing from a fresh read; intervening
-queue changes can give it a different position. `queue_positions` is shared by both lists and newest-wins, so a demote
-that landed its fact without its position would leave the chunk ranked by its stale ready-queue position.
+`PromoteService.promote` (`blizzard/src/winter_fleet/hub/domain/operations/promote.py`) calls
+`ChunkQueueStore.record_promote_with_position` (`blizzard/src/winter_fleet/hub/store/internal/chunk_queue_store.py`),
+which inserts the `chunk_promoted.promoted_at` fact and an explicit `queue_positions` fact — the queue head, tail, or
+the slot after a named anchor — in the one unit the promote opens, beside any renormalization its landing needs
+(`insert_promote_rows`, `blizzard/src/winter_fleet/hub/store/internal/chunk_rows.py`). `DemoteService.demote`
+(`blizzard/src/winter_fleet/hub/domain/operations/demote.py`) is the same shape through `record_demote_with_position`
+and `insert_demote_rows`: the `chunk_demoted.demoted_at` fact and an explicit backlog position. No window: a crash ahead
+of either unit's commit loses every fact it wrote together, and a retry derives its landing from a fresh read;
+intervening queue changes can give it a different position. `queue_positions` is shared by both lists and newest-wins,
+so a demote that landed its fact without its position would leave the chunk ranked by its stale ready-queue position.
 
-`QueueRanking.effective_position`'s (`blizzard/src/blizzard/hub/domain/operations/queue.py`) fallback — an un-positioned
-chunk sorts by its latest promotion timestamp if currently promoted, or its mint timestamp otherwise — applies when no
-explicit position exists. Explicit positions can themselves be based on timestamp-valued fallbacks. This handles a chunk
-with no position, not a crash inside this one transaction.
+`QueueRanking.effective_position`'s (`blizzard/src/winter_fleet/hub/domain/operations/queue.py`) fallback — an
+un-positioned chunk sorts by its latest promotion timestamp if currently promoted, or its mint timestamp otherwise —
+applies when no explicit position exists. Explicit positions can themselves be based on timestamp-valued fallbacks. This
+handles a chunk with no position, not a crash inside this one transaction.
 
 ## The close-intent drain sweep
 
 `CloseDrainSweep.sweep()` delegates to `CloseIntentDrainer.drain()`
-(`blizzard/src/blizzard/hub/domain/work_items/closure.py`) to retire pending `close_intents` rows a landing or
+(`blizzard/src/winter_fleet/hub/domain/work_items/closure.py`) to retire pending `close_intents` rows a landing or
 completion transaction enqueued. Its two windows are both registered: `close.after-enqueue.before-drain` (the landing
 record call has returned inside the effect writer; a new landing can have enqueued intents before their drain) and
 `close.after-close.before-record` (a close attempt returned; the outcome-and-retirement write has not landed yet), swept
 by one dedicated scenario driving the built-in `hub` work source and a mock forge (`tests/crash/test_kill9_sweep.py`).
 
-`enqueue_close_intents` (`blizzard/src/blizzard/hub/store/internal/chunk_rows.py`) is called from multiple stores and
-rides each caller's transaction, so none has a window of its own — each leaves its intents or terminal no-closer skip
-facts durable together with the triggering fact. The callers are:
+`enqueue_close_intents` (`blizzard/src/winter_fleet/hub/store/internal/chunk_rows.py`) is called from multiple stores
+and rides each caller's transaction, so none has a window of its own — each leaves its intents or terminal no-closer
+skip facts durable together with the triggering fact. The callers are:
 
 - a landing-marker artifact write, in whichever store records it;
 - the `delivery_repo_landed` write, on the hub node's landing step and in a hub action's landing record;
@@ -91,8 +91,8 @@ the point the folded transaction ever leaves one standing alone.
 
 ## A hub action pass's effect writes
 
-`ActionPassDriver.drive` (`blizzard/src/blizzard/hub/delivery/action_pass.py`) sends each effect a pass records off the
-action loop to the turn's task, one at a time, and releases its result back to the action after the writer returns.
+`ActionPassDriver.drive` (`blizzard/src/winter_fleet/hub/delivery/action_pass.py`) sends each effect a pass records off
+the action loop to the turn's task, one at a time, and releases its result back to the action after the writer returns.
 Three points name the spans around the write:
 
 | Point                              | Window                                                                                                                                          |
@@ -118,8 +118,8 @@ raced head is not authorized by the mutation response.
 
 ## The trace export sweep
 
-`TraceExportSweep.sweep` (`blizzard/src/blizzard/hub/domain/observability/tracing/sweep.py`) tells closed node steps to
-the configured exporter, then appends a `trace_cursor` row recording how far it told. Its one dangerous window is
+`TraceExportSweep.sweep` (`blizzard/src/winter_fleet/hub/domain/observability/tracing/sweep.py`) tells closed node steps
+to the configured exporter, then appends a `trace_cursor` row recording how far it told. Its one dangerous window is
 registered: `trace.after-export.before-cursor` (the exporter accepted the batch; the cursor row that records it is not
 yet appended), swept by one dedicated scenario against an in-test OTLP sink (`tests/crash/test_kill9_sweep.py`). A crash
 there leaves the cursor unmoved. Ordinarily the next pass re-reads and re-sends the same steps under the same span ids:
@@ -151,9 +151,9 @@ closing-fact candidate chunks before selecting the steps and finished chunks to 
 
 ## The forge-status annotation sweep
 
-`AnnotationReconciler.sweep` (`blizzard/src/blizzard/hub/domain/observability/forge_status.py`) writes forge labels and
-keeps a durable memory of the sources it annotates. It has no registered crash point: replay closes the windows between
-effects and memory writes, subject to the unavailable-clearer loss below.
+`AnnotationReconciler.sweep` (`blizzard/src/winter_fleet/hub/domain/observability/forge_status.py`) writes forge labels
+and keeps a durable memory of the sources it annotates. It has no registered crash point: replay closes the windows
+between effects and memory writes, subject to the unavailable-clearer loss below.
 
 - **Label writes on an annotating source** have no hub record. The forge's own markers are the record, and every full
   pass re-reads them, so a crash between two writes leaves a gap the next full pass closes.
@@ -170,8 +170,8 @@ owed under `bzh:probe-gated-pass`'s floor.
 
 ## The egress export sweep
 
-`EgressSweep.sweep` (`blizzard/src/blizzard/hub/domain/observability/egress/sweep.py`) writes closed steps, usage, and
-the events dataset's derivations and drops as immutable files, commits a manifest naming them, then appends an
+`EgressSweep.sweep` (`blizzard/src/winter_fleet/hub/domain/observability/egress/sweep.py`) writes closed steps, usage,
+and the events dataset's derivations and drops as immutable files, commits a manifest naming them, then appends an
 `egress_cursor` row recording how far it wrote. Its two dangerous windows are registered, both swept by one dedicated
 scenario against a real temporary directory (`tests/crash/test_kill9_sweep.py`):
 
@@ -210,9 +210,9 @@ Its other writes are exempt:
   The later anchor can pass over facts that arrived between the uncommitted anchor and the new boundary; those facts are
   not exported by the ordinary cursor-based pass.
 - **Schema widening.** When the current schema widens a dataset's existing `_schema/` document with nullable columns,
-  `DirectoryEgressWriter` (`blizzard/src/blizzard/hub/egress/internal/files.py`) swaps the document whole for the wider
-  one in one atomic `os.replace`, with no partner write. A crash before the swap leaves the narrower document, which the
-  next pass that writes the dataset swaps again.
+  `DirectoryEgressWriter` (`blizzard/src/winter_fleet/hub/egress/internal/files.py`) swaps the document whole for the
+  wider one in one atomic `os.replace`, with no partner write. A crash before the swap leaves the narrower document,
+  which the next pass that writes the dataset swaps again.
 
 The sweep owes no probe or floor under `bzh:probe-gated-pass`: each pass selects closed steps and usage past its own
 cursors — the rows it has not yet written — rather than rescanning a corpus to find changes. It also hydrates
@@ -220,11 +220,11 @@ whole-chunk facts for selected and late chunks.
 
 ## A turn on a flow
 
-`FlowDriver.tick` (`blizzard/src/blizzard/hub/delivery/flow_driver.py`) submits each chunk standing at a hub node while
-`delivering` to its flows and starts the turns its submissions may take; the turn's task
-(`blizzard/src/blizzard/hub/delivery/flow_turn.py`) runs the pass and ends the turn in the transaction that routes its
-answer. A verdict's transition — or, on a cross-graph choice, the migration it records, with any gate it opens — and its
-turn's end are one transaction. An admitted landing's `merged/<repo>` marker, `delivery_repo_landed` row and close
+`FlowDriver.tick` (`blizzard/src/winter_fleet/hub/delivery/flow_driver.py`) submits each chunk standing at a hub node
+while `delivering` to its flows and starts the turns its submissions may take; the turn's task
+(`blizzard/src/winter_fleet/hub/delivery/flow_turn.py`) runs the pass and ends the turn in the transaction that routes
+its answer. A verdict's transition — or, on a cross-graph choice, the migration it records, with any gate it opens — and
+its turn's end are one transaction. An admitted landing's `merged/<repo>` marker, `delivery_repo_landed` row and close
 intents share another transaction; when the submission holds a flow for the repository, its `landed` fact and
 `flow-landed` event row join it. Otherwise the landing is recorded on the chunk alone. Neither transaction opens a
 window. The windows that remain are the `flow.` family:
@@ -254,10 +254,10 @@ escalation names the revision, so an operator reads its checks on the forge and 
 
 The `delivery-findings` a landing visit's action could not write — a silent forge at the final build, an overrun final
 pass, a build or pass that raised, a refused visit — are written by `HubNodeRouter`
-(`blizzard/src/blizzard/hub/delivery/hub_node.py`) in the transaction that routes the bounce and ends the turn, or, for
-a visit refused at submit, the one that routes its failure choice. No window: a crash before commit leaves neither the
-findings nor the routing durable, so a re-run turn routes from the same state and writes them then. A hub artifact keeps
-its first write per epoch, so findings a pass already wrote stand.
+(`blizzard/src/winter_fleet/hub/delivery/hub_node.py`) in the transaction that routes the bounce and ends the turn, or,
+for a visit refused at submit, the one that routes its failure choice. No window: a crash before commit leaves neither
+the findings nor the routing durable, so a re-run turn routes from the same state and writes them then. A hub artifact
+keeps its first write per epoch, so findings a pass already wrote stand.
 
 ## The boot recovery of open turns
 
@@ -275,20 +275,20 @@ CLI or test build over shared stores cannot end a live daemon's turn.
 
 ## Tenant creation, one identity unit of work
 
-`TenantAdministration.create` (`blizzard/src/blizzard/hub/domain/tenancy/administration.py`) writes a tenant's `tenants`
-row, its packaged graphs, its `hub` work-ref sequence, its default project, its `standard` urgency with its position,
-the tenant's settings naming `standard` as the default, and, when one is named, its first admin's membership, inside one
-identity unit of work (`blizzard/src/blizzard/hub/auth/identity_transaction.py`). The tenant's writes join the unit's
-own connection through `ScopedConnections.founding` (`blizzard/src/blizzard/hub/store/scoped.py`), which opens by
-inserting the scope's `tenants` row where every other scoped write locks it, so each later write in the unit locks the
-row just inserted. No window: a crash ahead of the commit loses the tenant and everything minted into it together, and
-the in-memory open-tenant set is refreshed only after the commit.
+`TenantAdministration.create` (`blizzard/src/winter_fleet/hub/domain/tenancy/administration.py`) writes a tenant's
+`tenants` row, its packaged graphs, its `hub` work-ref sequence, its default project, its `standard` urgency with its
+position, the tenant's settings naming `standard` as the default, and, when one is named, its first admin's membership,
+inside one identity unit of work (`blizzard/src/winter_fleet/hub/auth/identity_transaction.py`). The tenant's writes
+join the unit's own connection through `ScopedConnections.founding` (`blizzard/src/winter_fleet/hub/store/scoped.py`),
+which opens by inserting the scope's `tenants` row where every other scoped write locks it, so each later write in the
+unit locks the row just inserted. No window: a crash ahead of the commit loses the tenant and everything minted into it
+together, and the in-memory open-tenant set is refreshed only after the commit.
 
 ## Hub-wide settings: seed entries, edit, and apply
 
 Hub-wide settings are a singleton separate from tenant settings (`bzh:configured-record`,
 [`../system-shape/configuration.md`](../system-shape/configuration.md)). `HubSettingsStore` in
-`blizzard/src/blizzard/hub/store/internal/hub_settings_store.py` commits each changed write with its revision and
+`blizzard/src/winter_fleet/hub/store/internal/hub_settings_store.py` commits each changed write with its revision and
 `hub_setting_changes` audit row. Seed entries, edits, and declarative apply take the no-window ground:
 
 - **Seed entries.** Each stated file key is seeded in its own transaction, with its revision and audit row. A crash
@@ -304,9 +304,9 @@ not a claim that a kill-9 sweep exercises it.
 
 ## Invitation acceptance, one identity unit of work
 
-`AuthService.accept_invitation` (`blizzard/src/blizzard/hub/auth/service.py`) resolves or creates the person, grants the
-invitation's role unless they already hold a membership in its tenant, records the invitation accepted, and mints their
-session, all in one identity unit of work; the tenant-owned invitation fact joins it through
+`AuthService.accept_invitation` (`blizzard/src/winter_fleet/hub/auth/service.py`) resolves or creates the person, grants
+the invitation's role unless they already hold a membership in its tenant, records the invitation accepted, and mints
+their session, all in one identity unit of work; the tenant-owned invitation fact joins it through
 `IdentityWrites.tenant_connections`. No window: a crash ahead of the commit leaves the invitation live and nothing of
 the sign-in written, and a retried sign-in accepts it afresh. The claim of a configured superuser that follows is a unit
 of work of its own, opened after this one commits: a crash between them leaves the target unclaimed, and the person's
@@ -314,7 +314,7 @@ next sign-in claims it.
 
 ## Tenant deletion: close, drain, complete
 
-Deleting a tenant (`blizzard/src/blizzard/hub/domain/tenancy/teardown.py`) runs three phases, each committing on its
+Deleting a tenant (`blizzard/src/winter_fleet/hub/domain/tenancy/teardown.py`) runs three phases, each committing on its
 own: the close records the tenant's deletion fact, the drain removes the tenant's rows a bounded batch per transaction,
 and the completion removes the `tenants` row and the tenant's memberships and stamps `deleted_at`. The deletion fact is
 the resume marker: while it stands without `deleted_at`, the `tenant_teardown` sweep carries the drain on from wherever
@@ -330,7 +330,7 @@ recovery: a restarted hub opens only the tenants with no deletion fact.
 
 `POST /api/work-sources/hub/items` writes the item's `work_items` row and its resting `not_ready` chunk's rows —
 `chunks` plus `chunk_work_refs` — together. `WorkItemEditService.create`
-(`blizzard/src/blizzard/hub/domain/work_items/editing.py`) opens one tenant unit of work that locks the chunk's
+(`blizzard/src/winter_fleet/hub/domain/work_items/editing.py`) opens one tenant unit of work that locks the chunk's
 `WORK_REF` keys, and `mint_item` writes the item through the work-item repository, then the chunk through the chunk
 record repository's own `mint`, both joining that unit ([`../repository-access.md`](../repository-access.md)
 `bzh:unit-of-work`).
@@ -348,20 +348,21 @@ recompute.
 `POST /api/routines/{routine_id}/run` writes the run item's `work_items` row, its resting chunk's rows — `chunks` plus
 one `chunk_work_refs` row per work ref — and the run's own identity row (`work_item_runs`), together: four tables owned
 across three repositories. `RunService.run` opens one tenant unit of work that locks the chunk's `WORK_REF` key, and
-`mint_run` (`blizzard/src/blizzard/hub/domain/garden/run_mint.py`) writes the item and chunk through `mint_item`, then
-the run identity through the run-context repository's own `record`, each repository joining that unit — the same domain
-composition §The item-creation chunk mint takes, with all four tables in one transaction. `work_item_runs` is what
-garden delivery's own read (`blizzard/src/blizzard/hub/domain/garden/run_context.py`) resolves a chunk's run identity
-through; landing it outside this transaction would reopen exactly the window this section exists to close.
+`mint_run` (`blizzard/src/winter_fleet/hub/domain/garden/run_mint.py`) writes the item and chunk through `mint_item`,
+then the run identity through the run-context repository's own `record`, each repository joining that unit — the same
+domain composition §The item-creation chunk mint takes, with all four tables in one transaction. `work_item_runs` is
+what garden delivery's own read (`blizzard/src/winter_fleet/hub/domain/garden/run_context.py`) resolves a chunk's run
+identity through; landing it outside this transaction would reopen exactly the window this section exists to close.
 
 The chunk is written with no promote fact and no queue position: it rests `not_ready` until the standalone promote.
 
-One narrower window is named and accepted here. `RunService.run` (`blizzard/src/blizzard/hub/domain/garden/runs/run.py`)
-allocates the run's `ref` through `WorkItemStore.allocate_ref` before this unit opens, identical in shape to §The
-item-creation chunk mint's own: under the allocator's own already-accepted gap-tolerant contract, a crash in between
-burns that one `ref`, never reused. The run's effective scope carries no write of its own to window: the API edge
-resolves it to an already-existing, already-related `Scope` — a read, refusing rather than minting one — before
-`RunService.run` is ever called, so the domain layer opens no second write ahead of the unit.
+One narrower window is named and accepted here. `RunService.run`
+(`blizzard/src/winter_fleet/hub/domain/garden/runs/run.py`) allocates the run's `ref` through
+`WorkItemStore.allocate_ref` before this unit opens, identical in shape to §The item-creation chunk mint's own: under
+the allocator's own already-accepted gap-tolerant contract, a crash in between burns that one `ref`, never reused. The
+run's effective scope carries no write of its own to window: the API edge resolves it to an already-existing,
+already-related `Scope` — a read, refusing rather than minting one — before `RunService.run` is ever called, so the
+domain layer opens no second write ahead of the unit.
 
 The composite owes the checker nothing because it is a single-transaction insert, not a derived cross-fact invariant to
 recompute.
@@ -369,12 +370,13 @@ recompute.
 ## The cadence mint
 
 The cadence sweep mints a due errand's run through `CadenceMint.mint`
-(`blizzard/src/blizzard/hub/domain/cadence/mint.py`), a domain unit of work over `IHubTransactions.begin()`. It writes
-the same four tables §The routine-run mint writes, through the same `mint_run`, here joining the cadence unit's locked
-transaction, and the run's identity row carries the errand's mark in that same write. For a promoting chore the unit
-also writes the promote fact and the chunk's ready-list position, landed at the tail through the queue's own landing, so
-a run minted promoted is never seen resting `not_ready`. Every write commits or none does: the same single-transaction
-exemption §The routine-run mint takes, and the composite owes the checker nothing for the same reason.
+(`blizzard/src/winter_fleet/hub/domain/cadence/mint.py`), a domain unit of work over `IHubTransactions.begin()`. It
+writes the same four tables §The routine-run mint writes, through the same `mint_run`, here joining the cadence unit's
+locked transaction, and the run's identity row carries the errand's mark in that same write. For a promoting chore the
+unit also writes the promote fact and the chunk's ready-list position, landed at the tail through the queue's own
+landing, so a run minted promoted is never seen resting `not_ready`. Every write commits or none does: the same
+single-transaction exemption §The routine-run mint takes, and the composite owes the checker nothing for the same
+reason.
 
 The one window is the routine-run mint's own: the run's `ref` is allocated through `prepare_mint` before the transaction
 opens, so a crash between them burns that one `ref`, never reused. A mint that loses its re-read inside the transaction,
@@ -385,8 +387,8 @@ minted errand's live run keeps it from being due (`bzh:errand-one-live-run`).
 
 ## Chunk delete, then hub-item withdrawal
 
-`DeleteService.delete` (`blizzard/src/blizzard/hub/domain/operations/delete.py`) records `chunk_deleted`, releases the
-chunk's outgoing dependency edges, and withdraws its open `hub:`-source items through their own repositories in one
+`DeleteService.delete` (`blizzard/src/winter_fleet/hub/domain/operations/delete.py`) records `chunk_deleted`, releases
+the chunk's outgoing dependency edges, and withdraws its open `hub:`-source items through their own repositories in one
 tenant unit of work. A `forge:`-sourced pointer on the same chunk is left untouched — only `hub:`-source items close.
 
 Both a direct delete and `WorkItemEditService.withdraw`'s cascade use this operation. The scoped tenant opener precedes
@@ -405,8 +407,8 @@ invariant to recompute.
 
 ## Garden delivery, marker folded into its own transaction
 
-`GardenDelivery.deliver` (`blizzard/src/blizzard/hub/domain/garden/delivery/materialize.py`) writes a garden run's whole
-delta in one locked unit: `write_delivery_plan` writes the run's new `findings`, `finding_facts`, `finding_sets`,
+`GardenDelivery.deliver` (`blizzard/src/winter_fleet/hub/domain/garden/delivery/materialize.py`) writes a garden run's
+whole delta in one locked unit: `write_delivery_plan` writes the run's new `findings`, `finding_facts`, `finding_sets`,
 `garden_proposals`, and `garden_proposal_findings` rows through their own repositories, then the delivery's own
 `garden-delivered` marker artifact row through the delivery repository, every write joining the unit — five candidate
 tables and the marker land together or not at all.
@@ -432,14 +434,14 @@ the first place.
 
 ## Review findings delivery, marker folded into its own transaction
 
-`ReviewFindingsMaterialize.deliver` (`blizzard/src/blizzard/hub/domain/garden/review/materialize.py`) mirrors the garden
-delivery entry above: `write_review_plan` writes a review round's whole plan — the new `findings` and `finding_facts`
-rows the round's `deferred` entries mint — through the finding repository, plus its own `review-findings-delivered`
-marker artifact row through the delivery repository, all joining one locked unit. The idempotence check
-(`already_delivered`, keyed on `chunk_id` alone, not `(chunk_id, node_id, epoch)`, since a chunk owes at most one
-review-findings delivery) reads for the marker before writing, exactly as garden delivery's does, giving the same
-before/after-commit replay safety: nothing durable on a pre-commit crash, and the next `record-findings` pass finding
-its own marker and minting nothing further on one after.
+`ReviewFindingsMaterialize.deliver` (`blizzard/src/winter_fleet/hub/domain/garden/review/materialize.py`) mirrors the
+garden delivery entry above: `write_review_plan` writes a review round's whole plan — the new `findings` and
+`finding_facts` rows the round's `deferred` entries mint — through the finding repository, plus its own
+`review-findings-delivered` marker artifact row through the delivery repository, all joining one locked unit. The
+idempotence check (`already_delivered`, keyed on `chunk_id` alone, not `(chunk_id, node_id, epoch)`, since a chunk owes
+at most one review-findings delivery) reads for the marker before writing, exactly as garden delivery's does, giving the
+same before/after-commit replay safety: nothing durable on a pre-commit crash, and the next `record-findings` pass
+finding its own marker and minting nothing further on one after.
 
 This entry deviates from the garden precedent on one point: a scope a `deferred` entry names that does not yet exist is
 minted inside this same unit through the scope repository (`domain/routines-and-scopes.md`'s own mint-on-name path for
@@ -453,14 +455,15 @@ with its own in-transaction marker, not a derived cross-fact invariant to recomp
 ## Garden proposal closure: pass, and accept-with-mint
 
 `GardenProposalClosureStore.record_pass`/`record_accept_decline`
-(`blizzard/src/blizzard/hub/store/internal/garden_proposal_closure_store.py`) each write one `garden_proposal_closures`
-row on the connection of the unit the garden service opens, which declares the proposal's `GARDEN_PROPOSAL` key and
-re-reads its closure under it before the domain decides. A crash before commit loses the whole write, with nothing yet
-durable for a retried close to collide with; a crash after it leaves the closure already recorded, and a re-attempted
-close re-reads it under the key and refuses as already-closed, exactly as a live race would.
+(`blizzard/src/winter_fleet/hub/store/internal/garden_proposal_closure_store.py`) each write one
+`garden_proposal_closures` row on the connection of the unit the garden service opens, which declares the proposal's
+`GARDEN_PROPOSAL` key and re-reads its closure under it before the domain decides. A crash before commit loses the whole
+write, with nothing yet durable for a retried close to collide with; a crash after it leaves the closure already
+recorded, and a re-attempted close re-reads it under the key and refuses as already-closed, exactly as a live race
+would.
 
 The accept-with-mint path is a second writer of the same table: `GardenProposalClosureService.accept`
-(`blizzard/src/blizzard/hub/domain/garden/proposals/closure.py`) opens one unit that writes the accepted-and-minted
+(`blizzard/src/winter_fleet/hub/domain/garden/proposals/closure.py`) opens one unit that writes the accepted-and-minted
 `garden_proposal_closures` row through the closure repository, then the item's `work_items` row and its resting
 `not_ready` chunk's rows through `WorkItemEditService.mint_drafted` — the same composition §The item-creation chunk mint
 uses, plus the closure row folded into the same unit. The domain first reads the closure before opening the unit. The
@@ -477,7 +480,7 @@ item and chunk inserts), not a derived cross-fact invariant to recompute.
 
 ## Dependency edge declare and release
 
-`ChunkDependenciesStore.declare`/`.release` (`blizzard/src/blizzard/hub/store/internal/chunk_dependencies_store.py`)
+`ChunkDependenciesStore.declare`/`.release` (`blizzard/src/winter_fleet/hub/store/internal/chunk_dependencies_store.py`)
 each write `chunk_dependencies` in one transaction — `declare` a single insert of the fresh edge row, on the connection
 of the locked unit `DependencyService` opens through `IHubTransactions.begin` and hands over as its `transaction`;
 `release` a read of the standing row followed by its `released_at`/`released_by` update on the same connection, on the
@@ -485,13 +488,13 @@ connection of the locked unit `DependencyService` opens. Neither has a partial-w
 `declare`'s insert either lands whole or not at all, and `release`'s read-then-write has nothing outside the transaction
 observing the read before the write commits.
 
-`DependencyService` (`blizzard/src/blizzard/hub/domain/chunk/dependencies.py`) runs `declare` and `release` under locks
-[`../system-shape/exclusive-writes.md`](../system-shape/exclusive-writes.md) (`bzh:store-exclusive-write`) owns — which
-each holds, and why. None is a crash guard. `declare`'s guards wrap the same not-a-crash-window shape §Chunk delete,
-then hub-item withdrawal already takes for its own composite write: its own re-derived reads — the dependent's status,
-the prerequisite's ephemerality, the standing set the cycle check walks — all run inside the locked transaction before
-the write, guarding against concurrent decisions rather than a crash mid-transaction. Those same locks serialize the
-ephemerality read against every writer that can make a prerequisite ephemeral, grouping included, so
+`DependencyService` (`blizzard/src/winter_fleet/hub/domain/chunk/dependencies.py`) runs `declare` and `release` under
+locks [`../system-shape/exclusive-writes.md`](../system-shape/exclusive-writes.md) (`bzh:store-exclusive-write`) owns —
+which each holds, and why. None is a crash guard. `declare`'s guards wrap the same not-a-crash-window shape §Chunk
+delete, then hub-item withdrawal already takes for its own composite write: its own re-derived reads — the dependent's
+status, the prerequisite's ephemerality, the standing set the cycle check walks — all run inside the locked transaction
+before the write, guarding against concurrent decisions rather than a crash mid-transaction. Those same locks serialize
+the ephemerality read against every writer that can make a prerequisite ephemeral, grouping included, so
 `NoStandingDependencyOntoEphemeralChunk` (`hub:no-standing-dependency-onto-ephemeral-chunk`) is a
 `bzh:invariant-checker` assertion as a backstop against a regression in that serialization, not a guard against a live
 gap.
@@ -502,18 +505,18 @@ two derived cross-fact invariants the engine enforces no constraint behind: a st
 dependency graph, or duplicate an already-standing ordered pair, with no schema-level constraint stopping either — so it
 earns two `bzh:invariant-checker` assertions: `NoStandingDependencyCycle` (`hub:no-standing-dependency-cycle`) and
 `NoDuplicateStandingDependency` (`hub:no-duplicate-standing-dependency`),
-`blizzard/src/blizzard/hub/store/internal/invariants.py`. `release` only sets `released_at`/`released_by` on an
+`blizzard/src/winter_fleet/hub/store/internal/invariants.py`. `release` only sets `released_at`/`released_by` on an
 already-standing row, inside that same single transaction: it adds no standing edge, so it introduces no derived
 invariant of its own.
 
 ### A fold's edge rewrite, riding its own `chunk_grouped` write
 
-`ChunkDependenciesStore.record_fold` (`blizzard/src/blizzard/hub/store/internal/chunk_dependencies_store.py`) takes
+`ChunkDependenciesStore.record_fold` (`blizzard/src/winter_fleet/hub/store/internal/chunk_dependencies_store.py`) takes
 every target a fold carries and records each one's `chunk_grouped` row — via `record_grouped_row_conn`
-(`blizzard/src/blizzard/hub/store/internal/chunk_rows.py`) — plus its own release/mint edge rewrite, on the fold's
+(`blizzard/src/winter_fleet/hub/store/internal/chunk_rows.py`) — plus its own release/mint edge rewrite, on the fold's
 already-locked connection (`bzh:store-exclusive-write`). `GroupService.group`
-(`blizzard/src/blizzard/hub/domain/operations/queue.py`) opens that one locked transaction for the whole fold and calls
-`record_fold` once inside it when targets are nonempty, covering every target the fold carries, so no target's
+(`blizzard/src/winter_fleet/hub/domain/operations/queue.py`) opens that one locked transaction for the whole fold and
+calls `record_fold` once inside it when targets are nonempty, covering every target the fold carries, so no target's
 `chunk_grouped` row can ever commit ahead of a sibling target's own edge release/mint — the condition
 `hub:no-standing-dependency-onto-ephemeral-chunk` forbids: a standing edge naming an already-grouped-away chunk.
 `add_work_refs` runs in the same unit too, ahead of `record_fold` in the same loop-then-once shape, so the fold's
@@ -523,7 +526,7 @@ nothing for a crash to land partway through, across the whole fold, work refs in
 
 ## Delivery-triggered finding closure, riding the close-intent drain
 
-`HubWorkSource.close` (`blizzard/src/blizzard/hub/work_sources/internal/hub_work_source.py`) is `IWorkCloser`'s own
+`HubWorkSource.close` (`blizzard/src/winter_fleet/hub/work_sources/internal/hub_work_source.py`) is `IWorkCloser`'s own
 hub-native implementation, reached by §The close-intent drain sweep the same way any other closer is:
 `WorkItemEditService.deliver` writes the item's `closed_at`/`closure` first, then, as a second write,
 `GardenProposalDeliveryResolution.resolve_for_item` appends the accepted proposal's `delivered` `finding_facts` rows, if
@@ -541,8 +544,8 @@ meantime.
 
 ## Runner and host fact ingest: each fact and its high-water mark in one unit
 
-`FactIngestService.ingest` (`blizzard/src/blizzard/hub/domain/execution/facts.py`) walks a runner's pushed batch in seq
-order. Each fact that applies lands in its own unit, opened through `IHubTransactions.begin`. The unit performs the
+`FactIngestService.ingest` (`blizzard/src/winter_fleet/hub/domain/execution/facts.py`) walks a runner's pushed batch in
+seq order. Each fact that applies lands in its own unit, opened through `IHubTransactions.begin`. The unit performs the
 fact's domain write when needed, then advances `runner_high_water` to that fact's seq through `set_runner_high_water`;
 any domain write and the advance commit together before the loop moves to the next fact. An `answer.delivered` replay
 can need no new domain row but still advance the mark.
@@ -560,16 +563,16 @@ overlapping push of the same runner's can neither re-apply a seq the other commi
 owes the checker nothing: `runner_high_water` is a per-runner scalar, not a derived cross-fact invariant to recompute.
 
 The host's fact lane holds the same ground. `HostFactIngestService.ingest`
-(`blizzard/src/blizzard/hub/domain/execution/host_facts.py`) lands each fact that applies in its own unit: the sample or
-miss upsert on its `(host_id, slug)` row, then the advance of `host_high_water` through
+(`blizzard/src/winter_fleet/hub/domain/execution/host_facts.py`) lands each fact that applies in its own unit: the
+sample or miss upsert on its `(host_id, slug)` row, then the advance of `host_high_water` through
 `HostRegistryStore.set_high_water`, conditioned on the seq the push last read or set. A crash ahead of the unit's commit
 loses the upsert and the advance together, and an overlapping push of the same host's can neither overwrite a newer
 sample with an older one nor move the mark back.
 
 ## Hosts: retire, and add with adopt
 
-`HostRetirementService.retire` (`blizzard/src/blizzard/hub/domain/execution/host_retirement.py`) decides the refusal in
-the `Host` model over every live runner's holdings before it writes, then writes in two steps. First,
+`HostRetirementService.retire` (`blizzard/src/winter_fleet/hub/domain/execution/host_retirement.py`) decides the refusal
+in the `Host` model over every live runner's holdings before it writes, then writes in two steps. First,
 `HostRegistryStore.record_retirement` appends the host's retire fact and revokes its token in one transaction, so the
 host can add no runner from that instant. Second, `FleetService.retire` runs once per runner under the host, read after
 the first step commits.

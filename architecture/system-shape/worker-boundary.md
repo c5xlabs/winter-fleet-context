@@ -15,8 +15,8 @@ worker, judge, or resume child takes the worker profile, which adds the per-spaw
 carry into every child, where a still-untrusted harness prompt, transcript, or check command can leak them. An allowlist
 makes a credential's absence structural rather than something a filter must remember to strip.
 
-**Exception.** Takeover's foreground child (`src/blizzard/runner/cli/takeover.py`): it runs in the operator's terminal,
-so its base is the operator's shell layered with the takeover env.
+**Exception.** Takeover's foreground child (`src/winter_fleet/runner/cli/takeover.py`): it runs in the operator's
+terminal, so its base is the operator's shell layered with the takeover env.
 
 **Scope.** Governs child-environment construction for every child the runner launches, on the runner side of the harness
 seam (`bzh:pluggable-seams`); it does not bound what a harness binary may read from its own environment once launched.
@@ -25,7 +25,7 @@ seam (`bzh:pluggable-seams`); it does not bound what a harness binary may read f
 an `AllowlistedEnv` profile; the launch seam's `env` parameter takes only a profile value and has no default, so pyright
 (`blizzard:typecheck`) refuses a bare mapping.
 
-**Do.** `AllowlistedEnv` in `src/blizzard/runner/process/child_env.py` builds both profiles. `tool()` is the base
+**Do.** `AllowlistedEnv` in `src/winter_fleet/runner/process/child_env.py` builds both profiles. `tool()` is the base
 allowlist plus `LC_*` plus `env_passthrough`, with `PATH` led by the configured `path_prepend` directories ahead of the
 daemon's own — a runner's `[worker] path_prepend` for its children, and for a host-scoped tool child the host tool
 profile: the host settings record's `tools.*` entries, which the host's seed captures from `[tools]`, or, absent it,
@@ -66,8 +66,8 @@ per-call-site flag to remember.
 foreground entry, but runs with no new group and no timeout, because an interactive child must keep the terminal's
 foreground group.
 
-**Scope.** Governs every `subprocess` and `pty` launch under `src/blizzard/runner/**` and `src/blizzard/foundation/**`;
-the hub has no sanctioned launch site, and `hub/**` launches no process at all.
+**Scope.** Governs every `subprocess` and `pty` launch under `src/winter_fleet/runner/**` and
+`src/winter_fleet/foundation/**`; the hub has no sanctioned launch site, and `hub/**` launches no process at all.
 
 **Detect.** `bzh:runner-child-launch` is tooled by `blizzard:structural-gate`'s ast-grep scan
 (`contracts/ast-grep/rules/runner-child-launch.yml`), which refuses `import subprocess`, `from subprocess import …`, and
@@ -76,9 +76,9 @@ the hub has no sanctioned launch site, and `hub/**` launches no process at all.
 pins that the seam's run-to-completion timeout is required and non-optional.
 
 **Do.** Take `IChildProcesses` by injection, bound in the runner composition roots, and its driver
-(`src/blizzard/runner/process/internal/subprocess_child_processes.py`) is the only module that imports `subprocess` and
-`pty`. Read a timeout from the seam's `ChildRun` result value, not from a caught exception. Stop a long-lived child
-through the group helpers in `src/blizzard/runner/process/groups.py`.
+(`src/winter_fleet/runner/process/internal/subprocess_child_processes.py`) is the only module that imports `subprocess`
+and `pty`. Read a timeout from the seam's `ChildRun` result value, not from a caught exception. Stop a long-lived child
+through the group helpers in `src/winter_fleet/runner/process/groups.py`.
 
 **Don't.** Import `subprocess` in an adapter for its `DEVNULL` constant — the seam's `Stream` carries the stream
 constants. Don't call `proc.kill()` on a timed-out child alone.
@@ -94,7 +94,7 @@ residue is lossy — a detached worktree's `git rev-parse --abbrev-ref HEAD` ret
 runner that both infers and pushes wedges on a branch named `HEAD`. The split means the runner neither fabricates a
 pointer from residue nor merely trusts an unverified claim.
 
-**Scope.** Governs the runner's `IWorktreeGit` seam (`src/blizzard/runner/environments/worktree.py`) and its ADVANCE
+**Scope.** Governs the runner's `IWorktreeGit` seam (`src/winter_fleet/runner/environments/worktree.py`) and its ADVANCE
 collection step; the runner still holds the only credentialed copy of the leased environment — only the git mutation
 within it belongs to the worker.
 

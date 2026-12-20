@@ -844,8 +844,8 @@ or re-init between the seed command and the view.
 **Surface.** The starter world's mirror into the env's own runner (owned by the `blizzard-mock` repo's
 `fixtures/guide.md` §The env's own runner) — the runner panel rendering the leases, asks, takeover, environments, and
 fact the apply wrote into the runner store, coherent with the board, the runner daemon already up. There is no
-never-restarted variant: `blizzard runner host` is the only serve mode, so the daemon reconciles against this seed every
-tick.
+never-restarted variant: `winter-fleet runner host` is the only serve mode, so the daemon reconciles against this seed
+every tick.
 
 **Steps.**
 
