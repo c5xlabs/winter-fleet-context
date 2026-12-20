@@ -61,22 +61,29 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   never force the strip past the viewport — each filter's chips scroll inside it instead. Each chip stays on one line at
   its full content width, and at 390px and 320px each filter has more to scroll to.
 - `host-page.shell-sweep.spec.ts` covers the runner panel's host page (`/host`): a host of two runners — one halted with
-  a long reason, one serving two long-named bindings and holding a chunk — two workspaces whose held environment names
+  a long reason, one serving two long-named bindings and holding chunks — two workspaces whose held environment names
   its runner and project, and subscriptions naming their spenders. A runner row's facts sit beside its held chunks at
   sampled desktop widths and stack under them at sampled widths at and below 900px (the `@media (max-width: 900px)`
   collapse jsdom cannot evaluate), with no horizontal overflow and every runner row and environment line inside the
   viewport, from 1400px down to 320px. A second case serves a registration state the build's generated vocabulary does
   not list (`bzh:frontend-open-vocabulary`): over the same widths the host title's registration badge reads the raw
   state, with no horizontal overflow and no page error. It is proven able to fail by letting the registration lookup
-  answer `undefined` for an unknown state, the destructure that throws.
+  answer `undefined` for an unknown state, the destructure that throws. The divided lists have a top hairline only
+  between items and no bottom borders; runner, claim, and environment rows draw neither. The two held chunk links have
+  board destinations and are hit-testable at their centers.
 - `app-panel-layout.shell-sweep.spec.ts` covers the runner's desktop board (`LocalPanelLayout`): the three lanes sit
   beside one another in the center column and the rail's hub, host and open-asks panels stack in their own fixed column
   to the right, with nothing — a long runner name, a two-workspace runner's binding lines, a long-named environment —
-  pushing the page sideways, with the chunk dock open or closed.
+  pushing the page sideways, with the chunk dock open or closed. The host panel's sections have a top hairline only
+  between items, no bottom borders, and no borders on the sections themselves.
+- `settings-lists.shell-sweep.spec.ts` mounts the runner's host records, settings record, and settings history views at
+  1280px, 390px, and 320px. Each list and its rows stay within their own widths, with a top hairline only between items
+  and no bottom borders or borders on the row content.
 - `hub-panel.shell-sweep.spec.ts` covers the runner board rail's hub panel: at 390px and 1280px the link, issue rows,
   and fleet strip keep a 6px gap between consecutive rows.
 - `unread-notices.shell-sweep.spec.ts` checks the fact log and open asks: their empty and error status text stays below
-  every unreachable-runner notice at 320px, 390px and 1280px.
+  every unreachable-runner notice at 320px, 390px and 1280px. At those widths a populated asks list stays below the
+  notice and within its width, with a top hairline only between items and no bottom borders or borders on the ask rows.
 - `glance-view.shell-sweep.spec.ts` covers the mobile glance board at 390px and 320px: the day's spend sits below the
   vitals strip and above its one list of cards — attention and work in flight, READY over the divider over BACKLOG, then
   completed work — which stays ordered vertically; a card's work ref and short id share its head line at opposite ends,
@@ -133,10 +140,11 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `app-panel-mobile.shell-sweep.spec.ts` covers the runner's mobile board — `LocalPanelMobile` and its chunk cards, the
   surface the narrow-viewport tier rule actually names. With five work items on a card, at 390px and 320px the
   `.items .item` lines must genuinely stack — distinct `top`s per line — with no horizontal overflow and no page error,
-  and a multi-paragraph ask renders on its own lines without overflowing. At 390px a running worker's state must render
-  as a kit badge in `--amber`, and a chunk waiting on an ask in a tone distinct from amber. With a chunk open at 390px
-  and 320px, the back row's button spans the screen with no padding, border or background, and keyboard focus draws a
-  1px inset `--cyan` ring. The desktop board is `app-panel-layout.shell-sweep.spec.ts`'s.
+  and a multi-paragraph ask renders on its own lines without overflowing. The ask list has a top hairline only between
+  items, with no bottom borders or borders on the ask rows. At 390px a running worker's state must render as a kit badge
+  in `--amber`, and a chunk waiting on an ask in a tone distinct from amber. With a chunk open at 390px and 320px, the
+  back row's button spans the screen with no padding, border or background, and keyboard focus draws a 1px inset
+  `--cyan` ring. The desktop board is `app-panel-layout.shell-sweep.spec.ts`'s.
 - `chunk-page-runner-layout.shell-sweep.spec.ts` covers the runner's chunk page (the shared fleet `ChunkPage`): at 390px
   and 320px it walks all four tabs — General, Node history, Artifacts, Transcripts — each checked for no horizontal
   overflow, exercising the General tab's `@media (min-width: 720px)` collapse and a long unbroken artifact key. Only
@@ -154,17 +162,19 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   navigates to that runner without emitting a toggle; clicking Pause or Resume emits the corresponding runner without
   starting navigation. Grouped under long-named hosts, the board rail and the phone overview keep every host heading,
   the phone's host link, and each host's environment strip inside the panel with no horizontal overflow at 390px and
-  320px; proven able to fail by dropping `minmax(0, 1fr)` from the overview's runner grid. The hosts form a divided
-  list: no hairline above the first host, exactly one between each pair, and no second border on a host group itself. At
-  1280px the unlinked board rail host heading uses `--c-meta`; at 390px the mobile overview heading uses `--c-meta` and
-  its link uses `--c-link`.
+  320px. The hosts form a divided list: no hairline above the first host, exactly one between each pair, no bottom
+  border, and no second top border on a subsequent host group itself. Mobile runner items and their cards draw no top or
+  bottom borders. At 1280px the unlinked board rail host heading uses `--c-meta`; at 390px the mobile overview heading
+  uses `--c-meta` and its link uses `--c-link`.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
   Connection, Subscription usage, Runners and Workspaces stack in that order inside the viewport. The host origin link
   uses the link role and retains a focus-role keyboard outline. At 390px and 1280px online and offline runner names use
   emphasis, held chunk ids use the ref role, and versions use metadata. At both widths last-report, registered, and
-  added dates and the last-report secondary text use metadata, and the agents fact uses body.
+  added dates and the last-report secondary text use metadata, and the agents fact uses body. At 1280px, 390px, and
+  320px nested runner, claim, and environment lists have top hairlines only between items and no bottom borders, with
+  items bounded by the root. Held chunk links point to the board and are hit-testable at their centers.
 - `runner-instance-detail.shell-sweep.spec.ts` covers the runner view the phone's Fleet tab opens for a runner under a
   host: at 390px and 320px, with a long runner name, a long host name and the Pause/Resume button, its one-line title
   bar stays inside the viewport, the name truncates, and the button stays whole and clear of the title, for a running
@@ -178,7 +188,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   drops the ring. An idle runner's "holds no chunks" line starts on its own heading's line at 1280px and 390px. Proven
   able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset. Online and
   offline hostless runner names use emphasis at 390px and 1280px. At both widths a hostless runner's registered and
-  added dates use metadata and its workspace fact uses body.
+  added dates use metadata and its workspace fact uses body. At 1280px, 390px, and 320px a selected hostless runner's
+  detail fits its width, its single runner item has no end borders, and its two claim items have a top hairline only
+  between them and no bottom borders. Their links lead to the corresponding chunks and are center-hit-testable, bounded
+  by the detail's right edge, and at least 32px tall at phone widths.
 - `session-recovery-view.shell-sweep.spec.ts` covers `SessionRecoveryView`, which the runner app renders in place of the
   whole panel when a federation bounce could not complete silently: at 390px and 320px the view must have no horizontal
   overflow; proven able to fail by adding `white-space: nowrap` to `.detail`.
@@ -229,7 +242,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   320px: marked and unmarked rows retain their marks or labels, active and retired details and the list show their CLI
   guidance without write controls, and long names and commands do not cause horizontal overflow. The shared field diff
   renders changed and created values beside a long settings key at 1280px, 390px, and 320px: the label and values stay
-  readable and bounded without horizontal overflow.
+  readable and bounded without horizontal overflow. A directly mounted revision history at those widths keeps its rows
+  inside the root, with a top hairline only between rows, no bottom borders, and no root horizontal overflow.
 - `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel (`ProjectLinkPanel`), mounted with a long
   repository name, detail and branch override, at 390px and 1280px: link names, details, branch overrides, badges, and
   actions stay readable and bounded, link text wraps without horizontal overflow and keeps a readable width, the panel
@@ -363,7 +377,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   proposal row carries its own project's labelled swatch and a tint, the open proposal's header carries its swatch, and
   the routine filter's options each carry their project's swatch; on a tenant of one project none renders. At 1280px and
   390px the closure date uses metadata for passed, unlisted, accepted-minted, and accepted-declined proposals; the
-  accompanying paragraph uses dim metadata for unlisted and body for the others.
+  accompanying paragraph uses dim metadata for unlisted and body for the others. A directly mounted proposal panel at
+  1280px, 390px, and 320px keeps evidence rows inside its root, with a top hairline only between rows, no bottom
+  borders, and no root horizontal overflow.
 - `gardening-proposal-pass-dialog.shell-sweep.spec.ts` covers the Pass dialog's own view, mounted directly with plain
   inputs: at 390px and 1024px the footer's Cancel/Pass buttons must genuinely sit side by side, with the submit button's
   right edge inside the dialog panel.
@@ -604,7 +620,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   no queue or empty revisions while their reads are in flight, the empty-revisions state once read, and no sideways
   scroll. It also checks the header swatch beside the name at both widths and, on desktop, the color picker dialog's
   palette chips horizontally bounded inside the dialog. At both widths the unwired project callout uses warning roles
-  for its text, border, and background.
+  for its text, border, and background. A directly mounted populated overview card at 1280px, 390px, and 320px keeps its
+  rows inside the root, with a top hairline only between rows, no bottom borders, and no root horizontal overflow.
 - `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
   its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
   inside the viewport, and a switcher's panel opens beside the rail rather than over it. The active item's label and
