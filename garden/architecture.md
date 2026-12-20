@@ -31,6 +31,9 @@ this target:
 [`../architecture/index.md`](../architecture/index.md) and the tree beneath it, which owns every rule this axis judges
 by and is the only home for their prose. [`../standards/index.md`](../standards/index.md) is in range only where a
 standard is structural — where the finding is about where code lives or what depends on what, not how a line is written.
+[`../architecture/frontend-structure/design-language.md`](../architecture/frontend-structure/design-language.md) is out
+of range, and so is a hand-built copy of a kit part that looks different from it: both are the
+[`design-consistency`](./design-consistency.md) axis's.
 
 A rule already enforced by a command is out of range: it belongs to its gate, which judges every change rather than
 every run of this axis, and judging it here too would give one check two owners
