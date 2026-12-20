@@ -313,6 +313,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   wrapped line starts with a dot — each dot sits on the line of the last character of the part before it — and the page
   never overflows sideways, layout claims jsdom cannot make. At both widths a `oneLine` join keeps one row: the part its
   consumer lets shrink clips, and every dot and every other part keeps its width.
+- `kit-divided-list.shell-sweep.spec.ts` mounts `KitDividedList` with two items, a 4px gap, zero block inset, and no
+  divider at 320px and 1280px. The items sit 4px apart with no gap at either end of the list, and the second item has no
+  top border.
 - `kit-record-head.shell-sweep.spec.ts` covers `KitRecordHead` at set inline sizes: its actions sit beside the name at
   560px and on their own trailing-aligned row at 559px, one hairline spans the head, the lead stays level with the
   name's first line, and a long name, part and action set wrap inside the head — container-query and layout claims jsdom
