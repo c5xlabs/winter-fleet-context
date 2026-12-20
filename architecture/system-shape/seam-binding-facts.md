@@ -21,9 +21,9 @@ anywhere a seam is already injected.
 **Do.** Ask the seam. The workspace provider reports where a worker is spawned (`IWorkspaceProvider.spawn_root`), how
 many environments it may hold (`capacity`), how many one claim may receive (`claim_limit`), its environment pool
 (`pool`), and whether it prepares worktrees at a chunk's repository targets (`honors_targets`), in
-`blizzard/src/blizzard/runner/environments/provider.py`; the selection point is the factory registry in
+`blizzard/src/winter_fleet/runner/environments/provider.py`; the selection point is the factory registry in
 `runner/environments/factory.py`, whose builders take a `WorkspaceSettings` (built by `HostWorkspace.settings`), not
-`RunnerConfig`. Harnesses are iterated, never named: `blizzard/src/blizzard/runner/harness/wiring.py` holds
+`RunnerConfig`. Harnesses are iterated, never named: `blizzard/src/winter_fleet/runner/harness/wiring.py` holds
 `harness_catalog()` of `IHarnessDeclaration`s, built from the cached `harness_families()`. Its `declared` and `enabled`
 walks pair each chosen declaration with its `HarnessSection` (both in `harness/declaration.py`), and
 `combined_telemetry_plan` walks enabled bindings; each takes the `BindingSelection` that picks one declaration per
@@ -54,9 +54,9 @@ second `opencode_*` parameter through the composition root, the probes, and the 
 ### Recorded positions
 
 - The hub's analytics dialect registry (`DIALECTS` in
-  `blizzard/src/blizzard/hub/domain/observability/analytics/dialects.py`) stays hub-owned and keyed by the wire's
+  `blizzard/src/winter_fleet/hub/domain/observability/analytics/dialects.py`) stays hub-owned and keyed by the wire's
   `normalizer_version`, not built from the runner catalog: it must interpret historical segments from runners and
-  harness versions that no longer exist, and the hub never imports `blizzard.runner` (`bzh:domain-core`). Adding a
+  harness versions that no longer exist, and the hub never imports `winter_fleet.runner` (`bzh:domain-core`). Adding a
   harness without a dialect is made un-forgettable by guard instead —
   `blizzard/tests/guards/test_analytics_dialect_corpus_guard.py` iterates the catalog's `declared_normalizer_versions()`
   and fails on any without a `DIALECTS` entry.

@@ -37,7 +37,7 @@ before it rescans; a phase that reacts within a tick, as each of the runner's do
 **Rule.** All time flows through a clock abstraction wired at the composition root (`bzh:dependency-injection`); no
 direct `time.time()` / `datetime.now()` appears in loop, store, or domain code — **including SQLAlchemy column
 defaults**. A serving daemon's composition root chooses its clock once, at boot, by calling `resolve_clock` in
-`blizzard/src/blizzard/foundation/clock.py`, which returns a `ControlledClock` (same module) only for
+`blizzard/src/winter_fleet/foundation/clock.py`, which returns a `ControlledClock` (same module) only for
 `BLIZZARD_CLOCK=controlled` beside `BLIZZARD_CLOCK_FENCE=1` and the `SystemClock` otherwise; nothing else reads
 `BLIZZARD_CLOCK`.
 
@@ -57,8 +57,8 @@ call outside the clock implementation, which `blizzard/tests/guards/test_clock_i
 
 **Do.** The clock is injected; timestamps come from `clock.now()`, and column values are set by the writing code from
 that clock — not by a database default. The runner's hub proxy measures its retry budget on `IMonotonicClock`
-(`blizzard/src/blizzard/runner/api/hub_proxy.py`), so advancing a controlled `IClock` by a day neither stalls nor fires
-it.
+(`blizzard/src/winter_fleet/runner/api/hub_proxy.py`), so advancing a controlled `IClock` by a day neither stalls nor
+fires it.
 
 **Don't.** `created_at = Column(DateTime, default=datetime.utcnow)` — the store now stamps wall-clock time the virtual
 clock can't move.

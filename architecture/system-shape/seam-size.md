@@ -19,7 +19,7 @@ for one caller must still stand in for methods it never touches.
 **Exception.** `SpawnContext` (`runner/lifecycle/spawn.py`) is registered as genuinely wide: `Spawner` and `Attempt`
 hand each other their context, so it is the union of what either reads.
 
-**Scope.** Every Protocol under `src/blizzard/`, not only a repository's read/write seam (`bzh:repository-split`
+**Scope.** Every Protocol under `src/winter_fleet/`, not only a repository's read/write seam (`bzh:repository-split`
 generalizes here to the whole population) — a coding-harness adapter or a hub client is gated exactly as a repository
 seam is.
 
@@ -31,7 +31,7 @@ stale entry fails too.
 
 **Do.** The runner's harness seam splits `IHarnessAdapter`'s methods into narrower Protocols along its consumers' own
 lines — worker lifecycle, model/effort/compaction resolution, verdict and output parsing, usage accounting, usage-limit
-classification, and provider-overload classification (`src/blizzard/runner/harness/adapter.py`). A consumer never
+classification, and provider-overload classification (`src/winter_fleet/runner/harness/adapter.py`). A consumer never
 resolves the full adapter: the registry exposes one accessor per consumer role, each declared to return exactly the
 slice that role calls — `known_harnesses`, `lifecycle`, `lifecycle_and_verdict`, `self_test`, `model_resolution`,
 `usage_accounting`, `usage_limits`, `provider_overload`, `transcript_source`, `execution_observation` — and

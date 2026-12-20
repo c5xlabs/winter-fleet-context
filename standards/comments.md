@@ -65,9 +65,9 @@ it and it additionally drops whatever an external consumer cannot resolve. Three
 - winter workspace path notation.
 
 Against that narrowing, generated description text gains two allowances — an absolute public URL where a reference is
-warranted, and a sibling route or schema published in the same spec. Every model under `blizzard/src/blizzard/wire` is
-held to this clause published or not, since any of them is one `responses=` from being public; `blizzard-mock/src` falls
-outside it, because its wire models mirror a schema they never export, so nothing there generates.
+warranted, and a sibling route or schema published in the same spec. Every model under `blizzard/src/winter_fleet/wire`
+is held to this clause published or not, since any of them is one `responses=` from being public; `blizzard-mock/src`
+falls outside it, because its wire models mirror a schema they never export, so nothing there generates.
 
 Editing one of these docstrings stales `openapi/` and the generated TypeScript client; landing the regenerated pair in
 the same change is `bzh:generated-client` in [`./frontend.md`](./frontend.md) — the same class of owed landing as a wire

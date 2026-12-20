@@ -6,9 +6,9 @@ the one door to the tables that belong to the host rather than to a runner; the 
 `winter-canon:/rule-shape.md` (`canon:rule-shape`).
 
 A runner store holds two kinds of table. A **runner-scoped** table, declared `info={"scope": "runner"}` in
-`blizzard/src/blizzard/runner/store/schema.py`, holds one runner's rows and carries `runner_id`, the hub-minted id its
-`runner_identity` row names. A **host-scoped** table holds facts belonging to the host rather than one runner, such as
-host settings and workspace records, and is not scoped by the bound runner. A host table about one runner, as
+`blizzard/src/winter_fleet/runner/store/schema.py`, holds one runner's rows and carries `runner_id`, the hub-minted id
+its `runner_identity` row names. A **host-scoped** table holds facts belonging to the host rather than one runner, such
+as host settings and workspace records, and is not scoped by the bound runner. A host table about one runner, as
 `host_ingests`, `runner_hub_tokens` and the two hosted tables are, names its `runner_id` explicitly in its own adapter.
 Each host table also declares how a runner transfer treats its rows (`info={"transfer": ...}`), which
 `blizzard/tests/unit/runner/store/test_schema_declarations.py` holds every host table to. How a table gains the key over
@@ -33,18 +33,18 @@ offline read verbs. The invariant checker reads across runners through the exemp
 binding. The store never learns its runner from its own rows, and registration never adopts an id. A connection never
 bound reads a runner-scoped table as empty and refuses a write with `RunnerUnbound`, so no writer lands an unowned row.
 A runner transfer, which copies one runner's rows from one store into another and deletes them from one store, is
-admitted: its adapter (`blizzard/src/blizzard/runner/store/internal/runner_transfer_store.py`) binds both stores'
+admitted: its adapter (`blizzard/src/winter_fleet/runner/store/internal/runner_transfer_store.py`) binds both stores'
 connections to the moving runner and builds every statement through them, iterating the schema's runner-scoped tables
 rather than a list of its own. How the binding survives a crash is
 [../crash-correctness/runner.md](../crash-correctness/runner.md#binding-at-the-hosted-runner)'s to record.
 
 **Detect.** The runner statement guard — a `before_execute` listener
-(`blizzard/src/blizzard/runner/store/runner_guard.py`) the test suite switches on in every tier and production leaves
-off — fails a select, update, or delete naming a runner-scoped table without a `runner_id` equality, and an insert into
-one whose values lack `runner_id`, raising `UnscopedRunnerStatement`. Raw SQL is never walked. Only statements marked
-runner-unscoped are exempt, and `bzh:host-stores-confined` confines the mark. A refusal is the finding, never something
-to switch off: a test outside `blizzard/tests/unit/runner/store/test_statement_guard.py` that borrows its
-`no_runner_guard` fixture or unsets `BLIZZARD_RUNNER_GUARD` is itself the violation.
+(`blizzard/src/winter_fleet/runner/store/runner_guard.py`) the test suite switches on in every tier and production
+leaves off — fails a select, update, or delete naming a runner-scoped table without a `runner_id` equality, and an
+insert into one whose values lack `runner_id`, raising `UnscopedRunnerStatement`. Raw SQL is never walked. Only
+statements marked runner-unscoped are exempt, and `bzh:host-stores-confined` confines the mark. A refusal is the
+finding, never something to switch off: a test outside `blizzard/tests/unit/runner/store/test_statement_guard.py` that
+borrows its `no_runner_guard` fixture or unsets `BLIZZARD_RUNNER_GUARD` is itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-runner-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard. `blizzard/tests/component/runner/store/test_isolation.py` proves
 that runner A's adapters read and change none of runner B's rows in one store. By eye: an adapter constructor typed
@@ -59,7 +59,7 @@ passing the wrong id reads another runner's leases.
 
 ## Host tables only through `HostStores` (`bzh:host-stores-confined`)
 
-**Rule.** A host-scoped table is reached only through `HostStores` (`blizzard/src/blizzard/runner/stores.py`), whose
+**Rule.** A host-scoped table is reached only through `HostStores` (`blizzard/src/winter_fleet/runner/stores.py`), whose
 members live in the `runner/store/internal/host_*.py` modules; no runner adapter names a host-scoped table, and no host
 adapter names a runner-scoped one. The member exempt from the runner statement guard is a closed list of one, in its own
 module:
@@ -79,7 +79,7 @@ answer.
 **Exception.** Three cross-kind writes are admitted. `record_external_usage_attempt` (`host_external_usage_store.py`)
 writes a usage sample, a host row, and its outbound report, a runner row, in one transaction. Its host statement is
 authored in that host module and its outbound row is built through the runner builders, so the outbound row is stamped
-like any other. `RunnerMove` (`blizzard/src/blizzard/runner/transfer/moving.py`) opens one offline read unit on the
+like any other. `RunnerMove` (`blizzard/src/winter_fleet/runner/transfer/moving.py`) opens one offline read unit on the
 source and one offline write unit on the destination. The bound transfer adapter and the source's `host_ingests` member
 read with the same source token. The adapter writes the moving runner's rows through the runner builders. Three host
 members share its destination token: `host_ingests` merges host rows by each table's declared treatment and records the
@@ -91,8 +91,8 @@ and hands it to each kind's own repositories (`bzh:unit-of-work`, [../repository
 
 **Scope.** The runner-unscoped mark itself — `RUNNER_UNSCOPED_OPTION`, or the `blizzard_runner_unscoped` string it
 stands for — appears only in `runner/store/scoped.py`, the guard, the exempt member's module, and runner migrations.
-`scoped.py` declares the mark. `blizzard/src/blizzard/runner/store/internal/invariants.py` reaches the store through the
-`runner_audit` member it is handed, never by spelling the mark.
+`scoped.py` declares the mark. `blizzard/src/winter_fleet/runner/store/internal/invariants.py` reaches the store through
+the `runner_audit` member it is handed, never by spelling the mark.
 
 **Detect.** The host-store check in `blizzard/tests/guards/test_layering.py` fails the unit tier on a runner adapter
 naming a host-scoped table, a host adapter naming a runner-scoped one outside the admitted cross-kind write, and the
@@ -112,5 +112,5 @@ runner's" leases — it is a standing cross-runner read outside the closed list.
 ## See also
 
 - [./tenancy.md](./tenancy.md) `bzh:tenant-scoped-store` — the hub's tenant seam; the runner guard and builders reuse
-  the same key-scoping core (`blizzard/src/blizzard/foundation/store/`), configured for `runner_id`.
+  the same key-scoping core (`blizzard/src/winter_fleet/foundation/store/`), configured for `runner_id`.
 - [../crash-correctness.md](../crash-correctness.md) `bzh:invariant-checker` — how invariant checks judge store state.

@@ -8,14 +8,15 @@ the [architecture guidance](./index.md).
 ## Rule
 
 Mark every data class — a class decorated `@dataclass` in any spelling, or one listing `NamedTuple` among its bases,
-nested and function-local classes included — under `blizzard/src/blizzard/` with exactly one role marker from
-`blizzard/src/blizzard/foundation/roles.py`: `@domain_model`, `@dto`, `@adapter_model`, or `@collaborator`. A class
+nested and function-local classes included — under `blizzard/src/winter_fleet/` with exactly one role marker from
+`blizzard/src/winter_fleet/foundation/roles.py`: `@domain_model`, `@dto`, `@adapter_model`, or `@collaborator`. A class
 whose shape already infers its role ([Inferred roles](#inferred-roles)) carries no marker, and the class then meets the
 constraint its role sets ([Roles](#roles)).
 
-- Import the marker by name (`from blizzard.foundation.roles import dto`) or through the module
-  (`from blizzard.foundation import roles`, then `@roles.dto`), at module top level. A marker the scan cannot trace to
-  `blizzard.foundation.roles`, or whose name the module rebinds later, does not count; nor does the call form `@dto()`.
+- Import the marker by name (`from winter_fleet.foundation.roles import dto`) or through the module
+  (`from winter_fleet.foundation import roles`, then `@roles.dto`), at module top level. A marker the scan cannot trace
+  to `winter_fleet.foundation.roles`, or whose name the module rebinds later, does not count; nor does the call form
+  `@dto()`.
 - Put the marker above `@dataclass`. The order is a convention, not a check.
 - Mark each class itself: a subclass of a marked class declares its own role, since a role never inherits.
 - Define a data class with a `class` statement. One built by a call — `NamedTuple(...)`, `namedtuple(...)`,
@@ -61,29 +62,30 @@ client — maps the DTOs it receives to domain models the same way.
 The packages where the app meets the outside. Each holds DTOs and the code that maps them; no domain model or adapter
 model lives here.
 
-| Package                             | Edge                                                                                                                 |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `blizzard/src/blizzard/wire/`       | The hub↔runner contract, the hub's HTTP responses, and the runner local-API bodies its CLI decodes — pydantic models |
-| `blizzard/src/blizzard/hub/api/`    | The hub's HTTP routes                                                                                                |
-| `blizzard/src/blizzard/hub/cli/`    | The hub's operator commands — their arguments and rendered output                                                    |
-| `blizzard/src/blizzard/runner/api/` | The runner's HTTP surface: the board, worker hooks, telemetry intake                                                 |
-| `blizzard/src/blizzard/runner/cli/` | The runner's operator commands                                                                                       |
-| `blizzard/src/blizzard/cli/`        | The top-level `blizzard` command                                                                                     |
+| Package                                 | Edge                                                                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `blizzard/src/winter_fleet/wire/`       | The hub↔runner contract, the hub's HTTP responses, and the runner local-API bodies its CLI decodes — pydantic models |
+| `blizzard/src/winter_fleet/hub/api/`    | The hub's HTTP routes                                                                                                |
+| `blizzard/src/winter_fleet/hub/cli/`    | The hub's operator commands — their arguments and rendered output                                                    |
+| `blizzard/src/winter_fleet/runner/api/` | The runner's HTTP surface: the board, worker hooks, telemetry intake                                                 |
+| `blizzard/src/winter_fleet/runner/cli/` | The runner's operator commands                                                                                       |
+| `blizzard/src/winter_fleet/cli/`        | The top-level `blizzard` command                                                                                     |
 
 A DTO is named only inside the boundary, by a composition root (`bzh:dependency-injection`), and by the adapters that
 send or receive the `wire/` contract itself:
 
-- `blizzard/src/blizzard/runner/hub/` — the runner's hub client, which maps the wire to the runner's domain models
-- `blizzard/src/blizzard/hub/events/broker.py` and `blizzard/src/blizzard/runner/events/broker.py` — the two daemons'
-  SSE brokers, which publish the wire's frame payloads
+- `blizzard/src/winter_fleet/runner/hub/` — the runner's hub client, which maps the wire to the runner's domain models
+- `blizzard/src/winter_fleet/hub/events/broker.py` and `blizzard/src/winter_fleet/runner/events/broker.py` — the two
+  daemons' SSE brokers, which publish the wire's frame payloads
 - `http_archived_transcript_repository.py` and `segment_projection.py` under
-  `blizzard/src/blizzard/runner/transcripts/internal/` — the runner's read-back of its own shipped transcript segments
+  `blizzard/src/winter_fleet/runner/transcripts/internal/` — the runner's read-back of its own shipped transcript
+  segments
 
 Any other module importing a `wire/` model is a violation ([Detect](#detect)). A format the boundary already validated
 on ingest — a transcript's turns — is rebuilt from the store into domain models, like any row. A JSON format a worker
 writes into an artifact and the hub stores raw — a garden delta — is parsed at the boundary behind a port the domain
-declares (`blizzard/src/blizzard/hub/domain/garden/formats.py`'s `IGardenFormats`, bound in
-`blizzard/src/blizzard/hub/api/garden_formats.py`).
+declares (`blizzard/src/winter_fleet/hub/domain/garden/formats.py`'s `IGardenFormats`, bound in
+`blizzard/src/winter_fleet/hub/api/garden_formats.py`).
 
 ### Shared facts
 
@@ -97,8 +99,8 @@ the fields and add a mapper on each side.
 - The model may carry the pydantic directives its parsing and schema need, such as `BeforeValidator` and
   `PlainValidator`.
 
-`blizzard/src/blizzard/foundation/fact_payloads.py` holds these models. The envelopes in
-`blizzard/src/blizzard/wire/facts.py` that carry them are DTOs.
+`blizzard/src/winter_fleet/foundation/fact_payloads.py` holds these models. The envelopes in
+`blizzard/src/winter_fleet/wire/facts.py` that carry them are DTOs.
 
 ### Domain model
 
@@ -139,7 +141,7 @@ The marker declares what the shape cannot show: a class whose fields are plain v
 `Tcp(host, port)`. A class whose fields do show it — one requiring a port, a clock, or a driver handle — infers
 orchestration instead and carries no marker.
 
-- **Work**: it declares, or inherits from a class under `blizzard/src/blizzard/`, a method or property other than a
+- **Work**: it declares, or inherits from a class under `blizzard/src/winter_fleet/`, a method or property other than a
   constructor; a methodless carrier is never a collaborator.
 - **Clocks**: a data class named as a clock (`…Clock`) whose shape infers no role is a `@collaborator`, never a
   `@domain_model` or a `@dto`.
@@ -148,15 +150,15 @@ orchestration instead and carries no marker.
 
 ## Inferred roles
 
-| Inferred role | The class's shape                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| port          | `Protocol` is among its bases                                                                                                  |
-| error         | A base is an exception class, or a name ending `Error`, `Exception`, or `Warning` that no module under `src/blizzard` declares |
-| enum          | A base is `Enum`, `IntEnum`, `StrEnum`, `Flag`, `IntFlag`, or `ReprEnum`                                                       |
-| pydantic      | A base is `BaseModel`, `RootModel`, or `BaseSettings` — a DTO by shape, held to the [app boundary](#app-boundary)              |
-| orchestration | A data class with a field annotated directly as a collaborator, under the guard below                                          |
+| Inferred role | The class's shape                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| port          | `Protocol` is among its bases                                                                                                      |
+| error         | A base is an exception class, or a name ending `Error`, `Exception`, or `Warning` that no module under `src/winter_fleet` declares |
+| enum          | A base is `Enum`, `IntEnum`, `StrEnum`, `Flag`, `IntFlag`, or `ReprEnum`                                                           |
+| pydantic      | A base is `BaseModel`, `RootModel`, or `BaseSettings` — a DTO by shape, held to the [app boundary](#app-boundary)                  |
+| orchestration | A data class with a field annotated directly as a collaborator, under the guard below                                              |
 
-- **Collaborator**: a port — an `I[A-Z]…` name that some Protocol under `blizzard/src/blizzard/` declares, so
+- **Collaborator**: a port — an `I[A-Z]…` name that some Protocol under `blizzard/src/winter_fleet/` declares, so
   `IPv4Network` is not one — or a clock, any name ending `Clock`; a driver handle imported from a package
   `bzh:domain-core` keeps out of a domain core; a class marked `@collaborator` or that itself infers orchestration; or a
   Protocol that exposes a collaborator through an attribute or property of its own or of a Protocol base — a runner
@@ -169,8 +171,8 @@ orchestration instead and carries no marker.
   not `init=False`), the class's own methods read it as `self.<field>`, or every field of the class is a collaborator. A
   defaulted port field no method reads exempts nothing.
 - **Name resolution**: a class name resolves to its declaration in the same module, else to the one in the module it is
-  imported from, else to every class of that name under `blizzard/src/blizzard/`. A base or field type confers a role
-  only if every candidate has it.
+  imported from, else to every class of that name under `blizzard/src/winter_fleet/`. A base or field type confers a
+  role only if every candidate has it.
 
 ## Detect
 
@@ -180,7 +182,7 @@ orchestration instead and carries no marker.
   only stores fields, or a data class built by a call.
 - A `@dto` or a pydantic model outside the [app boundary](#app-boundary), or a `@domain_model` or `@adapter_model`
   inside it.
-- A module outside the boundary, the wire adapters, and the composition roots importing from `blizzard.wire`.
+- A module outside the boundary, the wire adapters, and the composition roots importing from `winter_fleet.wire`.
 - A Protocol member naming an `@adapter_model`.
 - A `@domain_model` field mentioning a collaborator: a port, a clock, a driver handle, or a `@collaborator`, at any
   depth.
@@ -199,13 +201,13 @@ whether its methods are rules over its own data, or work that makes it a `@colla
 
 ## Do
 
-`blizzard/src/blizzard/hub/domain/garden/findings/trend.py::Trend` is what the trend service returns, so it is a
-`@domain_model`; the route maps it to `blizzard/src/blizzard/wire/garden_trend.py::TrendView`, the DTO the board reads.
-`blizzard/src/blizzard/hub/domain/garden/findings/model.py::FindingPage`, what `IReadFindingRepository.list_page`
-returns, is a `@domain_model` beside the `Finding`s it pages.
+`blizzard/src/winter_fleet/hub/domain/garden/findings/trend.py::Trend` is what the trend service returns, so it is a
+`@domain_model`; the route maps it to `blizzard/src/winter_fleet/wire/garden_trend.py::TrendView`, the DTO the board
+reads. `blizzard/src/winter_fleet/hub/domain/garden/findings/model.py::FindingPage`, what
+`IReadFindingRepository.list_page` returns, is a `@domain_model` beside the `Finding`s it pages.
 
-`blizzard/src/blizzard/hub/store/internal/graph_store.py::NodeRow` is the graph store's codec for a node row, and
-`blizzard/src/blizzard/runner/harness/opencode/shapes.py::OpenCodeRunEvent` is one line `opencode run --format json`
+`blizzard/src/winter_fleet/hub/store/internal/graph_store.py::NodeRow` is the graph store's codec for a node row, and
+`blizzard/src/winter_fleet/runner/harness/opencode/shapes.py::OpenCodeRunEvent` is one line `opencode run --format json`
 emits; each adapter maps its own to the domain models its port speaks, so both are `@adapter_model`s no Protocol names:
 
 ```python
@@ -216,8 +218,8 @@ class NodeRow:
     def of(self, row: Any, *, choices: list[Choice]) -> Node: ...
 ```
 
-`blizzard/src/blizzard/runner/listeners.py::Tcp` holds a host and a port and binds a listening socket, so it is a
-`@collaborator`; `blizzard/src/blizzard/foundation/invariants.py::QueryCheck` holds a SQLAlchemy `Connection`, so it
+`blizzard/src/winter_fleet/runner/listeners.py::Tcp` holds a host and a port and binds a listening socket, so it is a
+`@collaborator`; `blizzard/src/winter_fleet/foundation/invariants.py::QueryCheck` holds a SQLAlchemy `Connection`, so it
 infers orchestration and carries no marker.
 
 ## Don't

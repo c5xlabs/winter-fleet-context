@@ -15,7 +15,7 @@ narrowest one its job needs.
 `bzh:controller-read-only` keys on.
 
 **Scope.** A seam whose reads only project other concepts' own fact tables, with no mutation of its own, stays read-only
-rather than pairing with an empty write half: `blizzard/src/blizzard/hub/domain/chunk/ports/facts.py`'s
+rather than pairing with an empty write half: `blizzard/src/winter_fleet/hub/domain/chunk/ports/facts.py`'s
 `IReadChunkFactsRepository` has no write counterpart because `load_facts`/`load_all_facts` project the union of the
 other seams' own writes, and splitting that projection per concept would turn one bounded read into one per seam. A hub
 Protocol carries no tenant in its signatures: the tenant is the instance's, opened per tenant
@@ -25,7 +25,7 @@ cannot widen to another tenant either.
 **Detect.** One repository Protocol exposing both queries and mutations, or a read-path service holding a write-capable
 one.
 
-**Do.** `blizzard/src/blizzard/hub/domain/chunk/ports/record.py` pairs `IReadChunkRecordRepository` with
+**Do.** `blizzard/src/winter_fleet/hub/domain/chunk/ports/record.py` pairs `IReadChunkRecordRepository` with
 `IWriteChunkRecordRepository`, the write variant extending the read one; the composition root binds the write variant
 only where mutation is required.
 
@@ -52,8 +52,8 @@ delegated. `tests/guards/test_layering.py` fails the unit tier on `IWriteSession
 `foundation/operator_sessions/` (the Protocol's own package) and the composition roots — `login`/`logout` take the
 `SessionService` application service instead, never the raw seam.
 
-**Do.** `blizzard/src/blizzard/hub/api/queue.py` stays read-only over the store and delegates its writes to the queue
-domain services, which hold the write chunk repository.
+**Do.** `blizzard/src/winter_fleet/hub/api/queue.py` stays read-only over the store and delegates its writes to the
+queue domain services, which hold the write chunk repository.
 
 **Don't.** An API route that constructs a chunk and saves it through a write repository.
 
@@ -67,10 +67,10 @@ another's behavior. One transaction makes its participating reads and writes sha
 together.
 
 **Scope.** The hub's tenant-scoped seam is `IHubTransactions` and `Transaction` in
-`blizzard/src/blizzard/hub/domain/kernel/transactions.py`. The identity unit has its own seam in
-`blizzard/src/blizzard/hub/auth/identity_transaction.py`; its tenant participation is described in
+`blizzard/src/winter_fleet/hub/domain/kernel/transactions.py`. The identity unit has its own seam in
+`blizzard/src/winter_fleet/hub/auth/identity_transaction.py`; its tenant participation is described in
 [./crash-correctness/hub.md](./crash-correctness/hub.md). The runner store's seam is `IRunnerTransactions` and
-`IRunnerReadUnits` in `blizzard/src/blizzard/runner/transactions.py`, opening a `RunnerTransaction` or a read-only
+`IRunnerReadUnits` in `blizzard/src/winter_fleet/runner/transactions.py`, opening a `RunnerTransaction` or a read-only
 `RunnerReadTransaction` over the host's database; a write spanning runner repositories opens through
 `IRunnerTransactions.begin` as a hub write opens through `IHubTransactions.begin`. A single repository's self-contained
 write need not open a domain unit. The domain service opens a write unit, never the edge; an entity the edge resolved
@@ -83,8 +83,8 @@ unit makes no write, so no decision derived inside it commits; it is the cross-r
 connection. Review the transaction boundary and each participant; no general mechanical gate enforces this rule.
 
 **Do.** `DeleteService.delete` opens `IHubTransactions.begin` and coordinates chunk, dependency, and item repositories
-with the resulting token. On the runner, `TakeoverService` (`blizzard/src/blizzard/runner/lifecycle/takeover.py`) opens
-`IRunnerTransactions.begin` and hands the locked unit to the takeover record and the lease token repositories.
+with the resulting token. On the runner, `TakeoverService` (`blizzard/src/winter_fleet/runner/lifecycle/takeover.py`)
+opens `IRunnerTransactions.begin` and hands the locked unit to the takeover record and the lease token repositories.
 
 **Don't.** Make the item adapter delete a chunk and release another repository's dependencies to manufacture atomicity.
 
@@ -105,9 +105,9 @@ validates keeps its authority confined to that store, tenant, and lifetime. One 
 joined call on one method, where a twin method or a handle type duplicates it per lock shape.
 
 **Scope.** Connections and token resolution stay in the store layer; `connection_for` in
-`blizzard/src/blizzard/hub/store/transactions.py` validates the token and any required lock coverage, and
+`blizzard/src/winter_fleet/hub/store/transactions.py` validates the token and any required lock coverage, and
 `connection_in` beside it resolves the optional form. The runner store's `connection_for`, `connection_for_runner`, and
-`connection_in` (`blizzard/src/blizzard/runner/store/internal/transactions.py`) do the same for a runner unit. A
+`connection_in` (`blizzard/src/winter_fleet/runner/store/internal/transactions.py`) do the same for a runner unit. A
 chunk-locked decision opens its unit with `IHubTransactions.begin` and `lock_chunks` (or `lock_set`) directly, and hands
 the unit's `transaction` to every participant.
 
@@ -118,8 +118,9 @@ unit tier on a removed handle type named under `runner/`, a `*_locked` function 
 method on a runner Protocol; elsewhere, review the adapter and callers.
 
 **Do.** `ChunkQuestionsStore.record_answer_delivered` joins a supplied transaction or opens its own scoped write when
-called alone. `IWriteChunkRecordRepository.record_deleted` (`blizzard/src/blizzard/hub/domain/chunk/ports/record.py`)
-takes `transaction: LockedTransaction` with no default: a delete is correct only under its chunk's lock.
+called alone. `IWriteChunkRecordRepository.record_deleted`
+(`blizzard/src/winter_fleet/hub/domain/chunk/ports/record.py`) takes `transaction: LockedTransaction` with no default: a
+delete is correct only under its chunk's lock.
 
 **Don't.** Call a standalone committing repository method from inside a unit expecting rollback to undo it, or add
 `withdraw_open_locked(handle, …)` beside `withdraw_open` to join a locked decision.
@@ -135,7 +136,7 @@ lock set; pass the resulting locked token to its participants.
 lets adapters verify authority over each resource they mutate.
 
 **Scope.** On the hub, `lock_chunks`, `lock_keys`, and `lock_set` graduate the unit; the store sorts chunk ids and then
-namespace-key pairs. On the runner, `RunnerTransaction.lock_set` (`blizzard/src/blizzard/runner/transactions.py`)
+namespace-key pairs. On the runner, `RunnerTransaction.lock_set` (`blizzard/src/winter_fleet/runner/transactions.py`)
 graduates it, taking its keys by rank then key and then its leases sorted. The original token is superseded, and a
 graduated token cannot acquire further locks. The scoped tenant opener precedes graduation; lock ordering is owned by
 [./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md) `bzh:store-exclusive-write`.
@@ -192,7 +193,7 @@ of the domain's atomic operation.
 or a store write method. `blizzard/contracts/ast-grep/rules/publish-after-commit.yml` flags a broker call or import in
 the store; a publish inside a domain unit's `with … begin()` block is judged at review.
 
-**Do.** `delete_chunk` (`blizzard/src/blizzard/hub/api/chunks.py`) publishes the `deleted` frame from the fact id
+**Do.** `delete_chunk` (`blizzard/src/winter_fleet/hub/api/chunks.py`) publishes the `deleted` frame from the fact id
 `DeleteService.delete` returns, after its unit has committed.
 
 **Don't.** Publish `chunk.deleted` from inside `DeleteService.delete`'s unit before the withdrawals run — a failed
@@ -213,13 +214,13 @@ after the snapshot opens, outside it, can see a row the snapshot cannot, and the
 decision never saw.
 
 **Scope.** The form is per Protocol: `IReadTraceSteps.snapshot` and `IReadStepCorpus.snapshot`
-(`blizzard/src/blizzard/hub/domain/observability/tracing/repository.py`) yield the same reads pinned to one
-`HubStoreConnections.read_transaction` (`blizzard/src/blizzard/hub/store/errors.py`), and a snapshot of a snapshot is
-the same transaction. That per-Protocol form cannot span repositories: a read through another seam runs on its own
+(`blizzard/src/winter_fleet/hub/domain/observability/tracing/repository.py`) yield the same reads pinned to one
+`HubStoreConnections.read_transaction` (`blizzard/src/winter_fleet/hub/store/errors.py`), and a snapshot of a snapshot
+is the same transaction. That per-Protocol form cannot span repositories: a read through another seam runs on its own
 connection even inside the block, so the pass orders that read before the snapshot opens. The cross-repository form is a
-read-only unit, `IHubReadUnits.read` (`blizzard/src/blizzard/hub/domain/kernel/transactions.py`), whose token each
+read-only unit, `IHubReadUnits.read` (`blizzard/src/winter_fleet/hub/domain/kernel/transactions.py`), whose token each
 repository's read joins through `transaction=` (`bzh:transaction-participation`), which `ChunkDetailLoader`
-(`blizzard/src/blizzard/hub/api/chunk_detail.py`) opens for a request. A read that only labels or looks up what the
+(`blizzard/src/winter_fleet/hub/api/chunk_detail.py`) opens for a request. A read that only labels or looks up what the
 snapshot's rows already decide — graphs, runner names, project and work-source labels, a tenant's name — may sit outside
 it. A single-statement read is already one moment, and a write decision is governed by `bzh:write-reestablishes-read`
 ([./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)), not here.
@@ -230,10 +231,10 @@ corpus read on a bare connection. `blizzard/tests/component/hub/store/internal/t
 `blizzard/tests/component/hub/domain/observability/egress/test_sweep.py` commit a fact between two of a pass's reads and
 fail on a straddled read; a new pass is judged at review.
 
-**Do.** `EgressSweep._steps_pass` (`blizzard/src/blizzard/hub/domain/observability/egress/sweep.py`) reads the usage
+**Do.** `EgressSweep._steps_pass` (`blizzard/src/winter_fleet/hub/domain/observability/egress/sweep.py`) reads the usage
 page through `IReadEgress`, then opens `IReadTraceSteps.snapshot` and reads the window and the late chunks' facts inside
-it; `read_window` (`blizzard/src/blizzard/hub/domain/observability/tracing/window.py`) reads its candidates and their
-facts in one snapshot.
+it; `read_window` (`blizzard/src/winter_fleet/hub/domain/observability/tracing/window.py`) reads its candidates and
+their facts in one snapshot.
 
 **Don't.** Open the snapshot for the window, then read the usage page through `IReadEgress` before the late chunks'
 facts: a late usage row committed between the two is read, and the usage cursor passes it, while the facts the step is
@@ -300,10 +301,10 @@ from an id it was passed. `bzh:domain-takes-objects` is tooled by `blizzard:stru
 `blizzard/tests/guards/test_layering.py` holds those globs equal to the runner layer table, so a new node is in scope
 with no edit to the rule.
 
-**Do.** `blizzard/src/blizzard/hub/domain/operations/complete.py` declares `complete(self, chunk: Chunk, *, by: str)`;
-the controller resolves that chunk through a read repository first. Where no aggregate exists,
-`blizzard/src/blizzard/runner/api/chunk_scope.py` mints the typed scope instead — `TakeoverService.open` takes a
-`TakeoverOpenScope` resolved there, never a bare `chunk_id`.
+**Do.** `blizzard/src/winter_fleet/hub/domain/operations/complete.py` declares
+`complete(self, chunk: Chunk, *, by: str)`; the controller resolves that chunk through a read repository first. Where no
+aggregate exists, `blizzard/src/winter_fleet/runner/api/chunk_scope.py` mints the typed scope instead —
+`TakeoverService.open` takes a `TakeoverOpenScope` resolved there, never a bare `chunk_id`.
 
 **Don't.** `advance(chunk_id: str)`, loading the chunk inside the domain.
 
@@ -313,5 +314,5 @@ Each is a site a rule above names as a violation, standing until a change brings
 
 - **Hub read routes take their reads outside a snapshot** (`bzh:pass-reads-one-snapshot`). `ChunkDetailLoader` is the
   only caller of `IHubReadUnits.read`, so no other read-only hub route opens a read unit: `list_chunks`
-  (`blizzard/src/blizzard/hub/api/chunks.py`), which serves the board list, reads its page of chunks and then their
+  (`blizzard/src/winter_fleet/hub/api/chunks.py`), which serves the board list, reads its page of chunks and then their
   facts through separate repository calls.

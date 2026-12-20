@@ -13,7 +13,7 @@ daemon may depend on backend-specific behavior — in syntax or in result determ
 the result's row order — an index into it, a newest or oldest read — carries an explicit total `order_by` on the query
 itself; an unordered select is not made portable by passing on both backends. A runner outbox row's `seq` comes from the
 runner's durable counter in `outbox_counters`, never from the backend's key generation: `insert_outbox_rows`
-(`src/blizzard/runner/store/internal/base.py`), with `insert_outbox_row` its one-row wrapper, is the one place that
+(`src/winter_fleet/runner/store/internal/base.py`), with `insert_outbox_row` its one-row wrapper, is the one place that
 inserts into `outbound_buffer` or `transcript_outbound_buffer`, advancing the counter once by the rows' count in their
 transaction.
 
@@ -26,11 +26,11 @@ contract exposes the gap.
 
 **Exception.**
 
-- **The engine factory.** `src/blizzard/foundation/store/engine.py` is the one place allowed to branch on the configured
-  backend for driver and connection-level settings — never for query semantics; it owns those settings' values, and no
-  store, domain, or migration code may name or hardcode one. A write path may still rely on the serialization guarantee
-  those settings preserve rather than fail outright on contention: sqlite's single-writer lock, which the
-  WAL/`busy_timeout` pair the factory sets preserves rather than removes, is what `lock_chunk_row`
+- **The engine factory.** `src/winter_fleet/foundation/store/engine.py` is the one place allowed to branch on the
+  configured backend for driver and connection-level settings — never for query semantics; it owns those settings'
+  values, and no store, domain, or migration code may name or hardcode one. A write path may still rely on the
+  serialization guarantee those settings preserve rather than fail outright on contention: sqlite's single-writer lock,
+  which the WAL/`busy_timeout` pair the factory sets preserves rather than removes, is what `lock_chunk_row`
   (`hub/store/internal/chunk_rows.py`, `bzh:store-exclusive-write`) already serializes concurrent callers on — a row
   lock on a row already known to exist, portable across both backends, only its sqlite implementation running through
   the factory.
@@ -80,8 +80,9 @@ inside this rule while making instants UTC-aware.
   touches one. Putting a required key on a table that already holds rows follows `bzh:keyed-table-migration`.
 - A new or changed `downgrade()` guards each drop on re-entry, as an upgrade does: it skips a table or column already
   gone and removes a stale SQLite batch copy first.
-- `blizzard hub init <dir>` creates and migrates the runtime environment and is idempotent; `blizzard hub migrate`
-  applies pending revisions and `migrate --down <rev>` reverses; the same verbs exist under `blizzard runner`.
+- `winter-fleet hub init <dir>` creates and migrates the runtime environment and is idempotent;
+  `winter-fleet hub migrate` applies pending revisions and `migrate --down <rev>` reverses; the same verbs exist under
+  `winter-fleet runner`.
 
 **Why.** Failing loud beats a daemon silently rewriting a schema out from under running data; manual CLI-driven
 migration keeps schema change an explicit, reviewable, reversible step.
@@ -91,7 +92,8 @@ stub; a new or changed `downgrade()` that drops a table or column without first 
 a table without first removing a stale copy; a single migration tree spanning both stores; dialect-specific migration
 SQL.
 
-**Do.** The hub's startup guard, `Migrations.check_current` in `src/blizzard/hub/runtime.py` (the runner has its twin):
+**Do.** The hub's startup guard, `Migrations.check_current` in `src/winter_fleet/hub/runtime.py` (the runner has its
+twin):
 
 ```python
 def check_current(self) -> None:
@@ -247,7 +249,7 @@ passage stands only as long as that revision does, as a `gaps.md` entry its fold
 
 - A `YYYYMMDD_HHMM_` revision stem anywhere outside the exemplars tree — `grep -rnE '[0-9]{8}_[0-9]{4}_[a-z]'` over the
   markdown, ignoring hits under a `blizzard/exemplars/` path or in `exemplars/index.md`'s rows.
-- A path into `src/blizzard/{hub,runner}/store/migrations/versions/` or `.../migrations/tests/` that names a file.
+- A path into `src/winter_fleet/{hub,runner}/store/migrations/versions/` or `.../migrations/tests/` that names a file.
 - A revision named by its slug — *"the `flows` revision"* — or a method step whose `--down` target is a literal id
   rather than a role such as *"the revision's parent"* or `base`.
 

@@ -172,7 +172,7 @@ expectation owes nothing, and neither does a refactor that moves behavior withou
 **Detect.** A `blizzard` hunk that reads a new literal key an author writes, resolves an omitted value against a
 configured or constant default, or raises a parse rejection or appends a validator error or warning at mint, while the
 home the Rule names states nothing of it — neither already, nor in a companion `blizzard-context` hunk of the same
-change. The common tells sit under `blizzard/src/blizzard/hub/domain/` and the runner's concept packages
+change. The common tells sit under `blizzard/src/winter_fleet/hub/domain/` and the runner's concept packages
 (`runner/lifecycle/`, `runner/leases/`, …), but the trigger is the author-facing surface wherever it is parsed or
 resolved, not those trees. The question to ask of the hunk: could a graph author, reading only
 `blizzard-context:/domain/` and the standards it delegates to, predict what it does?

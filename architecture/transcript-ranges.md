@@ -15,7 +15,7 @@ worker's range into judge turns.
 
 ## Boundary storage
 
-`invocation_boundaries` (`blizzard/src/blizzard/runner/store/schema.py`) holds an invocation's true start:
+`invocation_boundaries` (`blizzard/src/winter_fleet/runner/store/schema.py`) holds an invocation's true start:
 `start_position`, `start_unreadable`, and `opened_at` are written once and never updated. A judge park or
 overload-backoff resume reuses the standing judge marker for its fresh elicitation, so each such move is an append-only
 fact in `invocation_boundary_advances` (`InvocationBoundaryStore.record_boundary_advance`) rather than a rewrite.

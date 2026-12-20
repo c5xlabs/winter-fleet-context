@@ -44,8 +44,8 @@ The tier's other named coverage:
   is dropped and reported as a `command-failed` the worker can act on — reported deliberately, since a silent drop lets
   a chunk reach `done` having delivered nothing.
 - `tests/unit/hub/graphs/test_packaged_prompts_attach.py` — in every packaged graph
-  (`src/blizzard/hub/graphs/*/graph.yaml`), a runner node declaring `produces:` must have its inlined prompt name the
-  kind-appropriate verb — `winter runner artifact create --name <that-exact-name>` for an `asset` entry,
+  (`src/winter_fleet/hub/graphs/*/graph.yaml`), a runner node declaring `produces:` must have its inlined prompt name
+  the kind-appropriate verb — `winter runner artifact create --name <that-exact-name>` for an `asset` entry,
   `winter runner artifact commit` for a `git_commit` entry — and no packaged prompt may name the deprecated
   `winter runner attach` alias. A prompt is opaque prose to the parser, so a dropped or mistyped instruction fails no
   graph-load or validation test.
@@ -64,7 +64,7 @@ The tier's other named coverage:
 change to this row names the paths beside the id.
 
 Choose the paths from what the change touches. The test tree mirrors the source tree (`bzh:mirrored-test-layout`), so
-`src/blizzard/hub/egress/` is covered by `tests/unit/hub/egress/`. Add the test files that import a changed module,
+`src/winter_fleet/hub/egress/` is covered by `tests/unit/hub/egress/`. Add the test files that import a changed module,
 found with `grep -rl '<module>' tests/unit/`, and `tests/guards/` when the change adds or moves a file, a config key, a
 CLI command, or a workflow, since the sweep guards there read the whole tree. The marker follows the folder, so
 `-m unit` selects every test under `tests/unit/` and `tests/guards/`. One package's unit tests finish in under a minute

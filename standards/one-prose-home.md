@@ -24,14 +24,14 @@ front of them, and a published surface takes the public-URL form regardless of t
 
 | Target            | Form                                                                                                                   | Example                                                                                                                            |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Same repo         | Repo-root-relative path — never a short form dropping the `src/...` prefix                                             | `src/blizzard/wire/chunk.py`                                                                                                       |
+| Same repo         | Repo-root-relative path — never a short form dropping the `src/...` prefix                                             | `src/winter_fleet/wire/chunk.py`                                                                                                   |
 | Pinning test      | pytest node id, `tests/<file>.py::<test>` — `blizzard:pointer-check` resolves the file half                            | `tests/unit/hub/domain/execution/auth/test_route.py::test_a_rekeyed_token_supersedes_the_prior_one`                                |
-| Another repo      | Repo-name-qualified path                                                                                               | `blizzard/src/blizzard/wire/chunk.py`, `blizzard-mock/src/...`                                                                     |
+| Another repo      | Repo-name-qualified path                                                                                               | `blizzard/src/winter_fleet/wire/chunk.py`, `blizzard-mock/src/...`                                                                 |
 | Harness doc       | Harness path, section named as `§Section` from the heading text — never the `#anchor` slug                             | `blizzard-context:/domain/humans/escalation.md` §The commands an escalation carries                                                |
 | Published surface | Markdown link whose text names the repo and file; URL to the owning file, section-anchored where the fact lives in one | [`blizzard-context/verification/blizzard.md`](https://github.com/paul-gross/blizzard-context/blob/master/verification/blizzard.md) |
 
 A human-read pointer may name a code symbol with its enclosing class for clarity —
-`src/blizzard/hub/domain/execution/claim.py`'s `ClaimService.rekey`.
+`src/winter_fleet/hub/domain/execution/claim.py`'s `ClaimService.rekey`.
 
 The harness form is in-tree only, resolving through the winter-generated path-notation block the workspace instruction
 file imports. A published surface is text rendered to a reader with no source tree at all — Click/argparse `--help`
@@ -94,7 +94,7 @@ Excludes generated output:
 - `blizzard/web/projects/fleet/src/lib/api/`
 - `blizzard/tests/harness/client/wire/`
 - `blizzard/tests/.run/`
-- `blizzard/src/blizzard/static/`
+- `blizzard/src/winter_fleet/static/`
 
 A fact's home may live outside every bound tree — a domain concept's home, `blizzard-context:/domain/`, is none of them;
 the pointer obligation binds only inside them.

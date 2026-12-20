@@ -43,7 +43,7 @@ and G.
 
 Check I compares the Cause column of the first table under `## Why it escalated` in
 `domain/humans/escalation.md` against the string-literal members of class `EscalationCause`
-in blizzard's `src/blizzard/foundation/escalation_causes.py`, read with `ast.parse` and
+in blizzard's `src/winter_fleet/foundation/escalation_causes.py`, read with `ast.parse` and
 never imported: the same set of causes on both sides. Input the comparison cannot use with
 the checkout present — a missing doc, section, table, or Cause column; a Cause cell that is
 not exactly one backticked value; a missing or unparsable enum file or a missing class; a
@@ -127,7 +127,7 @@ Declared limitations (stated here rather than discovered later):
 - A count stated in a heading is never matched. `_prose_units` ends a unit at a
   heading and does not emit the heading itself, so `## Three checks, in order`
   is invisible to every entry — a live instance sits in the swept set at
-  `blizzard/src/blizzard/hub/graphs/default/prompts/triage.md`. Headings are
+  `blizzard/src/winter_fleet/hub/graphs/default/prompts/triage.md`. Headings are
   where a registry's size is most tempting to state, so read a green run with
   that in mind.
 - A count is matched within one prose unit — contiguous prose lines joined, per
@@ -1853,7 +1853,7 @@ def check_H(repo_root: Path, checkouts: dict[str, Path]) -> list[Finding]:
 ESCALATION_DOC = "domain/humans/escalation.md"
 ESCALATION_SECTION = "## Why it escalated"
 ESCALATION_COLUMN = "Cause"
-ESCALATION_ENUM_PY = "src/blizzard/foundation/escalation_causes.py"
+ESCALATION_ENUM_PY = "src/winter_fleet/foundation/escalation_causes.py"
 ESCALATION_ENUM_CLASS = "EscalationCause"
 
 
@@ -2054,7 +2054,7 @@ SWEPT_CHECKOUT_GLOBS = {
 # is not a copy to dispose of.
 SWEPT_EXCLUDED_PREFIXES = {
     "blizzard": (
-        ("src", "blizzard", "static"),
+        ("src", "winter_fleet", "static"),
         ("web", "projects", "fleet", "src", "lib", "api"),
         ("tests", "harness", "client", "wire"),
         ("tests", ".run"),

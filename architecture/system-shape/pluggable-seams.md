@@ -59,7 +59,7 @@ flat in `internal/`.
 **Do.** The runner depends on `IWorkspaceProvider` and `IHarnessAdapter`; production selects winter or the built-in
 basic workspace provider by configuration, and every enabled harness the catalog declares (Claude Code, OpenCode), while
 tests bind the blizzard-mock fleet. The hub reaches its external systems through `IWorkSource` and its capability family
-and `IOAuthProvider`. `blizzard/src/blizzard/runner/harness/wiring.py` is the one module naming the harness adapter
+and `IOAuthProvider`. `blizzard/src/winter_fleet/runner/harness/wiring.py` is the one module naming the harness adapter
 packages; the harness core reaches them only through `IHarnessDeclaration` and `HarnessSection`.
 
 **Don't.** A FILL step that shells out to the `claude` binary directly — the loop can no longer be exercised against the

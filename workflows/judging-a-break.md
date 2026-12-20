@@ -1,6 +1,6 @@
 # Judging whether a change breaks a supported release (`bzh:judging-a-break`)
 
-**Rule.** Told to judge whether a change breaks a supported release, run `uv run blizzard-compat --json` in the
+**Rule.** Told to judge whether a change breaks a supported release, run `uv run winter-fleet-compat --json` in the
 `blizzard` worktree on the change and decide each finding in this order. The rules applied are
 `bzh:released-surface-additive`
 ([../architecture/system-shape/released-surfaces.md](../architecture/system-shape/released-surfaces.md)) and
@@ -13,8 +13,8 @@ whether the surface can stay, which no tool decides.
 ## Steps
 
 1. **Is the finding real?** Regenerate the contract documents (`mise run export-openapi`, `mise run export-contracts`,
-   and `uv run python -m blizzard.tools.cli_surface` for the CLI; the SSE goldens are authored by hand) and run again. A
-   finding that disappears was a document the change forgot to regenerate.
+   and `uv run python -m winter_fleet.tools.cli_surface` for the CLI; the SSE goldens are authored by hand) and run
+   again. A finding that disappears was a document the change forgot to regenerate.
 2. **Can the old surface stay beside its replacement?** That is always preferred, and it makes the finding additive.
 3. **If not, does the window admit the break now?** `blizzard:compat` owns the admission
    ([../verification/blizzard/commands/packaging.md](../verification/blizzard/commands/packaging.md#blizzardcompat)),

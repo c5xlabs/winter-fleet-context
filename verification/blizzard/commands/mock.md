@@ -23,9 +23,9 @@ mock-hub response model to the hub schema it mirrors and diffs field sets agains
 model must be mapped or explicitly declared unschemaed — `RouteClaimConflict` is the one unschemaed entry. The guard
 separately maps the transcript lane's request-body mirrors in `mock_hub.api.deps`, which are invisible to the
 response-model sweep. It also diffs the batched `/events` fact vocabulary against
-`blizzard/src/blizzard/foundation/fact_kinds.py`'s constants — a kind the mock never learned fails here, not silently at
-runtime — and sweeps the mirror service entry points for two adjacent same-typed positional parameters, which transpose
-silently.
+`blizzard/src/winter_fleet/foundation/fact_kinds.py`'s constants — a kind the mock never learned fails here, not
+silently at runtime — and sweeps the mirror service entry points for two adjacent same-typed positional parameters,
+which transpose silently.
 
 The fixture contract guard (`tests/test_fixture_contract.py`), also marked `needs_blizzard`, compares the fixture
 vocabularies and event severity mapping with the sibling's authoritative symbols. It covers the existing seed statuses

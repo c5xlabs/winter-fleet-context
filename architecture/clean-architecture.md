@@ -5,8 +5,8 @@ skeleton `winter-canon:/rule-shape.md` owns (`canon:rule-shape`), with its `bzh:
 
 When the behavior you are placing touches persistence or a controller, read
 [`./repository-access.md`](./repository-access.md): it owns which repository each layer holds and what a domain call
-takes. When a module under `blizzard/src/blizzard/hub/domain/` needs another concept package's types or data, the table
-in `bzh:domain-package-layers` below decides whether it may import that package or the code must move.
+takes. When a module under `blizzard/src/winter_fleet/hub/domain/` needs another concept package's types or data, the
+table in `bzh:domain-package-layers` below decides whether it may import that package or the code must move.
 
 When you add a runner loop step or give one something new to read, `bzh:narrow-seams` below owns the step's own context
 Protocol.
@@ -15,8 +15,8 @@ Protocol.
 
 **Rule.** Business rules live in a domain layer that depends on nothing outward — no FastAPI, SQLAlchemy, click, httpx2,
 dishka, filesystem, or network — with frameworks, stores, and transports outside it, depending inward. The registry
-interface (`blizzard.foundation.registry.interface`) is not a framework: an area's `wiring.py`, under `hub/domain/` or
-in a runner concept package, imports it to declare the area's ports and services, and never dishka itself.
+interface (`winter_fleet.foundation.registry.interface`) is not a framework: an area's `wiring.py`, under `hub/domain/`
+or in a runner concept package, imports it to declare the area's ports and services, and never dishka itself.
 `runner/hosting/`, which runs the host's runners, may also hold the registry's `OwnedChild` Protocol, to store and close
 a runner's child; it never reads the child's `.resolver`, and takes nothing else of the registry outside its
 `wiring.py`.
@@ -49,17 +49,18 @@ in `blizzard/contracts/ast-grep/rules/runner-domain-core-disk-calls.yml` fails a
 or `unlink` with any; it reads the call's shape only, with no typing, so a zero-argument call of one of those names on a
 non-Path receiver is matched too. It does not see any other pathlib method (`open`, `stat`, `rename`, `touch`,
 `read_bytes`, `write_bytes`, …), builtin `open`, or a call through a stored bound method — it narrows disk I/O in the
-domain core, it does not prove its absence. The layer gate already keeps every such module off `blizzard.runner.store`
-and `blizzard.runner.api`, which no row lists. The same layer walker fails a `hub/domain/` module importing
-`blizzard.hub.config` or `blizzard.hub.delivery`, in any import form.
+domain core, it does not prove its absence. The layer gate already keeps every such module off
+`winter_fleet.runner.store` and `winter_fleet.runner.api`, which no row lists. The same layer walker fails a
+`hub/domain/` module importing `winter_fleet.hub.config` or `winter_fleet.hub.delivery`, in any import form.
 
-**Do.** `blizzard/src/blizzard/hub/domain/` and the runner's concept packages (`runner/leases/`, `runner/lifecycle/`,
-`runner/tracing/`, …) import no web, ORM, or CLI package; `hub/api/`, `hub/store/`, `runner/api/`, and `runner/store/`
-depend on them, never the reverse. The hub-JWKS seam `IJwksCache` sits in `runner/auth/jwks_cache.py`; its httpx2
-binding sits in `runner/auth/internal/http_jwks_cache.py`, built only in the app composition root. The runner's FastAPI
-federation router lives at `runner/api/federation.py`, not under `runner/auth/`. A config value the hub domain reads is
-a domain-owned type the config edge builds (`hub/config.py` parses and renders; the domain holds the value). A domain
-service types a delivery collaborator by a domain Protocol, as `ApplyService` does with `IHubStepWake`.
+**Do.** `blizzard/src/winter_fleet/hub/domain/` and the runner's concept packages (`runner/leases/`,
+`runner/lifecycle/`, `runner/tracing/`, …) import no web, ORM, or CLI package; `hub/api/`, `hub/store/`, `runner/api/`,
+and `runner/store/` depend on them, never the reverse. The hub-JWKS seam `IJwksCache` sits in
+`runner/auth/jwks_cache.py`; its httpx2 binding sits in `runner/auth/internal/http_jwks_cache.py`, built only in the app
+composition root. The runner's FastAPI federation router lives at `runner/api/federation.py`, not under `runner/auth/`.
+A config value the hub domain reads is a domain-owned type the config edge builds (`hub/config.py` parses and renders;
+the domain holds the value). A domain service types a delivery collaborator by a domain Protocol, as `ApplyService` does
+with `IHubStepWake`.
 
 **Don't.** A domain function that opens a SQLAlchemy session or reads a request object.
 
@@ -137,9 +138,9 @@ the store, forge, harness, or workspace adapter satisfies it.
 **Detect.** A domain service importing a concrete adapter, or a Protocol defined in the adapter package and imported
 inward.
 
-**Do.** `blizzard/src/blizzard/hub/domain/chunk/ports/` declares per-concept read/write Protocol pairs (for example
+**Do.** `blizzard/src/winter_fleet/hub/domain/chunk/ports/` declares per-concept read/write Protocol pairs (for example
 `IReadChunkRecordRepository` and `IWriteChunkRecordRepository`) alongside read-only seams such as `facts`;
-`ChunkRecordStore` in `blizzard/src/blizzard/hub/store/internal/chunk_record_store.py` implements that pair
+`ChunkRecordStore` in `blizzard/src/winter_fleet/hub/store/internal/chunk_record_store.py` implements that pair
 structurally, one adapter per seam, and the domain never imports any of them.
 
 **Don't.** A domain module that imports `ChunkRecordStore` directly.
@@ -180,8 +181,8 @@ patching module globals.
 **Scope.** The injected clock (`bzh:injected-clock`) is a member of this rule, not an exception to it. The CLI-root half
 reaches a helper a command's own root calls into rather than repeating, provided the root passes in whatever varies, and
 it is wider than the mechanical roster: `tests/guards/test_layering.py::_COMPOSITION_ROOTS` stays the narrower set of
-modules that may import `internal/` (`bzh:internal-visibility`) or `blizzard.runner.composition` — `cli/command_root.py`
-among them — and a CLI module outside it is not a violation.
+modules that may import `internal/` (`bzh:internal-visibility`) or `winter_fleet.runner.composition` —
+`cli/command_root.py` among them — and a CLI module outside it is not a violation.
 
 **Detect.** A service instantiating a store, client, clock, or subprocess runner in its own body, or a module-level
 singleton read directly. `tests/guards/test_recorded_graph_guards.py` runs every check in
@@ -194,9 +195,9 @@ each hub shape, each host shape, the host of one, and each selected command grap
   retired bag or locator, a lifecycle owner, or a store bundle outside the loop driver's providers.
 - **Parameter classification.** Every parameter is a registered or context key, or its type stands in the guard's
   classification table under its class above.
-- **Unregistered owned construction.** No module under `blizzard/src/blizzard/` hand-builds a class a graph owns outside
-  that class's own provider or the wiring that registers it. A class registered under a generic key, as `HostRunnerSet`
-  is, counts as owned, and a subscripted construction of it is judged like a plain one.
+- **Unregistered owned construction.** No module under `blizzard/src/winter_fleet/` hand-builds a class a graph owns
+  outside that class's own provider or the wiring that registers it. A class registered under a generic key, as
+  `HostRunnerSet` is, counts as owned, and a subscripted construction of it is judged like a plain one.
 - **One adapter instance per port family.** No concrete adapter is the source of two owned registrations in one graph.
 - **Root registration.** No root in `PROCESS_ROOTS` but the edge registrar calls a registration verb.
 - **Edge-provider admission.** The edge registrar registers only a provider that takes an edge input or joins two areas,
@@ -231,25 +232,25 @@ wiring, or a store, composition or guard module its path does not need.
 
 `tests/guards/test_layering.py` fails the unit tier on any of:
 
-- `blizzard.runner.composition` imported, in any form, outside the composition roots — fail-closed, with no per-name
+- `winter_fleet.runner.composition` imported, in any form, outside the composition roots — fail-closed, with no per-name
   exemption.
 - A `hub/` or `runner/` module — outside its own connections seam — acquiring `self._engine` instead of taking the
   injected `HubStoreConnections` / `RunnerStoreConnections` (`bzh:dependency-inversion`'s exemplar).
-- `runner_store_bundle`, `build_production_harnesses`, or `HarnessHealthCache` called under `blizzard/src/blizzard/`
+- `runner_store_bundle`, `build_production_harnesses`, or `HarnessHealthCache` called under `blizzard/src/winter_fleet/`
   outside `runner/composition.py`, `runner/host_root.py` and a runner area's `wiring.py`; or a concrete runner-store
   adapter named outside `runner/host_root.py` and its own package's `wiring.py`.
 - A hub store acquisition inside a registered provider or any wiring module, or outside `hub/cli/local_root.py` for an
   offline hub verb; `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
 - An engine opened anywhere under `runner/cli/` or in `runner/runtime.py`: those read the store through a command root's
   registered stores.
-- A module under `runner/hosting/`, or `runner/host_seeding.py`, importing `click` or `blizzard.runner.cli`.
+- A module under `runner/hosting/`, or `runner/host_seeding.py`, importing `click` or `winter_fleet.runner.cli`.
 - A module anywhere under `runner/api/`, subpackages included, other than `runner/api/wiring.py` reading `app.state`;
   under `hub/api/`, any module other than `hub/api/resolution.py` reading it; or a `runner/` module naming
   `HubProxy.of`.
 
 The ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the boundary in source (`blizzard:structural-gate`):
 
-- `retired-locators` fails, anywhere under `blizzard/src/blizzard/`, naming a hub services bag, `RunnerWiring`,
+- `retired-locators` fails, anywhere under `blizzard/src/winter_fleet/`, naming a hub services bag, `RunnerWiring`,
   `HostedServices` or the retired registration class, and any `seams` attribute read.
 - `registry-child-open-confined` fails `$X.open_child(...)` outside `foundation/registry/` and its unit tests: a child
   scope opens only through the registry's `open_child`.
@@ -392,8 +393,8 @@ loop step, or giving a step something new to read — a probe, a config value, a
    step modules. Combining a new check's result with existing ones is step logic too: the phase makes one call into a
    step module and branches on that one result.
 2. Add the member to that module's context Protocol and to `LoopContext`. A member that lives as long as the runner is
-   also a constructor seam of `LoopContextFactory` (`blizzard/src/blizzard/runner/loop_wiring.py`), which its provider
-   supplies.
+   also a constructor seam of `LoopContextFactory` (`blizzard/src/winter_fleet/runner/loop_wiring.py`), which its
+   provider supplies.
 3. Keep a sentinel for that Protocol in `runner/loop/context.py`: the assignment
    `_<name>_conforms: type[<Protocol>] = LoopContext`.
 
@@ -407,7 +408,7 @@ fails any caller that supplies less and any member the collaborator starts readi
 
 **Scope.** The bundles are the runner's store bundles — `RunnerStores`, `RunnerReadStores`, the `IReadRunnerStore` /
 `IWriteRunnerStore` Protocols they satisfy, `HostStores` and `HostReadStores`, all in
-`blizzard/src/blizzard/runner/stores.py` — and the loop's `LoopContext`. `runner/store/wiring.py` assembles
+`blizzard/src/winter_fleet/runner/stores.py` — and the loop's `LoopContext`. `runner/store/wiring.py` assembles
 `RunnerStores` and `HostStores` from the adapters it registers, and `runner/loop_wiring.py`'s loop-context factory and
 stepper are the providers that take it. A route names each service it calls. The loop driver is
 `runner/loop/context.py`, `runner/loop/tick.py`, and `runner/loop/steps.py`; the edges are everything under
@@ -418,10 +419,12 @@ the container and holds no bag. Tests are out of scope: they act as their own ro
 `tests/guards/test_layering.py` fails the unit tier on each of these, and plants a temporary tree to prove each check
 fires:
 
-- `LoopContext` named, in any form, under `blizzard/src/blizzard/` outside the loop driver and the composition roots.
+- `LoopContext` named, in any form, under `blizzard/src/winter_fleet/` outside the loop driver and the composition
+  roots.
 - A store-bundle name under `runner/` outside `stores.py`, `store/wiring.py`, which assembles the bundles, the loop
   driver, the composition roots, `runner/api/`, and `runner/cli/`.
-- A composition root placed under `runner/loop/`, or a `runner/loop/` module importing `blizzard.runner.composition`.
+- A composition root placed under `runner/loop/`, or a `runner/loop/` module importing
+  `winter_fleet.runner.composition`.
 - A `ctx` parameter or `ctx:` field under `runner/`, outside the driver, roots, and edges, not typed by a `Protocol` its
   own module declares; or a parameter or field of any other name typed — bare, module-qualified, or wrapped in a union —
   by `LoopContext` or another module's step context.
@@ -443,7 +446,7 @@ class AttemptContext(SpawnContext, Protocol): ...
 
 # runner/loop/context.py
 if TYPE_CHECKING:
-    from blizzard.runner.lifecycle.attempt import AttemptContext
+    from winter_fleet.runner.lifecycle.attempt import AttemptContext
 
     _attempt_conforms: type[AttemptContext] = LoopContext
 ```
@@ -473,11 +476,11 @@ instead of the package's public surface, so the adapter can no longer change wit
 
 **Detect.** A module outside `<pkg>/` importing a module under `<pkg>/internal/`, by absolute, relative, or
 `from <pkg> import internal` form. `tests/guards/test_layering.py`'s generic check fails the unit tier on it, over every
-`internal/` under `blizzard/src/blizzard/`, naming the owner. Ruff's `PLC0414` refuses an `X as X` re-export outside an
-`__init__.py`; no check sees an assignment such as `name = InternalClass`.
+`internal/` under `blizzard/src/winter_fleet/`, naming the owner. Ruff's `PLC0414` refuses an `X as X` re-export outside
+an `__init__.py`; no check sees an assignment such as `name = InternalClass`.
 
-**Do.** `blizzard/src/blizzard/foundation/store/batching.py` is the public home of the id-batching both daemons' stores
-share.
+**Do.** `blizzard/src/winter_fleet/foundation/store/batching.py` is the public home of the id-batching both daemons'
+stores share.
 
 **Don't.** A store adapter in one package importing an adapter or helper from another package's `internal/`, rather than
 taking the seam or a public module.
@@ -487,8 +490,8 @@ repository boundary even when both adapters are under the same `internal/` and t
 
 ## Shared kernel (`bzh:shared-kernel`)
 
-**Rule.** `blizzard/src/blizzard/wire/`, `foundation/`, and `auth_core/` are the shared kernel both daemons import, and
-none of them imports a blizzard package outside it — `hub`, `runner`, `cli`, or `tools` — directly or transitively.
+**Rule.** `blizzard/src/winter_fleet/wire/`, `foundation/`, and `auth_core/` are the shared kernel both daemons import,
+and none of them imports a blizzard package outside it — `hub`, `runner`, `cli`, or `tools` — directly or transitively.
 Every vocabulary type a wire model carries has exactly one definition, in the kernel (`foundation/`, one module per
 vocabulary); the daemons import it from there, with no re-export, mirror, or mapping layer. The business rules over that
 vocabulary stay in each daemon's domain (`bzh:domain-core`), with one carve-out: a rule both daemons must evaluate
@@ -509,7 +512,7 @@ protocol; and `is_tenant_name`, which restates the wire's `TENANT_NAME_PATTERN` 
 beside them.
 
 One effectful workflow also stays in the kernel by decision, and a sweep does not re-raise it against the purity clause:
-`rotate_keys` in `blizzard/src/blizzard/foundation/secrets/rotation.py`, with that module's `_Target` key view and
+`rotate_keys` in `blizzard/src/winter_fleet/foundation/secrets/rotation.py`, with that module's `_Target` key view and
 `_reseal` step, which serve only it. It is an operational sequence over the key-provider, cipher, and repository seams —
 it drives the key source's `mint`, `promote`, and `prune` through `IRotatableKeyProvider` — not a pure business rule;
 the kernel owns it so that sequence has one implementation. Its effects run in a fixed order. It reads every supplied
@@ -521,7 +524,7 @@ rollback across tenants and key files: a later repository can fail after an earl
 leaves the old generation current and the ciphertext already written readable through the target generation. `_reseal`
 is effectful as well — the cipher reads key material through its provider and draws a fresh nonce — and the
 deterministic parts, `uncovered_key_ids` and `stale_seals`, are pure functions in
-`blizzard/src/blizzard/foundation/secrets/sealing.py`. The exception names this workflow alone: it admits no other
+`blizzard/src/winter_fleet/foundation/secrets/sealing.py`. The exception names this workflow alone: it admits no other
 `foundation/` I/O, no other effectful shared rule, and no class of workflows. It answers the purity clause only: whether
 one daemon alone reaches the module is the layering test's allowlist question, and the entry there stands on its own
 reason.
@@ -566,19 +569,20 @@ framework map.
 **Detect.** One feature's code split across several technical buckets, or a package named for a framework or bucket
 rather than for the concept it serves.
 
-**Do.** Blizzard's concept packages sit inside each daemon — `blizzard/src/blizzard/hub/auth/`,
-`blizzard/src/blizzard/hub/delivery/`, `blizzard/src/blizzard/runner/harness/`, `blizzard/src/blizzard/runner/leases/`,
-`blizzard/src/blizzard/runner/lifecycle/`, `blizzard/src/blizzard/runner/transcripts/`. Hub delivery's domain types and
-repository seams live in `hub/domain/delivery/`, separate from the delivery adapters. Inside
-`blizzard/src/blizzard/hub/domain/`, the hub's business rules split the same way into the concept packages
-`bzh:domain-package-layers` orders (`chunk/`, `execution/`, `operations/`, `garden/`, …); the runner's concept packages
-sit directly under `blizzard/src/blizzard/runner/`, ordered by the same rule's runner table.
+**Do.** Blizzard's concept packages sit inside each daemon — `blizzard/src/winter_fleet/hub/auth/`,
+`blizzard/src/winter_fleet/hub/delivery/`, `blizzard/src/winter_fleet/runner/harness/`,
+`blizzard/src/winter_fleet/runner/leases/`, `blizzard/src/winter_fleet/runner/lifecycle/`,
+`blizzard/src/winter_fleet/runner/transcripts/`. Hub delivery's domain types and repository seams live in
+`hub/domain/delivery/`, separate from the delivery adapters. Inside `blizzard/src/winter_fleet/hub/domain/`, the hub's
+business rules split the same way into the concept packages `bzh:domain-package-layers` orders (`chunk/`, `execution/`,
+`operations/`, `garden/`, …); the runner's concept packages sit directly under `blizzard/src/winter_fleet/runner/`,
+ordered by the same rule's runner table.
 
 **Don't.** `models/`, `routers/`, and `crud/`, where one chunk change touches three unrelated directories.
 
 ## Domain package layers (`bzh:domain-package-layers`)
 
-**Rule.** Put every hub-domain module in one of the concept packages under `blizzard/src/blizzard/hub/domain/`, and
+**Rule.** Put every hub-domain module in one of the concept packages under `blizzard/src/winter_fleet/hub/domain/`, and
 every runner module outside the edges in one of the runner's nodes; import another package only where the importer's
 table row allows it. Every hub package may also import `kernel`.
 
@@ -600,38 +604,38 @@ outside `internal/` (`bzh:internal-visibility`), and its `__init__.py` re-export
 package-level cycle for a `TYPE_CHECKING` guard or a function-level import to hide. One import path per name means a
 moved type leaves no second spelling behind.
 
-**Scope.** The table governs imports of `blizzard.hub.domain.*` made by modules under `hub/domain/`; imports inside one
-package are free. Adapters — `hub/api/`, `hub/store/`, the composition roots, tests — depend inward on any package
+**Scope.** The table governs imports of `winter_fleet.hub.domain.*` made by modules under `hub/domain/`; imports inside
+one package are free. Adapters — `hub/api/`, `hub/store/`, the composition roots, tests — depend inward on any package
 (`bzh:domain-core`), but they too take each name from the module that defines it. The runner table governs imports of
-`blizzard.runner.*` made by modules of its nodes; imports inside one node are free. `runner/api/`, `runner/cli/`,
+`winter_fleet.runner.*` made by modules of its nodes; imports inside one node are free. `runner/api/`, `runner/cli/`,
 `runner/store/`, the top-level modules `_RUNNER_EDGE_MODULES` names in `blizzard/tests/guards/test_layering.py`, and
 tests are edges: they depend inward on any node, and no node imports them — a concept package takes config values by
 injection (a settings object or a structural Protocol), never `RunnerConfig`.
 
 **Detect.** A domain module importing a package its row does not list — at module level, inside a function, under
-`TYPE_CHECKING`, or by relative import — or importing the bare `blizzard.hub.domain` umbrella; a `.py` directly under
-`hub/domain/` other than `__init__.py`, or a package directory the table does not declare; a package `__init__.py` that
-imports a name to re-export it; any module under `src/` or `tests/` importing a name from a domain module that only
+`TYPE_CHECKING`, or by relative import — or importing the bare `winter_fleet.hub.domain` umbrella; a `.py` directly
+under `hub/domain/` other than `__init__.py`, or a package directory the table does not declare; a package `__init__.py`
+that imports a name to re-export it; any module under `src/` or `tests/` importing a name from a domain module that only
 imports it; a declared edge no import walks. `tests/guards/test_layering.py` fails the unit tier on all of them, for the
 hub domain and the runner alike: one checker walks each tree for the crossings, the unused edges, the undeclared
 packages and modules, and the second spellings, and a cycle check holds each dict acyclic with every node declared. Both
 trees' package `__init__.py` files are held to a docstring and the `__future__` import. Planted-tree cases in the same
 module prove each check fires on both tree shapes. On a runner crossing, any import of an edge module or the bare
-`blizzard.runner` package fails too. The fix moves the shared type down into the lower package, or the dependent code
-up; a new edge is a change to its dict, made only when an import needs it and only when the dict stays acyclic, and an
-edge whose last import is removed leaves it.
+`winter_fleet.runner` package fails too. The fix moves the shared type down into the lower package, or the dependent
+code up; a new edge is a change to its dict, made only when an import needs it and only when the dict stays acyclic, and
+an edge whose last import is removed leaves it.
 
-**Do.** `UNSET` lives in `blizzard/src/blizzard/hub/domain/kernel/unset.py`, so `config`, `garden`, and `work_items`
+**Do.** `UNSET` lives in `blizzard/src/winter_fleet/hub/domain/kernel/unset.py`, so `config`, `garden`, and `work_items`
 take it without importing `operations`. The hub action catalogue is `graph`'s (`hub/domain/graph/actions.py`), since
 graph validation reads it, while the visit and the effects an action is handed sit in `actions`, a package above `chunk`
 and `graph` that the delivery domain and delivery edge import. The requeue and attachment repository seams live in
-`blizzard/src/blizzard/runner/leases/operator_requests.py`: the `lifecycle` claim and dormant steps read through
+`blizzard/src/winter_fleet/runner/leases/operator_requests.py`: the `lifecycle` claim and dormant steps read through
 `IReadRequeueRepository` and `IReadAttachmentRepository`, and the `operator` services import the write seams from there.
 `WorktreeGitError` sits beside `IWorktreeGit` in `runner/environments/worktree.py`, so
 `lifecycle/judgement/git_commits.py` names no `internal/` module.
 
 **Don't.** `runners/registration.py` importing a chunk port under `TYPE_CHECKING` — `runners` reaching up into `chunk` —
-or `from blizzard.hub.domain.chunk import Chunk` through a re-exporting `chunk/__init__.py`. `runner/auth/roles.py`
+or `from winter_fleet.hub.domain.chunk import Chunk` through a re-exporting `chunk/__init__.py`. `runner/auth/roles.py`
 importing `RunnerConfig` — a concept package reaching an edge; it takes a `RolePolicy` instead.
 
 **See also.** `bzh:domain-core` governs what every domain package may not import outward; `bzh:shared-kernel` governs

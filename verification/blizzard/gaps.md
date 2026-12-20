@@ -65,10 +65,10 @@ asserts the flag on the Claude Code façade — the mint and every resume carry 
 
 Standing in for a tier: what backs the surrounding export behavior is a one-time empirical observation of Claude Code
 CLI 2.1.220 and the retained live compatibility evidence for the runner's admitted OpenCode range, which
-`ADMITTED_OPENCODE_RANGE_DISPLAY` (`blizzard/src/blizzard/runner/harness/opencode/compatibility/probe.py`) owns. Neither
-observation proves OpenCode session stickiness when model flags are omitted; each harness also has a configuration that
-can defeat stickiness, which `docs/deployment/worker-spawn.md` states as deployment requirements. Do not add a
-real-token tier to close this gap.
+`ADMITTED_OPENCODE_RANGE_DISPLAY` (`blizzard/src/winter_fleet/runner/harness/opencode/compatibility/probe.py`) owns.
+Neither observation proves OpenCode session stickiness when model flags are omitted; each harness also has a
+configuration that can defeat stickiness, which `docs/deployment/worker-spawn.md` states as deployment requirements. Do
+not add a real-token tier to close this gap.
 
 ## The declared compaction window
 
@@ -87,8 +87,8 @@ The OpenCode compatibility diagnostic treats a compaction part's tail marker as 
 retained rather than removed. That field is read as `tail_start_id`, a snake_case key in a payload family that is
 otherwise strictly camelCase (`sessionID`, `messageID`, `callID`, `parentID`), and no captured fixture under any of the
 runner's committed corpus directories — the runner's admitted range is backed by only the one,
-`blizzard/src/blizzard/runner/harness/contracts/opencode/1.18.25/` — carries it: that corpus version's live runs never
-compacted. A wrong spelling parses as absent, so the fallback silently stops firing rather than failing.
+`blizzard/src/winter_fleet/runner/harness/contracts/opencode/1.18.25/` — carries it: that corpus version's live runs
+never compacted. A wrong spelling parses as absent, so the fallback silently stops firing rather than failing.
 
 Standing in for a tier: the physical-removal path, which every retained fixture does exercise, is the primary evidence
 for `transcript_cursor`; the tail-marker fallback is unverified until a live run compacts and the shape is captured.
@@ -363,7 +363,7 @@ Postgres:
   wrote has met `fk_questions_projects` or `fk_decisions_projects`.
 - **A landed repository row's repository.** `delivery_repo_landed`'s `repository_id` carries neither a unique key nor a
   foreign key to the repository record: that a landing names a repository its project linked is held by the invariant
-  checker's `hub:landed-repository-linked` (`src/blizzard/hub/store/internal/invariants.py`) alone. Only a hand run
+  checker's `hub:landed-repository-linked` (`src/winter_fleet/hub/store/internal/invariants.py`) alone. Only a hand run
   under `blizzard:manual-postgres-invariants` has run the invariant pass on Postgres; no repeatable method or CI tier
   runs it there.
 - **The `?project=` read plans.** Every read a `?project=` narrows has its `EXPLAIN QUERY PLAN` shape asserted on SQLite
@@ -418,8 +418,8 @@ empty Postgres store and holds it to `contracts/store/runner.json`; what that pr
 `blizzard:postgres-migration-fixtures`, `blizzard:postgres-runner-uow-concurrency`, and the hand runs under
 `blizzard:manual-postgres-runner-migrations` leave unverified:
 
-- **The multi-row counter allocation.** `insert_outbox_rows` (`src/blizzard/runner/store/internal/base.py`) advances a
-  runner's lane under READ COMMITTED by the number of rows it inserts, seeding a new lane's counter at that count.
+- **The multi-row counter allocation.** `insert_outbox_rows` (`src/winter_fleet/runner/store/internal/base.py`) advances
+  a runner's lane under READ COMMITTED by the number of rows it inserts, seeding a new lane's counter at that count.
   `blizzard:postgres-runner-uow-concurrency` races one-row first allocations only. A hand run on Postgres 16 raced eight
   threads on the first allocation of a new lane with three rows each: each was issued a contiguous run, the eight runs
   covered `1` through `24` without overlap, the counter stood at `24`, and the invariants held. On a seeded lane, a
@@ -580,7 +580,7 @@ referrer whose credential is null, unknown, or another tenant's. On Postgres, fo
 transactional, and identifiers stop at 63 characters.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster, an empty store reached head under
-  `blizzard hub init`. A hub hosted over it held two tenants, each with a secret, a forge, a repository, and a
+  `winter-fleet hub init`. A hub hosted over it held two tenants, each with a secret, a forge, a repository, and a
   credential `ConfigAuthoring.create_credential` wrote, which the repository named by a SQL update.
   `blizzard:manual-postgres-invariants`, steps 1–2, then ran: `GET /api/admin/invariants` answered `200` with no
   violation, and after one tenant's `credentials.authority` was rewritten by SQL it answered `200` with

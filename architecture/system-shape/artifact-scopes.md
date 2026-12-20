@@ -24,7 +24,7 @@ read route.
 **Detect.** A graph-scope read path that consults the hub — a proxy forward, an envelope re-fetch, a re-read call, or a
 design leaving the declarations off the envelope; or a graph-scope read that fails when the hub is unreachable.
 
-**Do.** `_graph_rows` in `src/blizzard/runner/api/artifacts.py` resolves the rows through
+**Do.** `_graph_rows` in `src/winter_fleet/runner/api/artifacts.py` resolves the rows through
 `IReadGraphArtifactRepository.graph_artifacts_for_graph(lease.graph_id)` with no `HubProxy`; the runner's artifact
 service tests hold that read with the hub unreachable.
 
@@ -59,7 +59,7 @@ that staleness cannot creep in through a future optimization.
 — rather than a live upstream fetch; a design that answers `--scope system` when the hub is unreachable instead of
 failing the read.
 
-**Do.** `_system_rows` and `_system_hit` in `src/blizzard/runner/api/artifacts.py` call through `HubProxy` on every
+**Do.** `_system_rows` and `_system_hit` in `src/winter_fleet/runner/api/artifacts.py` call through `HubProxy` on every
 invocation, with no local store consulted; the service tests in `tests/service/runner/system-artifacts.spec.ts` hold the
 read failing outright with the hub unreachable, never answering from nothing.
 

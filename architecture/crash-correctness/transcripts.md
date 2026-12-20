@@ -7,19 +7,19 @@ the registry, the invariant checker, and the obligation to record a decision her
 
 ## The pump read
 
-`TranscriptPump` (`blizzard/src/blizzard/runner/transcripts/transcript_pump.py`) reads a segment's next batch of turns
-from the harness transcript source through `turns_since` — an external file read, not a store write — then advances the
-cursor and enqueues the deltas in one `record_transcript_deltas` transaction. A crash between the read and the write
-loses only the read, since `turns_since` is a pure forward read of an immutable log and the next tick re-reads from the
-same unadvanced cursor for the same batch.
+`TranscriptPump` (`blizzard/src/winter_fleet/runner/transcripts/transcript_pump.py`) reads a segment's next batch of
+turns from the harness transcript source through `turns_since` — an external file read, not a store write — then
+advances the cursor and enqueues the deltas in one `record_transcript_deltas` transaction. A crash between the read and
+the write loses only the read, since `turns_since` is a pure forward read of an immutable log and the next tick re-reads
+from the same unadvanced cursor for the same batch.
 
 A window's enqueued rows take one contiguous run of `seq`s from the runner's `transcript` lane through
 `insert_outbox_rows`; the [outbox counter advance](./runner.md#the-outbox-counter-advance) owns that advance and why it
 has no window.
 
 The write half sits behind the boundary the `transcript.*` crash-point family already guards — the drain's submit/ack
-window in `TranscriptDrain` (`blizzard/src/blizzard/runner/transcripts/transcript_drain.py`), which the generic sweep
-reaches with no dedicated scenario, because every lease closure enqueues a final marker regardless of
+window in `TranscriptDrain` (`blizzard/src/winter_fleet/runner/transcripts/transcript_drain.py`), which the generic
+sweep reaches with no dedicated scenario, because every lease closure enqueues a final marker regardless of
 `[transcripts] ship`. The pump needs no invariant-checker assertion beyond the lane's gapless-sequence and exactly-once
 checks that the family's registered points already exercise.
 
@@ -51,7 +51,7 @@ fact-lane warning — the latch is the discriminator, not the reason string. A c
 marked while the operator-facing warning goes permanently unsent, no guard firing again to retry a warning for a reason
 already warned about. It stays out of `bzh:crash-point-registry` on the narrower ground that nothing durable is wrong or
 lost, only an operator-convenience notification, recoverable by reading the segment's own durable `truncated_reason`
-field (`blizzard/src/blizzard/runner/store/schema.py`) rather than by automatic retry.
+field (`blizzard/src/winter_fleet/runner/store/schema.py`) rather than by automatic retry.
 
 The pump's unlinked-sidechain warning (`_warn_sidechains_dropped`) repeats that shape one degree further, pairing a
 durable per-segment-per-`agent_id` latch (`mark_sidechain_dropped_warned`, so a recurring unlinked subagent warns once
@@ -60,9 +60,9 @@ the same ground and at the same price.
 
 ## The backfill verb
 
-`TranscriptBackfill` (`blizzard/src/blizzard/runner/transcripts/transcript_backfill.py`) is an operator verb rather than
-a loop step, so no sweep family reaches it, and it holds no state between runs, re-deriving its work list every time
-from `transcript_backfill_leases()` — every session-bearing lease the runner holds, each flagged with whether its
+`TranscriptBackfill` (`blizzard/src/winter_fleet/runner/transcripts/transcript_backfill.py`) is an operator verb rather
+than a loop step, so no sweep family reaches it, and it holds no state between runs, re-deriving its work list every
+time from `transcript_backfill_leases()` — every session-bearing lease the runner holds, each flagged with whether its
 session already carries a segment — with `TranscriptBackfill.run` skipping the flagged ones.
 
 Its one multi-write sequence is `open_transcript_segment`, then any number of `record_transcript_deltas`, then
@@ -73,12 +73,12 @@ partial segment but never a sealed one. The resumed run continues from the segme
 only ranges the hub's natural key `(segment_id, turn_range_start)` already dedupes.
 
 Backfill needs no new checker assertion: `TranscriptSegmentFinalizedExactlyOnce`
-(`blizzard/src/blizzard/runner/store/internal/invariants.py`) already covers the finalize-plus-marker write, which is
-one transaction, and an unfinalized segment is a legal, resumable state rather than a violated invariant.
+(`blizzard/src/winter_fleet/runner/store/internal/invariants.py`) already covers the finalize-plus-marker write, which
+is one transaction, and an unfinalized segment is a legal, resumable state rather than a violated invariant.
 
 ## The hub's event-derivation sweep
 
-`EventDerivationReconciler` (`blizzard/src/blizzard/hub/domain/observability/analytics/derivation.py`) is not a loop
+`EventDerivationReconciler` (`blizzard/src/winter_fleet/hub/domain/observability/analytics/derivation.py`) is not a loop
 step any sweep family reaches. Its probe state is memory-only, so the first pass after a restart runs in full
 (`bzh:probe-gated-pass`, [../lanes.md](../lanes.md)). Whenever a full pass runs, it re-derives its candidates from
 `EventDerivationService.candidacy()` — one bulk read of the visible segment set's stored `content_digest`s against each
@@ -100,7 +100,7 @@ unique constraint the engine enforces, not a derived cross-fact invariant the ch
 
 ## Invocation boundaries
 
-`invocation_boundaries` (`blizzard/src/blizzard/runner/store/schema.py`) records one durable start marker per
+`invocation_boundaries` (`blizzard/src/winter_fleet/runner/store/schema.py`) records one durable start marker per
 fleet-driven invocation — a worker spawn generation, a resume generation, a judgement, or a nudge — written by
 `InvocationBoundaryStore.record_boundary_open` before that invocation's process launches, so interrupted-usage recovery
 has a durable range to read even if the launch itself is the thing that crashes.
@@ -133,5 +133,5 @@ idempotent closure path on the next pass rather than opening a window of its own
 `_pump_lease_before_close`, sitting right beside it, already stands on. This is what answers
 `bzh:open-facts-declare-closure` for a boundary a hub-terminal chunk leaves open: `Pull._reconcile_leases` calling
 `Attempt.abandon` on a `STOPPED` chunk reaches the same funnel as any other closure, so no separate hub-terminal mirror
-is needed. `InvocationBoundaryClosedWhenLeaseClosed` (`blizzard/src/blizzard/runner/store/internal/invariants.py`) is
-the checker assertion this closure obligation earns.
+is needed. `InvocationBoundaryClosedWhenLeaseClosed` (`blizzard/src/winter_fleet/runner/store/internal/invariants.py`)
+is the checker assertion this closure obligation earns.

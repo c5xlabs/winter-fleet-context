@@ -12,10 +12,11 @@ command and the method-id inventory; [`../commands.md`](../commands.md) routes t
 `mise run sse-contract` gates the SSE frame shape against the golden corpus `contracts/sse/`: `manifest.json`, the
 `README.md` frame semantics, and one `<kind>.json` per frame kind. Each kind's golden cases carry between them every
 field of its wire model, and every entry in a manifest's optional `deprecated` list resolves to a kind or a field a case
-carries. The corpus is two self-contained scopes — hub at `contracts/sse/`'s top level (`blizzard.hub.events.broker`),
-runner at `contracts/sse/runner/` (`blizzard.runner.events.broker`) — each with its own `manifest.json`, framing
-constants, and reserved open-of-stream comment. Each scope asserts its own closure: the on-disk kind set, the
-`manifest.json` kind list, that daemon's Python `EVENT_TYPES` tuple, and its TS event-type tuple must all be equal.
+carries. The corpus is two self-contained scopes — hub at `contracts/sse/`'s top level
+(`winter_fleet.hub.events.broker`), runner at `contracts/sse/runner/` (`winter_fleet.runner.events.broker`) — each with
+its own `manifest.json`, framing constants, and reserved open-of-stream comment. Each scope asserts its own closure: the
+on-disk kind set, the `manifest.json` kind list, that daemon's Python `EVENT_TYPES` tuple, and its TS event-type tuple
+must all be equal.
 
 Both suites read the same physical goldens — no per-side copy — so moving a golden reddens the side that has not caught
 up, and changing a side's shape without moving the golden reddens that side. Each drives both scopes; no runner-only
@@ -23,7 +24,7 @@ test module or spec basename exists — the method's surface is exactly these tw
 
 - The Python half, `tests/component/wire/test_sse_contract.py` (`blizzard:component-test`), drives the real
   `EventBroker.publish_*` helper per case and asserts `json.loads(event.data) == payload`, then validates the same
-  golden against its `blizzard.wire.sse` model (`extra="forbid"`) and round-trips it losslessly.
+  golden against its `winter_fleet.wire.sse` model (`extra="forbid"`) and round-trips it losslessly.
 - The board half, `web/projects/fleet/src/lib/sse/sse-contract.spec.ts` (`web:unit-test`), feeds every golden — framed
   exactly as its owning daemon frames it — through a stubbed `fetch` into the real `SseService`/`FetchEventSource`
   byte-stream reader and asserts on what reaches `SseHandle.events`.
@@ -45,18 +46,19 @@ key-set check alone cannot tell one from another and the case name would pin not
 
 ### blizzard:cli-contract
 
-`uv run pytest tests/guards/test_cli_surface_contract.py` gates the `blizzard hub` and `blizzard runner` command trees
-against the golden corpus `contracts/cli/`: one `<root>.json` per root group, each holding every command node
-recursively reached from it — its full path, help text, short help, and its parameters' spellings, kinds, types, and
-required/hidden flags, and each option's `help=` text, in declaration order.
+`uv run pytest tests/guards/test_cli_surface_contract.py` gates the `winter-fleet` command tree and its former name's
+`blizzard hub` and `blizzard runner` trees against the golden corpus `contracts/cli/`: one `<root>.json` per root group,
+each holding every command node recursively reached from it — its full path, help text, short help, and its parameters'
+spellings, kinds, types, and required/hidden flags, and each option's `help=` text, in declaration order.
 
-Both the corpus and the live tree the test diffs it against are built by the same walker, `blizzard.tools.cli_surface`,
-over plain `click` introspection (`click.Group.commands`, `click.Command.params`) — no invocation, no I/O. `build()`
-recurses a root group into a nested `path`/`help`/`short_help`/`params`/`commands` shape; `export()` writes `hub.json`
-and `runner.json` from it, and `uv run python -m blizzard.tools.cli_surface` is the regeneration entry point after a
-deliberate CLI change. A command's raw `.help` is `inspect.cleandoc`'d the same way click's own renderer does, so the
-corpus is not the interpreter-version-dependent artifact a docstring literal's compile-time dedent (3.13+) versus its
-absence (earlier) would otherwise make it.
+Both the corpus and the live tree the test diffs it against are built by the same walker,
+`winter_fleet.tools.cli_surface`, over plain `click` introspection (`click.Group.commands`, `click.Command.params`) — no
+invocation, no I/O. `build()` recurses a root group into a nested `path`/`help`/`short_help`/`params`/`commands` shape;
+`export()` writes `hub.json`, `runner.json` and `winter-fleet.json` from it, and
+`uv run python -m winter_fleet.tools.cli_surface` is the regeneration entry point after a deliberate CLI change. A
+command's raw `.help` is `inspect.cleandoc`'d the same way click's own renderer does, so the corpus is not the
+interpreter-version-dependent artifact a docstring literal's compile-time dedent (3.13+) versus its absence (earlier)
+would otherwise make it.
 
 The guard is a pure equality check: an unknown field or a reordered parameter is exactly the drift this method exists to
 catch. It holds the live tree to the golden, and `blizzard:compat` holds the golden to the supported releases, so
@@ -67,13 +69,13 @@ restructuring.
 
 `uv run pytest tests/guards/test_config_contract.py` (`blizzard:unit-test`, so inside `blizzard:gate`) holds each
 daemon's config document, `contracts/config/hub.json` and `host.json`, to the registry that renders it
-(`blizzard.hub.config_keys`, `blizzard.runner.config_keys`) through `blizzard.tools.config_contract`. It fails when a
-document is missing, when a registry changed without a regenerated document, when `flags` is anything but one open
-table, and when a `replaced_by` names no home it admits. A home is a declared key, a `<path> in <file>.toml` key in a
-named file, or a record kind the check lists explicitly; any other text fails. `blizzard:gate`'s drift step holds the
-exporter's output to the committed files and to the tree: an exported document nobody committed reddens it. The
-registries are held to the code from the other side by the suite itself, which runs with strict config reads on, and by
-the per-daemon tests that load a file carrying every declared key.
+(`winter_fleet.hub.config_keys`, `winter_fleet.runner.config_keys`) through `winter_fleet.tools.config_contract`. It
+fails when a document is missing, when a registry changed without a regenerated document, when `flags` is anything but
+one open table, and when a `replaced_by` names no home it admits. A home is a declared key, a `<path> in <file>.toml`
+key in a named file, or a record kind the check lists explicitly; any other text fails. `blizzard:gate`'s drift step
+holds the exporter's output to the committed files and to the tree: an exported document nobody committed reddens it.
+The registries are held to the code from the other side by the suite itself, which runs with strict config reads on, and
+by the per-daemon tests that load a file carrying every declared key.
 
 Falsify it by adding a `ConfigKey` to a registry and regenerating nothing: the test reddens on the stale document.
 
@@ -81,12 +83,12 @@ Falsify it by adding a `ConfigKey` to a registry and regenerating nothing: the t
 
 `uv run pytest tests/component/tools/test_store_contract.py` (`blizzard:component-test`, so inside `blizzard:gate`)
 gates each store's schema document, `contracts/store/hub.json` and `runner.json`, against a head-migrated store. The
-document is built from `schema.py` and the tree's head revision by `blizzard-export-contracts`, whose output
+document is built from `schema.py` and the tree's head revision by `winter-fleet-export-contracts`, whose output
 `blizzard:gate`'s drift step holds to the committed files; the test reflects a store taken from
 `tests/support/scaffolding.py::migrated_hub_at` or `tests/support/runner_fakes.py::migrated_store_at` through
-`blizzard.tools.store_contract.document_from_engine` and requires equality, `deprecated` marks excepted since reflection
-cannot see them, with the applied revision standing for `head_revision`. The two checks close a pair: a `schema.py`
-change without regenerating reddens the drift step, and regenerating without a revision reddens this test.
+`winter_fleet.tools.store_contract.document_from_engine` and requires equality, `deprecated` marks excepted since
+reflection cannot see them, with the applied revision standing for `head_revision`. The two checks close a pair: a
+`schema.py` change without regenerating reddens the drift step, and regenerating without a revision reddens this test.
 
 Its reach is SQLite only. Server defaults compare by presence, constraints by columns and referents, check constraints
 by name, and indexes and column order not at all. The Postgres comparison, an empty hub store migrated to head and
@@ -105,20 +107,20 @@ built from `tests/support/trace_fixtures.py` and `tests/support/runner_trace_fix
 OpenTelemetry import.
 
 The dictionary binds to the code and to the docs from both sides: its attribute names equal the declared sets of
-`blizzard.hub.domain.observability.tracing.attributes` and `blizzard.runner.tracing.attributes` plus the resource keys;
-its event names equal both modules' `EVENT_*` constants; its roles equal `SpanRole` and `RunnerSpanRole`, each bound to
-its daemon's scope; its scope and version constants equal the code's; and its id vectors, a runner `worker` vector among
-them, reproduce through `blizzard.foundation.trace_ids`. The golden's span names, event names, link reasons and
-attribute keys equal the dictionary's — a newly declared attribute no seed emits fails the test rather than going
-unpinned — and every value has its dictionary type. The live assembly must equal the golden byte for byte. The tables in
-`docs/deployment/tracing.md` must equal the dictionary, and `docs/versioning.md` must name
+`winter_fleet.hub.domain.observability.tracing.attributes` and `winter_fleet.runner.tracing.attributes` plus the
+resource keys; its event names equal both modules' `EVENT_*` constants; its roles equal `SpanRole` and `RunnerSpanRole`,
+each bound to its daemon's scope; its scope and version constants equal the code's; and its id vectors, a runner
+`worker` vector among them, reproduce through `winter_fleet.foundation.trace_ids`. The golden's span names, event names,
+link reasons and attribute keys equal the dictionary's — a newly declared attribute no seed emits fails the test rather
+than going unpinned — and every value has its dictionary type. The live assembly must equal the golden byte for byte.
+The tables in `docs/deployment/tracing.md` must equal the dictionary, and `docs/versioning.md` must name
 `blizzard.trace.schema_version`.
 
 The dictionary's `platform` section binds the same way: its scopes equal the hub's and the runner's
 `PLATFORM_INSTRUMENTATION_SCOPE` constants, its HTTP and database semconv versions equal
-`blizzard.foundation.platform_tracing.semconv`, and its attribute names equal the daemon-side platform keys, with the
-`### Platform attributes` table in `docs/deployment/tracing.md` equal to them. Platform spans are not assembled, so no
-golden covers them.
+`winter_fleet.foundation.platform_tracing.semconv`, and its attribute names equal the daemon-side platform keys, with
+the `### Platform attributes` table in `docs/deployment/tracing.md` equal to them. Platform spans are not assembled, so
+no golden covers them.
 
 Falsify it by renaming one attribute constant, or one runner event name, in either `attributes.py` locally and observing
 red, then reverting (`bzh:case-pins-its-own-name`). The change policy lives in `docs/versioning.md`.

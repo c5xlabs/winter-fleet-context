@@ -509,7 +509,7 @@ here:
   `tests/component/runner/api/test_events_stream.py::test_runner_stream_replays_a_restarted_brokers_buffered_tail_past_a_stale_cursor`.
 
 `blizzard:ui`'s `tests/ui/runner-panel-live.spec.ts::test_runner_panel_updates_live_over_sse_with_no_reload`
-([`ui.md`](./ui.md)) carries the fan-out one tier further — a real `blizzard-runner host` observed through a real
+([`ui.md`](./ui.md)) carries the fan-out one tier further — a real `winter-fleet runner host` observed through a real
 browser on the served panel, nothing stubbed.
 
 **Transcripts.** `tests/service/runner/runner.spec.ts::test_transcript_is_read_back_through_the_runner_http_api` drives
@@ -547,28 +547,28 @@ hub's own routes. The exchange's rejection matrix — wrong or missing verifier,
 code, and expired code — is pinned by the component-tier `test_idp_cli_login.py`; the loopback listener and paste-code
 mechanics sit with the unit-tier `tests/unit/hub/cli/test_login_mechanics.py` and `tests/unit/hub/cli/test_login.py`.
 
-**Joining a runner with `blizzard runner init`** (`tests/service/fleet/runner-init.spec.ts`) is proven over the real
+**Joining a runner with `winter-fleet runner init`** (`tests/service/fleet/runner-init.spec.ts`) is proven over the real
 wire only at this tier: init runs in its own process against a real hub on `auth.mode = "none"`, adds the runner through
 `POST /api/runners`, and seals the minted token in the host's store, writing none to `.env`; the host then registers
 under the hub-minted `rn_` id, online after a completed step. The same id survives a rename, and a deleted runner store
-once the token it took with it is set again with `blizzard runner token set`. Against a retired runner, init refuses,
-names `winter hub runner reinstate <id>`, and leaves the held tokens unchanged. After a reset of the hub's data, init
-refuses without `--allow-readd`, naming the hub URL it asked, adding nothing, and leaving the held tokens unchanged;
-with the flag it adds a fresh runner and replaces the token. The cases whose list reads are whole-tenant run at
-`fresh-tenant`; the hub-data reset runs at `fresh-hub`. Every in-process `runner init` at the unit and component tiers
-joins the suite-wide fake hub in `tests/support/runner_init_fakes.py` instead.
+once the token it took with it is set again with `winter-fleet runner token set`. Against a retired runner, init
+refuses, names `winter hub runner reinstate <id>`, and leaves the held tokens unchanged. After a reset of the hub's
+data, init refuses without `--allow-readd`, naming the hub URL it asked, adding nothing, and leaving the held tokens
+unchanged; with the flag it adds a fresh runner and replaces the token. The cases whose list reads are whole-tenant run
+at `fresh-tenant`; the hub-data reset runs at `fresh-hub`. Every in-process `runner init` at the unit and component
+tiers joins the suite-wide fake hub in `tests/support/runner_init_fakes.py` instead.
 
 **Ingesting a colliding runner into a host** (`test_host_ingest_service.py`) is proven over the real wire only at this
 tier: two host directories hold one runner each under one host the mock hub knows, their stores colliding on the
 outbound and transcript `seq`s, a `route_tokens` chunk id, a `graph_artifacts` key, and the workspace id. A real
-`blizzard-runner ingest --workspace-id` moves one runner into the other's host, which then starts: both runners resume
-every lease, and the hub applies every backlog fact above each runner's mark. Its refusals, resume, and collisions are
-pinned at the component tier by `tests/component/runner/test_ingest.py`.
+`winter-fleet runner ingest --workspace-id` moves one runner into the other's host, which then starts: both runners
+resume every lease, and the hub applies every backlog fact above each runner's mark. Its refusals, resume, and
+collisions are pinned at the component tier by `tests/component/runner/test_ingest.py`.
 
 **Runner SSO federation's JWT/JWKS wire leg**
 (`tests/service/fleet/auth/idp-federation.spec.ts::test_the_wire_leg_ends_in_an_unlocked_runner_route`) is the
 browserless companion to the UI tier's runner-federation spec: a real hub delivers a hub-signed, audience-bound JWT via
-`response_mode=form_post` to a real `blizzard runner host`'s `POST /api/auth/callback` — the whole chain real over
+`response_mode=form_post` to a real `winter-fleet runner host`'s `POST /api/auth/callback` — the whole chain real over
 localhost — ending in a `bz_runner_session` cookie and an unlocked human-lane route. A second federation scenario
 rotates the hub signing key (`POST /api/auth/rotate-signing-key`) and drives a fresh bounce under the just-rotated
 `kid`, proving the live runner's JWKS cache refetches with no restart

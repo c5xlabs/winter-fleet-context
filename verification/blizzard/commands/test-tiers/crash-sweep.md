@@ -15,10 +15,10 @@ The tier command is `BLIZZARD_CRASH_SWEEP=1 uv run pytest -n auto -m crash_sweep
 [`../../../../architecture/crash-correctness.md`](../../../../architecture/crash-correctness.md). The sweep enumerates
 the crash-point registry (`tests.support.crash_points.discover_crash_points`). Its generic scenario runs the hub and
 runner as real subprocesses over the mock fleet, arms the owning daemon to `SIGKILL` itself, then checks both offline
-halves of `dev check-invariants` (`blizzard.runner.cli.invariants` and `blizzard.hub.cli.invariants`) over their stores
-and convergence after an unarmed restart — startup is REAP. The work file lands exactly once, except at `spawn.` points,
-where delivery matches surviving declarations: exactly once if declared, absent otherwise. Dedicated scenarios use the
-setup and recovery assertions appropriate to their boundaries, as described below. The sweep needs the sibling
+halves of `dev check-invariants` (`winter_fleet.runner.cli.invariants` and `winter_fleet.hub.cli.invariants`) over their
+stores and convergence after an unarmed restart — startup is REAP. The work file lands exactly once, except at `spawn.`
+points, where delivery matches surviving declarations: exactly once if declared, absent otherwise. Dedicated scenarios
+use the setup and recovery assertions appropriate to their boundaries, as described below. The sweep needs the sibling
 `blizzard-mock` worktree and no winter source — its runners use the built-in `basic` provider. The workers run this
 tree's `winter-runner`, which the `mise` task builds first; a direct command needs `mise run worker-client` before it.
 It is skipped without `BLIZZARD_CRASH_SWEEP=1`.
@@ -136,18 +136,18 @@ explains:
   while the hub's own per-host mark already covers them; after an unarmed restart the host records a mark at or past
   them, clears them, and the invariants come back green. `blizzard-context/architecture/crash-correctness/runner.md`
   owns the window's ground.
-- `ingest.`, `blizzard runner ingest`'s two cross-file windows, is swept by `test_kill9_at_ingest_crash_point` over both
-  of its members — `ingest.after-copy.before-config` and `ingest.after-config.before-removal`. It is armed in a CLI verb
-  rather than a daemon, so the armed process is the ingest itself, run against a real hub holding two registered hosts,
-  the moving runner adopted under the destination. After the kill the copy is whole and the source keeps every row; an
-  unarmed re-run completes the ingest to the end state an uninterrupted one leaves, and the invariants are green on both
-  stores. The bounded-CI representative is `ingest.after-config.before-removal`. The refusal of a re-run after the
-  source ran in between is pinned at the component tier by `tests/component/runner/test_ingest.py`.
+- `ingest.`, `winter-fleet runner ingest`'s two cross-file windows, is swept by `test_kill9_at_ingest_crash_point` over
+  both of its members — `ingest.after-copy.before-config` and `ingest.after-config.before-removal`. It is armed in a CLI
+  verb rather than a daemon, so the armed process is the ingest itself, run against a real hub holding two registered
+  hosts, the moving runner adopted under the destination. After the kill the copy is whole and the source keeps every
+  row; an unarmed re-run completes the ingest to the end state an uninterrupted one leaves, and the invariants are green
+  on both stores. The bounded-CI representative is `ingest.after-config.before-removal`. The refusal of a re-run after
+  the source ran in between is pinned at the component tier by `tests/component/runner/test_ingest.py`.
   `blizzard-context/architecture/crash-correctness/runner.md` owns the windows' ground.
 - `hostrunner.`, a running host's add and retire of a runner, is swept by `test_kill9_at_hostrunner_crash_point` over
   all four of its members — `hostrunner.add.after-mint.before-rows`, `hostrunner.add.after-rows.before-start`,
   `hostrunner.retire.after-hub.before-fact` and `hostrunner.retire.after-fact.before-drain`. A host serving one runner,
-  and for a retire a second added while it was stopped, is killed at the point by `blizzard runner add` or
+  and for a retire a second added while it was stopped, is killed at the point by `winter-fleet runner add` or
   `retire --force` reaching it over its socket. The invariants are green at the kill and after an unarmed restart: a
   runner minted with no row here is never started, one in the store is served beside its neighbour, and one retired at
   the hub ends retired in the store with its sealed token deleted. The bounded-CI representative is

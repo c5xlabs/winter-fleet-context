@@ -10,7 +10,7 @@ Read [`../../blizzard.md`](../../blizzard.md) first for the short command and th
 ### blizzard:mutation
 
 `mise run mutation <scope> [--budget SECONDS] [--since REV] [--function PATH::[CLASS.]NAME]... [--fresh]` runs mutation
-testing (mutmut) over one [garden scope](../../../garden/mutation-testing.md#scope) of `src/blizzard`: `hub-daemon`,
+testing (mutmut) over one [garden scope](../../../garden/mutation-testing.md#scope) of `src/winter_fleet`: `hub-daemon`,
 `runner-daemon`, `shared-spine`, or `cli-surface`. `scripts/mutation.py`'s scope table is the one home for each slug's
 mutate globs and test selection — paths are not restated here. An unknown slug exits non-zero and lists the valid ones
 before any mutant tree is touched. The task runs in its own project environment (`.mutation-env`,
@@ -43,9 +43,9 @@ changed function that carries no mutant (a decorated body mutmut skips) is left 
 
 `--function PATH::[Class.]name` (repeatable) narrows a named-scope run to exactly the functions it names, through the
 same mutant-name globs `--since` uses, and the report is limited to their mutants. It is the form for proving that a
-test-only change kills named survivors, where `--since` finds no changed function in `src/blizzard`. A function outside
-the scope's ground, or one mutmut does not mutate, exits 1 and runs nothing, never widening to a full run. `--function`
-with `--since` is refused, as is `--function` with no scope.
+test-only change kills named survivors, where `--since` finds no changed function in `src/winter_fleet`. A function
+outside the scope's ground, or one mutmut does not mutate, exits 1 and runs nothing, never widening to a full run.
+`--function` with `--since` is refused, as is `--function` with no scope.
 
 `--fresh` discards any existing mutant tree before the run, so no verdict or test selection from an earlier run
 survives. A leased worker passes it: a pooled environment keeps its ignored `mutants/` between leases, and its frozen
@@ -57,10 +57,10 @@ found so far. A full-scope run stopped this way is real evidence for how large t
 exits the budget exit code.
 
 **Delta mode.** `mise run mutation --since REV [--delta-budget SECONDS]` — no scope — is the delivery-time form. It maps
-every file under `src/blizzard` that differs between `REV` and `HEAD` to the scopes that own it, and runs each touched
-scope fresh, one after another, as its own `<scope> --since REV --fresh` process. A scope whose changed files carry no
-changed function is `no-changes` and is not run. Changed files no scope owns — `src/blizzard/tools/` and the global
-exclusions — are listed, not run. A `REV` that names no commit exits 2 and runs nothing.
+every file under `src/winter_fleet` that differs between `REV` and `HEAD` to the scopes that own it, and runs each
+touched scope fresh, one after another, as its own `<scope> --since REV --fresh` process. A scope whose changed files
+carry no changed function is `no-changes` and is not run. Changed files no scope owns — `src/winter_fleet/tools/` and
+the global exclusions — are listed, not run. A `REV` that names no commit exits 2 and runs nothing.
 
 `--delta-budget` is one wall-clock budget for the whole delta, preparation included; its default, 1800 seconds, lives in
 `scripts/mutation.py`. It is not `--budget`, which bounds one scope's execution only, and passing both is refused, as is
@@ -96,9 +96,9 @@ to sort in one context. A prior full `hub-daemon` run across many resumed sessio
 execution is dominated by the expensive tail and by timeouts, not the mutant count: each timeout costs its full
 multiplied budget (mutmut's `timeout_multiplier`).
 
-Delta mode's measured wall time — `mutation --since <base>` over five fleet chunks that touched `src/blizzard`, each the
-pull request's base against its head, the delta mode overlaid on each historical head, one at a time on the same shared
-host. This is the command alone; the node's session overhead is not in it:
+Delta mode's measured wall time — `mutation --since <base>` over five fleet chunks that touched `src/winter_fleet`, each
+the pull request's base against its head, the delta mode overlaid on each historical head, one at a time on the same
+shared host. This is the command alone; the node's session overhead is not in it:
 
 | Chunk diff | Scopes run: survivors                                                                | Wall time |
 | ---------- | ------------------------------------------------------------------------------------ | --------- |
@@ -112,7 +112,7 @@ The median is 600s, command only; every run finished under the 1800s default wit
 touches only one daemon scope costs one preparation (7 to 10 minutes), and each further daemon scope adds another.
 
 The method cannot see: any tier above `unit` (`blizzard:component-test`, `blizzard:service-test`, `blizzard:journey`,
-`blizzard:crash-sweep` all stay unmutated), `src/blizzard/tools/`, which no garden scope names, the paths
+`blizzard:crash-sweep` all stay unmutated), `src/winter_fleet/tools/`, which no garden scope names, the paths
 `[tool.mutmut].do_not_mutate` excludes from every scope, and the body of any decorated function other than a lone
 `@staticmethod` or `@classmethod` — mutmut's `_skip_node_and_children` skips it because the trampoline copy would repeat
 the decorator's side effects. A property is the case that matters; `bzh:property-delegates` keeps decision logic out of
