@@ -105,7 +105,7 @@ outside `hub/store/` and an import of the guard outside `hub/store/` and `hub/co
 eye: an adapter constructor typed `HubStoreConnections` or `Engine`; a repository method taking a `tenant` parameter; a
 raw `sa.select(table)` on a tenant-owned table inside an adapter. A guard refusal is the finding, never something to
 switch off: a test outside `tests/unit/hub/store/test_tenant_guard.py` that borrows its `no_hub_guard` fixture or unsets
-`BLIZZARD_TENANT_GUARD` is itself the violation.
+`WH_TENANT_GUARD` is itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-tenant-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard.
 

@@ -341,7 +341,7 @@ replacement. A value that nothing can read back needs no read permission to guar
 tenant (`bzh:tenant-scoped-uniqueness`). The hub's one secret key seals every tenant's values, each against its own
 `(name, revision)` (`blizzard/src/winter_fleet/foundation/secrets/internal/aes_gcm.py`); the tenant boundary on a value
 is the store's, never the cipher's. A runner host's hub tokens are secret values too: the host's own key —
-`BZ_HOST_SECRET_KEY`, or the host directory's `data/secret-keys/` — seals each under the name
+`WR_HOST_SECRET_KEY`, or the host directory's `data/secret-keys/` — seals each under the name
 `runner-hub-token/<runner_id>` at its row's revision (`blizzard/src/winter_fleet/runner/hub/sealed_tokens.py`), so a
 token copied to another runner's row or restored at an older revision does not open, and the prefix keeps its binding
 apart from any hub secret's.
@@ -373,7 +373,7 @@ built from one tenant's record never serves another's request or pass. Hub-wide 
 placed in a tenant cache. A hub setting's declared lifetime decides when a change takes effect: a `boot` value is fixed
 for the running process and needs a restart; a later-lifetime value is read at its use. The hub's file seeds a stated
 key only when no stored entry exists, including an unset entry; it is not the authority over an existing entry. Boot
-inputs such as the root and secret key — `BZ_HUB_SECRET_KEY` on the hub, `BZ_HOST_SECRET_KEY` on a runner host — and
+inputs such as the root and secret key — `WH_SECRET_KEY` on the hub, `WR_HOST_SECRET_KEY` on a runner host — and
 environment overrides declared for boot keys, remain process inputs.
 
 **Detect.**
@@ -422,7 +422,7 @@ boot-captured pass-lifetime setting.
 
 ## A process setting is read only through its daemon's registry (`bzh:config-key-declared`)
 
-**Rule.** Seed or validate a key of `blizzard-hub.toml` or `blizzard-host.toml` through the strict accessor over its
+**Rule.** Seed or validate a key of `winter-hub.toml` or `winter-host.toml` through the strict accessor over its
 daemon's registry (`blizzard/src/winter_fleet/hub/config_keys.py`, `blizzard/src/winter_fleet/runner/config_keys.py`),
 and declare in that registry every key read and every durable path under the daemon's runtime root. Adding, retiring or
 retyping a key changes `contracts/config/`. A retired key stays declared `deprecated`, with `replaced_by` naming its
@@ -434,7 +434,7 @@ file. Moving a key's lifetime later is a break that `blizzard:compat` reports; m
 
 On the hub, the file accessor is for seeding and configuration validation, not a runtime source for settings already
 held in the store. Runtime consumers take the effective settings snapshot at their entry; they do not bypass it by
-reading the file or its accessor. The runner host holds the same line: a `pass` or `session` key of `blizzard-host.toml`
+reading the file or its accessor. The runner host holds the same line: a `pass` or `session` key of `winter-host.toml`
 read through `ConfigView` outside the seed is a finding, since the host and runner settings records own those values
 once seeded. Shared settings-record write and seed decisions remain owned by
 `blizzard/src/winter_fleet/foundation/settings_record/`, not a daemon-specific copy.
@@ -460,7 +460,7 @@ or `blizzard/src/winter_fleet/hub/` outside `runner/config_table.py`, `hub/confi
 `hub/domain/runners/version_window.py`, and the document codec `hub/documents/internal/toml_codec.py`.
 
 **Do.** Pass the registry to the loader's root view, and hand each section parser the view at its table; declare a
-section's keys beside its parser. The Rust runner client reads `blizzard-host.toml` only through `fleet_cli_core::host`,
+section's keys beside its parser. The Rust runner client reads `winter-host.toml` only through `fleet_cli_core::host`,
 whose declared defaults a test pins to `contracts/config/host.json`.
 
 **Don't.** Import a daemon's registry from a section parser: the registry composes the sections, so the import closes a

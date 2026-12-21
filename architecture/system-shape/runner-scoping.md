@@ -44,7 +44,7 @@ leaves off — fails a select, update, or delete naming a runner-scoped table wi
 insert into one whose values lack `runner_id`, raising `UnscopedRunnerStatement`. Raw SQL is never walked. Only
 statements marked runner-unscoped are exempt, and `bzh:host-stores-confined` confines the mark. A refusal is the
 finding, never something to switch off: a test outside `blizzard/tests/unit/runner/store/test_statement_guard.py` that
-borrows its `no_runner_guard` fixture or unsets `BLIZZARD_RUNNER_GUARD` is itself the violation.
+borrows its `no_runner_guard` fixture or unsets `WR_RUNNER_GUARD` is itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-runner-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard. `blizzard/tests/component/runner/store/test_isolation.py` proves
 that runner A's adapters read and change none of runner B's rows in one store. By eye: an adapter constructor typed

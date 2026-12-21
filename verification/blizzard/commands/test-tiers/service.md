@@ -47,8 +47,8 @@ The same tier also binds a whole-CLI external-tool fake the mock fleet emits (`b
 applies a version-2 export kept from a hub that still read it, its records naming secrets, to a real hub, and checks it
 is refused at its version, naming version 3, and writes nothing.
 
-When lease scratch is too long for Unix sockets, set `TMPDIR="$BLIZZARD_TMPDIR"` and `BLIZZARD_TEST_HOST_RUNTIME` to a
-unique private short directory for the Playwright host and scratch-host runtime directories. Keep logs, homes, fixture
+When lease scratch is too long for Unix sockets, set `TMPDIR="$WR_TMPDIR"` and `BLIZZARD_TEST_HOST_RUNTIME` to a unique
+private short directory for the Playwright host and scratch-host runtime directories. Keep logs, homes, fixture
 workspaces and test output in lease scratch; remove the runtime directory after the command. The pytest half's
 `short_host_runtime` fixture owns and removes its own private socket-only directories.
 

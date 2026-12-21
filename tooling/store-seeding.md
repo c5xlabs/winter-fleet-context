@@ -26,8 +26,8 @@ unresolved — and runs from the sibling `blizzard-mock` worktree under its own 
 Name a direct store-seeding verb's target store as `--dir "$BZ_HUB_RUNTIME"` or `--dir "$BZ_RUNNER_RUNTIME"`; the
 `blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` §State of this component owns how a `--dir` resolves to
 its store, and the `--url` form it stands in for. A `--dir` resolves only after `winter service up <env>` has brought
-that daemon up at least once, because the daemon's first start is what writes the `blizzard-hub.toml` or
-`blizzard-host.toml` the `--dir` reads.
+that daemon up at least once, because the daemon's first start is what writes the `winter-hub.toml` or
+`winter-host.toml` the `--dir` reads.
 
 Run `uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"` first whenever the store is not already
 known-clean. A `reset --store hub` strands the runner, and `winter service restart <env>/runner` re-joins it under a new

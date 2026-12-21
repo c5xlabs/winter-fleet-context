@@ -153,12 +153,12 @@ the `git` install, the migrate-before-host ordering, the `ENV` defaults, the doc
 `mise run compose-smoke` (`./scripts/compose-smoke.sh`) stands up the reference compose deployment
 (`packaging/docker/compose.yaml`: hub, postgres, Caddy) against a locally-built image on the localhost http-only
 evaluation profile, asserting: `GET /api/ready` through the Caddy proxy port reports `ready: true`; the hub's resolved
-`BZ_HUB_DB_URL` is the postgres one; and `docker compose down` without `-v` then `up` loses nothing — a durable artifact
+`WH_DB_URL` is the postgres one; and `docker compose down` without `-v` then `up` loses nothing — a durable artifact
 written into the postgres volume before the restart is still readable. `upper-tiers.yml` runs it as a job on every pull
 request and tag, like `blizzard:image-smoke`. The docker-free static compose contract (every durable path a named
 volume, the postgres health dependency, `trusted_proxies` matching the declared network subnet, the hub naming a
-postgres `BZ_HUB_DB_URL`, and — `test_hub_has_no_published_ports_only_reachable_through_the_proxy` — the hub publishing
-no port of its own) is pinned at `blizzard:unit-test` in `tests/guards/test_compose_deployment.py`.
+postgres `WH_DB_URL`, and — `test_hub_has_no_published_ports_only_reachable_through_the_proxy` — the hub publishing no
+port of its own) is pinned at `blizzard:unit-test` in `tests/guards/test_compose_deployment.py`.
 
 ### blizzard:collector-config
 

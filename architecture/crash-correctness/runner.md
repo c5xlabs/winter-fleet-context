@@ -712,7 +712,7 @@ only that runner. Without that flag a held-token mismatch is refused. This is a 
 database and renames the database and each sibling through `move_sqlite`, then applies the pending revisions. This is a
 **no-window** write. The presence of `host.db` decides the outcome: before the rename the pre-host store is whole under
 its old name, and after it the host store is whole under the new one, so a re-run either adopts again or migrates in
-place. A directory holding a pre-host `blizzard-runner.toml` and no `blizzard-host.toml` is refused untouched.
+place. A directory holding a pre-host `blizzard-runner.toml` and no `winter-host.toml` is refused untouched.
 
 A crash cannot leave both files. The database moves in one rename after the checkpoint, so `runner.db` is gone the
 moment `host.db` exists; what a crash can leave behind is an empty `-wal` or `-shm` sibling, which a re-run migrates
