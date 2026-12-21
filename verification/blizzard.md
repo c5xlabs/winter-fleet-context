@@ -153,6 +153,7 @@ detail names.
 | `blizzard:wheel-smoke`      | The serve smoke on the built wheel in a node-free venv           |
 | `blizzard:image-smoke`      | `mise run image-smoke`                                           |
 | `blizzard:compose-smoke`    | `mise run compose-smoke`                                         |
+| `blizzard:release-set`      | `python3 scripts/release_set.py staged \| published \| prior`    |
 | `blizzard:collector-config` | `mise run collector-config-check`                                |
 | `blizzard:ci`               | `gh run watch --repo paul-gross/blizzard <run-id> --exit-status` |
 

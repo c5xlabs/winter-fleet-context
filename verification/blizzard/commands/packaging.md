@@ -148,6 +148,28 @@ every pull request and tag; the multi-arch GHCR publish is not booted. The docke
 the `git` install, the migrate-before-host ordering, the `ENV` defaults, the documented mount path) is pinned at
 `blizzard:unit-test` in `tests/guards/test_container_image.py` — packaging rot fails the default gate with no docker.
 
+### blizzard:release-set
+
+`scripts/release_set.py` checks one complete release set against the publisher its tree names in
+`fleet-cli-release.toml`. Run the mode the change calls for:
+
+- `staged <version> <directory>` reads local files only: the exact file set and its checksums, the image reference, the
+  wheel's metadata and address, and every client archive's version. It also refuses a tree whose `release.yml` or
+  `push.yml` pushes another publisher's image. It proves nothing about provenance.
+- `published <tag>` runs `scripts/verify-release.sh`, then requires the eight published install records of a tag that
+  ships the clients, each naming that run, commit and archive. It takes several minutes, reads the run's logs, which
+  GitHub keeps for a limited time, and looks the tag up on `RELEASE_LOOKUP_REPO`.
+- `prior <image>:<tag>@<digest>` pulls a retained image and checks its signature against the workflow that made it. It
+  needs Docker. Run it on the deployed pin before a repository transfer.
+
+`published` and `prior` need `cosign`, and `published` a `gh` with `attestation verify`:
+`mise x cosign@3.1.3 gh@2.102.0 -- python3 scripts/release_set.py …`. The refusals are pinned at `blizzard:unit-test` in
+`tests/guards/test_release_set.py`.
+
+To rehearse a change of publisher, copy the tree, edit the publisher and both workflows there, build the wheel and
+image, assemble the set with `scripts/release-inventory.sh`, and run `staged` from the copy. Signing and publishing
+themselves are only proven by the first tag cut at the new address.
+
 ### blizzard:compose-smoke
 
 `mise run compose-smoke` (`./scripts/compose-smoke.sh`) stands up the reference compose deployment
