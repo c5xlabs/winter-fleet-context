@@ -131,7 +131,7 @@ explains:
   window's ground.
 - `hostlane.`, a registered host's own fact lane's after-push, before-mark window armed on the runner host, is swept by
   `test_kill9_at_host_lane_crash_point` over its lone member, `hostlane.after-push.before-mark`: the joined runner is
-  adopted by a host added at the hub, the host directory's `.env` takes its `BZ_HOST_TOKEN`, and the host's sampling
+  adopted by a host added at the hub, the host directory's `.env` takes its `WR_HOST_TOKEN`, and the host's sampling
   pass buffers a miss for the scaffolded subscription. After the kill the facts stay buffered with no mark recorded
   while the hub's own per-host mark already covers them; after an unarmed restart the host records a mark at or past
   them, clears them, and the invariants come back green. `blizzard-context/architecture/crash-correctness/runner.md`

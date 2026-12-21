@@ -94,9 +94,9 @@ un-instructed node is rejected at the fence, with no fallback left to land on.
 **Rule.** Both declaration CLIs read the worker's identity from the spawn environment, not from arguments the prompt
 threads:
 
-- `BLIZZARD_LEASE_ID` — the lease the declaration is recorded against.
-- `BLIZZARD_RUNNER_URL` — the runner API it posts to, `http://<host>:<port>/runners/<runner_id>`.
-- `BLIZZARD_LEASE_TOKEN` — the lease's capability token, sent as `X-Blizzard-Lease-Token` when present.
+- `WR_LEASE_ID` — the lease the declaration is recorded against.
+- `WR_WORKER_URL` — the runner API it posts to, `http://<host>:<port>/runners/<runner_id>`.
+- `WR_LEASE_TOKEN` — the lease's capability token, sent as `X-Winter-Lease-Token` when present.
 
 A prompt names only the declaration's own content flags (`--name`, or `--repo`/`--branch`/`--commit`).
 
@@ -106,5 +106,5 @@ authored prose.
 **Detect.** A prompt instructing the worker to pass identity — for example `--lease <lease-id>` — names a flag that does
 not exist: neither declaration CLI's signature has any argument a lease id, runner URL, or token could bind to.
 
-**Don't.** *"`winter runner artifact create --name findings --lease $BLIZZARD_LEASE_ID`"* — the flag does not exist, and
-the prompt now carries an identity value the spawn environment already supplies.
+**Don't.** *"`winter runner artifact create --name findings --lease $WR_LEASE_ID`"* — the flag does not exist, and the
+prompt now carries an identity value the spawn environment already supplies.

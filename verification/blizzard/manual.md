@@ -12,11 +12,11 @@ section per row, in that table's order. The `web:` methods live in [`./manual-we
 **Surface.** The release borrowing script's candidate selection and evidence output, driven offline with checked-in
 GitHub responses. This checks the script, not GitHub's real API or a published release.
 
-**Setup.** From the candidate `blizzard` worktree, with `BLIZZARD_TMPDIR` set to a disposable scratch directory:
+**Setup.** From the candidate `blizzard` worktree, with `WR_TMPDIR` set to a disposable scratch directory:
 
 ```bash
 source_repo="$PWD"
-scratch="$(mktemp -d "$BLIZZARD_TMPDIR/candidate-proof.XXXXXX")"
+scratch="$(mktemp -d "$WR_TMPDIR/candidate-proof.XXXXXX")"
 git clone --quiet --shared --no-tags --no-checkout "$source_repo" "$scratch/repo"
 cd "$scratch/repo"
 git sparse-checkout init --no-cone
@@ -92,7 +92,7 @@ used.
 the boundary between owned source and excluded dependency, cache, dot-directory and generated output. This
 developer-gate exercise does not start a hub or runner.
 
-**Setup.** From the candidate `blizzard` worktree, make a disposable copy under `BLIZZARD_TMPDIR` with the candidate's
+**Setup.** From the candidate `blizzard` worktree, make a disposable copy under `WR_TMPDIR` with the candidate's
 configuration and its installed tools available. Run all commands below from the copy, never injecting fixtures into the
 worktree. Preserve the candidate's ignore files: discovery must exercise their interaction with both gates. Choose
 unique fixture names that do not overwrite existing files, and record the candidate revision and copy location.
@@ -202,7 +202,7 @@ The env's runner spawns the fenced mock harness (`tool:mock-fleet`), never a rea
 `tool:mock-data` only after the daemon's first start, and leave a seeded runner's local pause engaged;
 [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) owns why on both counts.
 
-Restart the env's runner — to pick up an edited `blizzard-host.toml`, say — with `winter service restart <env>/runner`;
+Restart the env's runner — to pick up an edited `winter-host.toml`, say — with `winter service restart <env>/runner`;
 `workspace:/context/project/instance.md` §Traps on `xps` owns how to stop any other runner.
 
 **Steps.**
@@ -246,9 +246,9 @@ curl -fs "$BZ_HUB_URL/api/health"
 ```
 
 Confirm the URL names the env-local loopback hub. Run the candidate CLI from `<env>/blizzard`; keep fixtures and
-evidence under `$BLIZZARD_TMPDIR`. Isolate inherited host and runner tokens and operator-session state so neither
-scratch host picks up another identity. Never target the hosted hub, singleton directories or stores, or another
-environment. Keep both scratch hosts stopped throughout; never start either runner.
+evidence under `$WR_TMPDIR`. Isolate inherited host and runner tokens and operator-session state so neither scratch host
+picks up another identity. Never target the hosted hub, singleton directories or stores, or another environment. Keep
+both scratch hosts stopped throughout; never start either runner.
 
 **Steps.**
 
@@ -505,9 +505,9 @@ production bundle publisher and launch through `OpenCodeAdapter`, not the compat
 source paths and effective directory; redact credentials and substitution contents from retained output.
 
 From `<env>/blizzard`, run `uv run python scripts/probe_opencode_operator_bundle.py --login <auth.json>` with
-`BLIZZARD_TMPDIR` set to the lease scratch directory. The source login must have at least an hour remaining on its
-access token. The script copies it into the disposable `XDG_DATA_HOME` (never symlinks it), stages all three config
-scopes, launches through the production adapter and prints a sanitized result with per-invocation tool names and
+`WR_TMPDIR` set to the lease scratch directory. The source login must have at least an hour remaining on its access
+token. The script copies it into the disposable `XDG_DATA_HOME` (never symlinks it), stages all three config scopes,
+launches through the production adapter and prints a sanitized result with per-invocation tool names and
 plugin/heartbeat counts. It removes the disposable home on exit. Its heartbeat recorder intercepts the runner plugin's
 real CLI command; the env-local runner API check below proves that command's endpoint separately.
 
@@ -661,7 +661,7 @@ mid-lineage.
 **OpenCode exercise.** From the provisioned `blizzard` worktree, use an admitted real OpenCode binary and run:
 
 ```bash
-uv run python scripts/probe_opencode_compaction_window.py --binary <absolute-opencode> --window 8k --evidence-dir "$BLIZZARD_TMPDIR/compaction-window"
+uv run python scripts/probe_opencode_compaction_window.py --binary <absolute-opencode> --window 8k --evidence-dir "$WR_TMPDIR/compaction-window"
 ```
 
 The probe uses the production adapter, a fixture limits catalog, disposable roots and a loopback provider. It grows
@@ -705,8 +705,8 @@ each value maps to are `docs/deployment/worker-spawn.md` `## Harness autonomy`'s
 mock-driven tier observes either CLI's handling, are [`./gaps.md`](./gaps.md#headless-permission-handling)'s.
 
 **Setup.** Real `opencode` in the runner's admitted range and a real `claude` with a login, from `<env>/blizzard` with
-`BLIZZARD_TMPDIR` set. OpenCode runs against a deterministic loopback OpenAI-compatible stub, so its tool call is
-guaranteed and it needs no credential; Claude Code runs a cheap model.
+`WR_TMPDIR` set. OpenCode runs against a deterministic loopback OpenAI-compatible stub, so its tool call is guaranteed
+and it needs no credential; Claude Code runs a cheap model.
 
 **Steps.** Run `uv run python scripts/probe_headless_permission_refusal.py` (`--skip-claude` omits Claude Code). Per
 autonomy value it launches through the production adapters under a disposable home and scratch project. OpenCode cells
@@ -770,10 +770,10 @@ settings document's `env`, and whether the telemetry it exports reaches a runner
 trace parenting the runner admits ([`./gaps.md`](./gaps.md#claude-code-telemetry-precedence) owns why no hermetic tier
 stands in).
 
-**Setup.** A real Claude Code CLI inside the admitted range, from `<env>/blizzard` with `BLIZZARD_TMPDIR` set. Part (a)
-needs no login and spends no tokens. Part (b) uses `blizzard:manual-live-node`'s setup with
-`[tracing] harness_telemetry` on and a local OTLP sink as the runner's export destination. Managed-settings precedence
-is not probed: it stays the static reading (managed `env` wins per signal family) unless walked by hand.
+**Setup.** A real Claude Code CLI inside the admitted range, from `<env>/blizzard` with `WR_TMPDIR` set. Part (a) needs
+no login and spends no tokens. Part (b) uses `blizzard:manual-live-node`'s setup with `[tracing] harness_telemetry` on
+and a local OTLP sink as the runner's export destination. Managed-settings precedence is not probed: it stays the static
+reading (managed `env` wins per signal family) unless walked by hand.
 
 **Steps.**
 
@@ -803,7 +803,7 @@ into `default-delivery` ends the chunk after the one `triage` node.
 8. Run one node with `harness_telemetry` on and no operator destination in the worker settings. The sink holds Claude
    Code metrics, logs, and spans under `blizzard-claude-code`, each stamped with the node's chunk, lease, and runner;
    the spans sit under the step root; a span from a `blizzard` command the worker ran parents on the step root, since
-   the CLI reads only `BLIZZARD_TRACEPARENT`; `blizzard runner status` shows all three signals captured.
+   the CLI reads only `WR_TRACEPARENT`; `blizzard runner status` shows all three signals captured.
 9. For the handoff to programs that read `TRACEPARENT`, run one `haiku` `claude -p` turn under the same switches, with a
    known `TRACEPARENT` and a traces sink, that runs `printenv TRACEPARENT` through `Bash`: the printed span id is one of
    Claude Code's spans.
@@ -829,9 +829,9 @@ the real CLI decides whether, how often, and on whose behalf it heartbeats, so n
 streams are the contract corpus under `blizzard/src/winter_fleet/runner/harness/contracts/claude_code/<version>/`.
 
 **Setup.** Every Claude Code version installed in the environment inside the admitted range (`>=2.1`) — the installed
-binaries sit under `~/.local/share/claude/versions/` — and a login. A disposable cwd under `$BLIZZARD_TMPDIR` (a
-`mktemp -d` directory outside a lease), one per run. The cheapest model (`--model haiku`). Nothing outside the
-disposable cwd is written: no runner, no hub, no store.
+binaries sit under `~/.local/share/claude/versions/` — and a login. A disposable cwd under `$WR_TMPDIR` (a `mktemp -d`
+directory outside a lease), one per run. The cheapest model (`--model haiku`). Nothing outside the disposable cwd is
+written: no runner, no hub, no store.
 
 **Steps.** Run each from its own disposable cwd, with `--allowedTools Bash Agent`, stdout to a file:
 
@@ -889,7 +889,7 @@ release that adds a runner revision or graduates the directory, once per runner 
 **Hazards.** The live store file is only ever read, by SQLite's backup API; nothing in the rehearsal opens it for
 writing, migrates it, or points a daemon at it. Every command after the copy names the scratch directory, never the live
 one. The scratch directory carries no `.env` and no `data/secret-keys/`, and the rehearsal shell sets no
-`BZ_HOST_SECRET_KEY`, so no hub token leaves the live directory readable — a copied store's sealed tokens do not open
+`WR_HOST_SECRET_KEY`, so no hub token leaves the live directory readable — a copied store's sealed tokens do not open
 without the live host's key — and nothing can reach a hub.
 
 **Setup.** A scratch virtualenv with the release's wheel installed (`uv venv`, then `uv pip install <wheel>`), so the
@@ -902,7 +902,7 @@ copy of the live directory's `blizzard-runner.toml` and an empty `data/`.
    `sqlite3 -readonly <live dir>/data/runner.db ".backup '<scratch dir>/data/runner.db'"` — never a file copy, which can
    miss pages still in the WAL. `-readonly` keeps the shell from checkpointing the live WAL when it closes.
 2. Convert the scratch directory as the release's `docs/upgrade.md` §Host graduation boundary does at its
-   file-conversion step: write `blizzard-host.toml` from the copied `blizzard-runner.toml`, with the one `[[runner]]`
+   file-conversion step: write `winter-host.toml` from the copied `blizzard-runner.toml`, with the one `[[runner]]`
    carrying the `id` the page's step 6 names, a `db_url` naming the live directory's store dropped so the default
    `data/host.db` applies, and no `token_env`; then rename the copied file to `blizzard-runner.toml.graduated`. The
    conversion is the procedure under rehearsal, so a step that does not work as the page words it is a finding against
@@ -1149,11 +1149,10 @@ repeatable migration-case coverage on Postgres independently of the CLI.
 
 **Setup.** From the `blizzard` worktree: `initdb -A trust -D <dir>/data`, then `pg_ctl` on a private port with a short
 `-k` socket directory (the socket path is capped near 100 bytes) and `listen_addresses=''`, then `createdb hub`. Point
-the hub at it with `BZ_HUB_DB_URL='postgresql+psycopg://@/hub?host=<socket dir>&port=<port>'` and
-`BZ_HUB_DIR=<empty dir>`, and run every `blizzard` command as
-`uv run --no-sync --with 'psycopg[binary]==3.3.4' blizzard hub …
---allow-external-db`. Stop the cluster with
-`pg_ctl stop` and remove its directories when done.
+the hub at it with `WH_DB_URL='postgresql+psycopg://@/hub?host=<socket dir>&port=<port>'` and `WH_DIR=<empty dir>`, and
+run every `blizzard` command as `uv run --no-sync --with 'psycopg[binary]==3.3.4' blizzard hub …
+--allow-external-db`.
+Stop the cluster with `pg_ctl stop` and remove its directories when done.
 
 **Steps.**
 
@@ -1176,7 +1175,7 @@ repeatable migration-case coverage independently of the CLI and does not race wr
 
 **Setup.** As `blizzard:manual-postgres-migrations`: a private cluster on loopback (`initdb -A trust`, `pg_ctl` on a
 private port, `createdb`), and every `blizzard` command run under `uv run --no-sync --with 'psycopg[binary]==3.3.4'`. A
-scratch host directory scaffolded by `Runtime.init`, its `blizzard-host.toml` `db_url` set to the cluster.
+scratch host directory scaffolded by `Runtime.init`, its `winter-host.toml` `db_url` set to the cluster.
 
 **Steps.**
 
@@ -1202,20 +1201,20 @@ as an operator and reads its verdict.
 
 **Setup.** From the feature environment's `blizzard` worktree, use a fresh disposable directory, never a real host or
 its store. The support fixture initializes and migrates the host and registers a synthetic runner; its corruption adds
-two held bindings for distinct chunks to the same workspace and environment. Set `BLIZZARD_TMPDIR` to the session's
-private scratch directory if it is not already set.
+two held bindings for distinct chunks to the same workspace and environment. Set `WR_TMPDIR` to the session's private
+scratch directory if it is not already set.
 
 **Steps.** Keep the commands, output, exit codes, specimen path, provenance and ownership with the verification report.
 The following creates a directory owned by the invoking user under the approved scratch location:
 
 ```bash
-export SPECIMEN="$(mktemp -d "${BLIZZARD_TMPDIR:?}/runner-invariants.XXXXXX")/host"
+export SPECIMEN="$(mktemp -d "${WR_TMPDIR:?}/runner-invariants.XXXXXX")/host"
 uv run blizzard dev check-invariants --help
 uv run python -c 'import os; from pathlib import Path; from tests.support.runner_invariant_specimens import healthy; healthy(Path(os.environ["SPECIMEN"]))'
 uv run blizzard dev check-invariants --runner-dir "$SPECIMEN"; echo "exit=$?"
 uv run python -c 'import os; from pathlib import Path; from tests.support.runner_invariant_specimens import corrupt; corrupt(Path(os.environ["SPECIMEN"]))'
 uv run blizzard dev check-invariants --runner-dir "$SPECIMEN"; echo "exit=$?"
-export SPECIMEN="$(mktemp -d "${BLIZZARD_TMPDIR:?}/runner-invariants.XXXXXX")/host"
+export SPECIMEN="$(mktemp -d "${WR_TMPDIR:?}/runner-invariants.XXXXXX")/host"
 uv run python -c 'import os; from pathlib import Path; from tests.support.runner_invariant_specimens import healthy; healthy(Path(os.environ["SPECIMEN"]))'
 uv run blizzard dev check-invariants --runner-dir "$SPECIMEN"; echo "exit=$?"
 ```
@@ -1308,7 +1307,7 @@ with a routine's charge.
   `winter-fleet runner init <dir> --hub <env-local hub url>`, which adds it there and seals its token in its host store.
   Then set the `[[runner]]`'s `name`, add the `[[workspace]]` its binding names — `init` declares none — with `envs` set
   to the dedicated env, the runner's binding to `agents = 1`, `[worker] path_prepend` to the mise shims, and
-  `[opencode] enabled = false`, with `BZ_HARNESS_BINARY` set to the real harness and `base_branch` set to the branch
+  `[opencode] enabled = false`, with `WR_HARNESS_BINARY` set to the real harness and `base_branch` set to the branch
   under test. It starts from a clean environment, never the env band, so no mock fence reaches the real harness. The
   runner resets the dedicated env to `base_branch` on every acquire; a branch already checked out in another env's
   worktree cannot be that base, so name a remote-tracking ref that only the verification needs
@@ -1377,8 +1376,8 @@ node consumed the asset as its addendum directs, and the runner's lease never re
 — the commands a release engineer runs and the Markdown a person reads on a release page. No test fixture shows how the
 rendered notes read, or that the task resolves the tag's tree rather than the working tree's.
 
-**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
-there are never pushed. Exercise both a pre-1.0 minor (`0.Y`) and a major (`X`) with synthetic released directories; the
+**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$WR_TMPDIR`, run from its root. Tags created there
+are never pushed. Exercise both a pre-1.0 minor (`0.Y`) and a major (`X`) with synthetic released directories; the
 clone's CLI must load the implementation under exercise.
 
 **Steps.**
@@ -1426,12 +1425,12 @@ inherited-finding rule, the declared-break admission, the open-marked response e
 the two outputs (`--json` and `compat-breaks.json`). The unit tests build their repositories from hand-made documents;
 this method reads the verdicts and files as a person running the check would.
 
-**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
-there are never pushed. Tag two synthetic releases (a stable `v0.2.0` and a candidate) on commits whose committed
-documents carry a deprecated route and an undeprecated one, and set `src/winter_fleet/wire/window.toml` to the matching
-`floor`. For steps 6 to 9, tag `v0.2.0` and `v0.3.0` instead, with `floor = "0.2"`, on commits whose wire route answers
-a response enum: `v0.2.0`'s position reaching it unmarked, `v0.3.0`'s marked `x-blizzard-open`. The clone's CLI must
-load the implementation under exercise.
+**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$WR_TMPDIR`, run from its root. Tags created there
+are never pushed. Tag two synthetic releases (a stable `v0.2.0` and a candidate) on commits whose committed documents
+carry a deprecated route and an undeprecated one, and set `src/winter_fleet/wire/window.toml` to the matching `floor`.
+For steps 6 to 9, tag `v0.2.0` and `v0.3.0` instead, with `floor = "0.2"`, on commits whose wire route answers a
+response enum: `v0.2.0`'s position reaching it unmarked, `v0.3.0`'s marked `x-blizzard-open`. The clone's CLI must load
+the implementation under exercise.
 
 **Steps.**
 
@@ -1473,8 +1472,8 @@ clone only.
 check's refusal when `winter-fleet-compat` cannot name the supported releases. The unit and component tests build their
 repositories from synthetic snapshots and a stubbed `winter-fleet-compat`; this method runs the real one.
 
-**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$BLIZZARD_TMPDIR`, run from its root. Tags created
-there are never pushed. Tag two synthetic releases (a candidate and a stable `v0.2.0`) on commits whose
+**Setup.** A throwaway `git clone` of the `blizzard` worktree under `$WR_TMPDIR`, run from its root. Tags created there
+are never pushed. Tag two synthetic releases (a candidate and a stable `v0.2.0`) on commits whose
 `src/winter_fleet/foundation/flags/registry.toml` declares one flag `off`, and set `src/winter_fleet/wire/window.toml`
 so `uv run winter-fleet-compat releases` lists them. The clone's CLI must load the implementation under exercise.
 
@@ -1503,10 +1502,10 @@ each tree, the revisions and colocated tests it deletes, what it leaves above th
 absorbed revision, and a second run. The unit tests fold synthetic trees with a fake renderer; this method reads the
 real release's wheel, history and files as an operator running a fold would.
 
-**Setup.** A throwaway `git clone` of the `blizzard` worktree on the branch under verification, under
-`$BLIZZARD_TMPDIR`, run from its root, with `GH_TOKEN` set and `GH_REPO` naming the repository (the clone's origin is
-not on GitHub). The floor is the `oldest` entry of `uv run winter-fleet-compat releases --json`. The clone's CLI must
-load the implementation under exercise.
+**Setup.** A throwaway `git clone` of the `blizzard` worktree on the branch under verification, under `$WR_TMPDIR`, run
+from its root, with `GH_TOKEN` set and `GH_REPO` naming the repository (the clone's origin is not on GitHub). The floor
+is the `oldest` entry of `uv run winter-fleet-compat releases --json`. The clone's CLI must load the implementation
+under exercise.
 
 **Steps.**
 
@@ -1539,12 +1538,12 @@ attached files, and an install from the release page. The `verify` job runs the 
 the one verifier that shares nothing with the run that built the release. It also proves the script's refusal of a
 release cut before the first verifiable one.
 
-**Setup.** An empty directory under `$BLIZZARD_TMPDIR`, with the script copied in alone from the worktree under
-verification, so the run proves it needs no checkout. The workspace's own `gh` has no `attestation` command and `cosign`
-is not installed, so `mise` supplies both pinned, run from that directory:
+**Setup.** An empty directory under `$WR_TMPDIR`, with the script copied in alone from the worktree under verification,
+so the run proves it needs no checkout. The workspace's own `gh` has no `attestation` command and `cosign` is not
+installed, so `mise` supplies both pinned, run from that directory:
 
 ```bash
-mkdir -p "$BLIZZARD_TMPDIR/verify-release" && cd "$BLIZZARD_TMPDIR/verify-release"
+mkdir -p "$WR_TMPDIR/verify-release" && cd "$WR_TMPDIR/verify-release"
 cp <env>/blizzard/scripts/verify-release.sh .
 mise x cosign@3.1.3 gh@2.102.0 -- ./verify-release.sh <tag>
 ```
@@ -1568,9 +1567,9 @@ directory it removes.
 staged Fleet client over a loopback release server, in both repository modes, then running it directly and launched.
 
 **Setup.** A Linux or macOS host with the Rust that `rust-toolchain.toml` pins, `gh` and network access. From the
-candidate `blizzard` worktree, make two empty directories, `<work>` and `<out>`, under `$BLIZZARD_TMPDIR`; both paths
-must be absolute and outside the checkout. `<Q>` is the host's target triple, the `-musl` one on Linux, and `<V>` is the
-version the built clients report.
+candidate `blizzard` worktree, make two empty directories, `<work>` and `<out>`, under `$WR_TMPDIR`; both paths must be
+absolute and outside the checkout. `<Q>` is the host's target triple, the `-musl` one on Linux, and `<V>` is the version
+the built clients report.
 
 **Steps.**
 
@@ -1579,7 +1578,7 @@ version the built clients report.
    `<work>/THIRD-PARTY-NOTICES.md`.
 3. Run `python3 scripts/fleet_release.py pack <V> <Q> <work> <out>`.
 4. Run `python3 scripts/fleet_release.py preflight paul-gross/blizzard <V> <Q> <out> fleet-cli-release.toml`.
-5. Copy the pins into `$BLIZZARD_TMPDIR`, alter the hash of `<Q>` and run step 4 against the copy.
+5. Copy the pins into `$WR_TMPDIR`, alter the hash of `<Q>` and run step 4 against the copy.
 
 **Passes when.** Step 4 exits 0 and prints four `loopback` install records, one per role and repository, and leaves no
 `fleet-` temporary directory or listening server behind. Step 5 exits 1 naming the pinned hash, with no install record.

@@ -111,9 +111,9 @@ its borrower.
 ## The tenant statement guard is on in every tier
 
 Every daemon any tier spawns runs with the tenant statement guard on, whether the suite is Python or Playwright. The
-Python suite plugin's (`tests/support/suite_plugin.py`) `pytest_configure` sets `BLIZZARD_TENANT_GUARD=1` and installs
-the guard (`src/winter_fleet/hub/store/tenant_guard.py`) in the test process, and every hub a service or crash test
-spawns inherits the variable and installs the guard as it opens its engine (`open_hub_engine`,
+Python suite plugin's (`tests/support/suite_plugin.py`) `pytest_configure` sets `WH_TENANT_GUARD=1` and installs the
+guard (`src/winter_fleet/hub/store/tenant_guard.py`) in the test process, and every hub a service or crash test spawns
+inherits the variable and installs the guard as it opens its engine (`open_hub_engine`,
 `src/winter_fleet/hub/composition.py`). The Playwright harness sets it through `tests/daemon-env.json`; its daemon-log
 refusal check fails the request's test, or the run when no request owns the refusal. Only the value `1` switches the
 guard on. Fixture SQL a test writes raw is outside the guard's reach, so it names the tenant itself.
@@ -124,11 +124,11 @@ owns what the guard refuses and its exemption.
 ## The runner statement guard is on in every tier
 
 The runner store has a guard of its own, switched on beside the tenant guard in every spawned daemon. Python's same
-`pytest_configure` sets `BLIZZARD_RUNNER_GUARD=1` and installs the guard
-(`src/winter_fleet/runner/store/runner_guard.py`) in the test process. Every runner a service or crash test spawns
-inherits the variable and installs the guard as it composes its host graph (`build_host_process`,
-`src/winter_fleet/runner/composition.py`). Playwright's `tests/daemon-env.json` also sets it; the harness fails a
-refusal in a daemon log against the responsible test or the run.
+`pytest_configure` sets `WR_RUNNER_GUARD=1` and installs the guard (`src/winter_fleet/runner/store/runner_guard.py`) in
+the test process. Every runner a service or crash test spawns inherits the variable and installs the guard as it
+composes its host graph (`build_host_process`, `src/winter_fleet/runner/composition.py`). Playwright's
+`tests/daemon-env.json` also sets it; the harness fails a refusal in a daemon log against the responsible test or the
+run.
 
 Only the value `1` switches the guard on. `bzh:runner-scoped-store`'s Detect
 ([../../architecture/system-shape/runner-scoping.md](../../architecture/system-shape/runner-scoping.md#adapters-hold-the-bound-seam-bzhrunner-scoped-store))

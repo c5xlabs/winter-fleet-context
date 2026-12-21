@@ -50,15 +50,15 @@ curl -fsS "http://localhost:$BZ_FORGE_PORT/repos/blizzard/toy-api" \
 The mint needs the workspace root explicitly: without a winter source it mints origins and an empty workspace. Leave any
 pre-existing fixture intact.
 
-**Restart exercise.** From `bz3/blizzard-mock`, set `BLIZZARD_TMPDIR` to the lease's scratch directory. The following
-creates a new, winter-free fixture beneath it, launches only its own forge, and records the HTTP and git checks. It
-requires a free scratch path, and never sets `BZ_FORGE_RUNTIME` in the feature environment or its hub:
+**Restart exercise.** From `bz3/blizzard-mock`, set `WR_TMPDIR` to the lease's scratch directory. The following creates
+a new, winter-free fixture beneath it, launches only its own forge, and records the HTTP and git checks. It requires a
+free scratch path, and never sets `BZ_FORGE_RUNTIME` in the feature environment or its hub:
 
 ```bash
 cd bz3/blizzard-mock
-: "${BLIZZARD_TMPDIR:?set BLIZZARD_TMPDIR to the lease scratch directory}"
+: "${WR_TMPDIR:?set WR_TMPDIR to the lease scratch directory}"
 export PROOF_ROOT
-PROOF_ROOT="$(mktemp -d "$BLIZZARD_TMPDIR/forge-proof.XXXXXXXX")"
+PROOF_ROOT="$(mktemp -d "$WR_TMPDIR/forge-proof.XXXXXXXX")"
 env -u BLIZZARD_MOCK_WINTER_SOURCE uv run blizzard-mock-fixture mint \
   --env bz3 --scratch-root "$PROOF_ROOT/fixtures"
 uv run python - <<'PY'
@@ -273,9 +273,9 @@ do not destroy a fixture that existed before the exercise.
 
 **Surface.** The offline fixture schema CLI and its checked-in schema, without target selection or initialization.
 
-**Setup.** From a provisioned env's `blizzard-mock` worktree, use a shell without `DATABASE_URL`, `BZ_HUB_URL`,
-`BZ_HUB_RUNTIME`, `BZ_RUNNER_RUNTIME`, or `WINTER_ENV`. Do not resolve a target or start services for this method. Set
-`BLIZZARD_TMPDIR` to a scratch directory.
+**Setup.** From a provisioned env's `blizzard-mock` worktree, use a shell without `DATABASE_URL`, `WH_URL`,
+`BZ_HUB_URL`, `BZ_HUB_RUNTIME`, `BZ_RUNNER_RUNTIME`, or `WINTER_ENV`. Do not resolve a target or start services for this
+method. Set `WR_TMPDIR` to a scratch directory.
 
 **Steps.**
 
@@ -284,9 +284,9 @@ do not destroy a fixture that existed before the exercise.
 2. Capture and check the schema:
 
    ```bash
-   uv run blizzard-mock-data fixture schema > "$BLIZZARD_TMPDIR/fixture-schema.json"
-   cmp "$BLIZZARD_TMPDIR/fixture-schema.json" fixtures/schema.json
-   uv run python -m json.tool "$BLIZZARD_TMPDIR/fixture-schema.json" > /dev/null
+   uv run blizzard-mock-data fixture schema > "$WR_TMPDIR/fixture-schema.json"
+   cmp "$WR_TMPDIR/fixture-schema.json" fixtures/schema.json
+   uv run python -m json.tool "$WR_TMPDIR/fixture-schema.json" > /dev/null
    ```
 
 **Passes when.** Every command exits successfully, the schema stdout is JSON only and matches `fixtures/schema.json`
@@ -298,15 +298,15 @@ byte for byte, and no target is selected or initialized.
 hub and mock forge, without a runner daemon but for step 12, whose `runner: self` needs one. Secret values are
 write-only: existing names can be adopted, but their plaintext cannot be compared.
 
-**Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
-feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
+**Setup.** Use the lease's private `$WR_TMPDIR`, never a hosted hub, another env, or a host runtime. From the feature
+env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
 workspace root containing the committed winter CLI and installed process-compose extension. The harness mints and
 provisions its own workspace, initializes its hub, starts only `work/forge` and `work/hub`, waits for their health, and
 publishes their ephemeral ports to `winter env work --resolve`. It tears down its own services when the subshell exits:
 
 ```bash
 export WINTER_SOURCE=/absolute/path/to/workspace
-cat > "$BLIZZARD_TMPDIR/fixture-apply-manual.py" <<'PY'
+cat > "$WR_TMPDIR/fixture-apply-manual.py" <<'PY'
 import os
 import shutil
 import subprocess
@@ -314,7 +314,7 @@ from pathlib import Path
 from tests.support.fixture_apply_environment import FixtureApplyEnvironment
 
 mock = Path.cwd()
-scratch = Path(os.environ["BLIZZARD_TMPDIR"]) / "fixture-apply-manual"
+scratch = Path(os.environ["WR_TMPDIR"]) / "fixture-apply-manual"
 with FixtureApplyEnvironment(
     scratch, Path(os.environ["WINTER_SOURCE"]),
     mock.parent / "blizzard" / ".venv" / "bin" / "blizzard-hub",
@@ -324,22 +324,22 @@ with FixtureApplyEnvironment(
     env = {**f.env, "MOCK": str(mock), "SCRATCH": str(scratch)}
     subprocess.run(["bash", "--noprofile", "--norc"], cwd=f.layout.workspace, env=env, check=True)
 PY
-PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" uv run python "$BLIZZARD_TMPDIR/fixture-apply-manual.py"
+PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" uv run python "$WR_TMPDIR/fixture-apply-manual.py"
 ```
 
 Inside that shell, all fixture commands must run from the scratch workspace so `winter` resolves `work`, not the feature
 env. The Python script is a file rather than stdin, so the shell inherits the terminal. For a headless run, feed a
-prepared command script to the same invocation with `< "$BLIZZARD_TMPDIR/commands.sh"`; the harness remains active until
-that shell exits. Invoke the worktree CLI as `uv run --project "$MOCK" blizzard-mock-data`. Confirm both
+prepared command script to the same invocation with `< "$WR_TMPDIR/commands.sh"`; the harness remains active until that
+shell exits. Invoke the worktree CLI as `uv run --project "$MOCK" blizzard-mock-data`. Confirm both
 `curl --noproxy '*' -fsS "$BZ_HUB_URL/api/health"` and `curl --noproxy '*' -fsS "$BZ_FORGE_URL/healthz"` succeed, the
 runner runtime does not exist, and `$BZ_HUB_RUNTIME/fixtures/ledger.db` is absent.
 
 **Steps.** Retain commands, exit codes and sanitized observations. Read `/api/me` and use its first tenant's id in
-`X-Blizzard-Tenant` for independent `/api/config/export` reads. For example:
+`X-Winter-Tenant` for independent `/api/config/export` reads. For example:
 
 ```bash
 TENANT=$(curl --noproxy '*' -fsS "$BZ_HUB_URL/api/me" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tenants"][0]["tenant_id"])')
-curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
+curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
 "$MOCK/../blizzard/.venv/bin/blizzard" hub source list --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
 "$MOCK/../blizzard/.venv/bin/blizzard" hub source get toy-api --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
 "$MOCK/../blizzard/.venv/bin/blizzard" hub project get default --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
@@ -379,8 +379,8 @@ to independently confirm source records and project links, including on the unch
    YAML
    uv run --project "$MOCK" blizzard-mock-data fixture check "$SCRATCH/people.yaml" --env work --report json
    uv run --project "$MOCK" blizzard-mock-data fixture apply "$SCRATCH/people.yaml" --env work --report json
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/members"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/invitations"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/members"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/invitations"
    ```
 
    Check that the member has the declared role and the invitation has the declared email and role. Record the ledger and
@@ -449,8 +449,8 @@ to independently confirm source records and project links, including on the unch
    confirm the graph inventory includes `garden-routine`:
 
    ```bash
-   curl --noproxy '*' -fsS -X POST -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/sync"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
+   curl --noproxy '*' -fsS -X POST -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/sync"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
    ```
 
    Capture graph inventory, v3 export and ledger absence or logical contents before check. The new project is absent
@@ -459,14 +459,14 @@ to independently confirm source records and project links, including on the unch
    IDs from their inventories and the person's user ID from `/api/members`. Detail reads apply after creation:
 
    ```bash
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/$GRAPH_ID"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/$GRAPH_ID"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
    # Before apply, expect 404; repeat after check.
-   curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
+   curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
    # After apply:
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/garden-proposals/$PROPOSAL_ID"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/garden-proposals/$PROPOSAL_ID"
    ```
 
    Save these as `"$SCRATCH/graph-shell.yaml"`, `"$SCRATCH/graphs.yaml"` and `"$SCRATCH/gardening.yaml"`. Run:
@@ -488,10 +488,10 @@ to independently confirm source records and project links, including on the unch
    Read the runs and findings back, taking chunk and finding IDs from the lists:
 
    ```bash
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runs?since=$SINCE"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runs/$CHUNK_ID"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/findings?include_gone=true&limit=200"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/findings/$FINDING_ID"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/runs?since=$SINCE"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/runs/$CHUNK_ID"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/findings?include_gone=true&limit=200"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/findings/$FINDING_ID"
    ```
 
    Confirm each run is listed `done` at its declared time with its measurement and counts, and its delta names the
@@ -507,7 +507,7 @@ to independently confirm source records and project links, including on the unch
    Finally, run the live hub invariant check with ambient runner target variables unset:
 
    ```bash
-   env -u BZ_RUNNER_DIR -u BZ_RUNNER_URL -u BZ_RUNNER_RUNTIME \
+   env -u WR_DIR -u WR_URL -u BZ_RUNNER_DIR -u BZ_RUNNER_URL -u BZ_RUNNER_RUNTIME \
      "$MOCK/../blizzard/.venv/bin/blizzard" dev check-invariants --hub-url "$BZ_HUB_URL"
    ```
 
@@ -542,8 +542,8 @@ to independently confirm source records and project links, including on the unch
    YAML
    uv run --project "$MOCK" blizzard-mock-data fixture check "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" --env work --report json
    uv run --project "$MOCK" blizzard-mock-data fixture apply "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" --env work --report json
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runners?include_retired=true"
-   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/hosts"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/runners?include_retired=true"
+   curl --noproxy '*' -fsS -H "X-Winter-Tenant: $TENANT" "$BZ_HUB_URL/api/hosts"
    "$MOCK/../blizzard/.venv/bin/blizzard" hub runner list --all --json --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
    ```
 
@@ -588,7 +588,7 @@ to independently confirm source records and project links, including on the unch
     ACTIVITY=$(curl --noproxy '*' -fsS "$BZ_HUB_URL/api/admin/tenants" | python3 -c 'import json,sys
     d = json.load(sys.stdin)
     print(next(t["tenant_id"] for t in (d if isinstance(d, list) else d["tenants"]) if t["name"] == "activity-proof"))')
-    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $ACTIVITY" "$BZ_HUB_URL/api/chunks"
+    curl --noproxy '*' -fsS -H "X-Winter-Tenant: $ACTIVITY" "$BZ_HUB_URL/api/chunks"
     ```
 
     Each chunk shows its declared status, and the `running` and `waiting_on_human` ones their node and runner. Apply
@@ -713,14 +713,14 @@ to independently confirm source records and project links, including on the unch
     check exits 2 at its line. Restore it and run the invariant check of step 8; it exits 0.
 
 12. Exercise `runner: self` in a second harness run, after exiting the first subshell. In a copy of the setup script
-    saved as `$BLIZZARD_TMPDIR/fixture-apply-self.py` and run as the first was, set `scratch` to
-    `Path(os.environ["BLIZZARD_TMPDIR"]) / "s"` (a runner's socket path is short) and call `host = f.start_runner()`
-    before the shell, adding `"RUNNER_HOST": host` to its `env`. Inside that shell:
+    saved as `$WR_TMPDIR/fixture-apply-self.py` and run as the first was, set `scratch` to
+    `Path(os.environ["WR_TMPDIR"]) / "s"` (a runner's socket path is short) and call `host = f.start_runner()` before
+    the shell, adding `"RUNNER_HOST": host` to its `env`. Inside that shell:
 
     ```bash
     BLIZZARD="$MOCK/../blizzard/.venv/bin/blizzard"
     RID=$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["runner"][0]["id"])' \
-      "$BZ_RUNNER_RUNTIME/blizzard-host.toml")
+      "$BZ_RUNNER_RUNTIME/winter-host.toml")
     # The first pass joins and prepares the workspace, which outlasts `runner tick`'s own wait.
     curl --noproxy '*' -fsS --max-time 240 -X POST "$RUNNER_HOST/runners/$RID/api/ticks"
     # The host's own tenant need not hold the packaged graphs the starter file also names.
@@ -796,8 +796,8 @@ separately. That component test injects failures after the pending ledger write 
 actual SQL and HTTP operations; it does not replace the live shell check above.
 
 **Teardown.** Exit each subshell to stop only the harness-owned services. Remove only
-`"$BLIZZARD_TMPDIR/fixture-apply-manual"`, step 12's `"$BLIZZARD_TMPDIR/s"` and the two setup scripts after retaining
-sanitized evidence.
+`"$WR_TMPDIR/fixture-apply-manual"`, step 12's `"$WR_TMPDIR/s"` and the two setup scripts after retaining sanitized
+evidence.
 
 ### `blizzard-mock:manual-seeded-board`
 
@@ -869,7 +869,7 @@ every tick.
    curl -fs "http://127.0.0.1:$BZ_RUNNER_PORT/runners/<runner-id>/api/chunks/<chunk-id>/transcripts"
    ```
 
-   The runner id is `$BZ_RUNNER_RUNTIME/blizzard-host.toml`'s `[[runner]] id`; a chunk id is in its board URL.
+   The runner id is `$BZ_RUNNER_RUNTIME/winter-host.toml`'s `[[runner]] id`; a chunk id is in its board URL.
 
    Read the session-redis segment at `.../transcripts/<segment-id>`: the one `tool` turn that is an `Agent` call carries
    a `sidechain` linked `agent-id`. Select that chunk on the board, open its chunk page from the chunk name in the dock,
