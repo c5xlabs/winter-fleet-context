@@ -1587,3 +1587,36 @@ the built clients report.
 install from published release endpoints.
 
 **Hazards.** It downloads the launcher from GitHub; every home it writes is temporary.
+
+### `blizzard:manual-transfer-rehearsal`
+
+**Surface.** `scripts/transfer_inventory.py` in the `blizzard` repo: a snapshot of each repository's GitHub id, refs,
+releases, issues, pull requests and permissions, with the hub's work source and repository bindings; the comparison of
+two snapshots across a move; and the clones whose remotes still name an old address.
+
+**Setup.** `gh` signed in with admin on two owners, a disposable repository under the first holding a tag, a release
+with an asset, one open and one closed issue and an open pull request, and two clones of it, one through a custom SSH
+host. A feature env's hub holds a work source and a repository record naming it. Work in a directory under `$WR_TMPDIR`;
+a snapshot of a private repository is itself private.
+
+**Steps.**
+
+1. With the env's hub, save `winter hub source list --json` and `winter hub repo list --include-retired --json`, then
+   `python3 scripts/transfer_inventory.py snapshot <old> --sources <file> --repositories <file> > before.json`.
+2. List the hub's chunks and record every one that is unfinished or whose delivery is still open. Any one of them blocks
+   the move.
+3. On each host, compare `winter runner workspace list --retired` with the `[[workspace]]` entries of its host file. A
+   record that holds a repository URL must match its seed and the clone; one that holds only a `root` has nothing to
+   rewrite, and its clones are step 5's.
+4. Transfer and rename the disposable repository on GitHub, and take `after.json` at the old address, then at the new
+   one. Run `compare before.json after.json --move <old>=<new>` on each.
+5. Run `checkouts <directory> --move <old>=<new>` over the clones, twice, then repoint them and run it again.
+6. Edit the hub's two records to the new address, retake `after.json`, and compare again.
+
+**Passes when.** Before step 6 the comparison names the two bindings still at the old address and nothing else, and
+after it prints `OK`. The snapshot at the old address is reported as a redirect. Step 5 lists both clones the same way
+on both runs, marks the custom host, leaves each clone's `.git/config` unchanged, and prints `OK` once they are
+repointed. A snapshot of a repository the account cannot read exits 1 and carries GitHub's refusal.
+
+**Hazards.** The script only reads. Step 4 is a real transfer: name only the disposable repository, and delete it
+afterward.
