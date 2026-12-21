@@ -244,6 +244,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `blizzard:manual-store-fold`                              | `scripts/fold_store.py` driven over a throwaway clone                                 |
 | `blizzard:manual-release-verify`                          | A published release proven by `scripts/verify-release.sh`                             |
 | `blizzard:manual-fleet-preflight`                         | Staged Fleet clients installed by the pinned Winter launcher over loopback            |
+| `blizzard:manual-transfer-rehearsal`                      | A repository move compared before and after, and the clones it leaves behind          |
 | `web:manual-board`                                        | The hub board driven in a real browser against a running hub                          |
 | `web:manual-panel`                                        | The runner panel driven in a real browser against a running runner                    |
 | `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop                    |
