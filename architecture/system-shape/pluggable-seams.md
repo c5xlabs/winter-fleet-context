@@ -31,9 +31,10 @@ in the seam's package imports the loop that consumes it. House each adapter by t
 seams-mocked, spending no tokens and touching no network. An adapter kept apart from the core and its siblings stays
 replaceable: neither changes when it does.
 
-**Exception.** The runner workspace-provider seam's winter adapter spans `winter_provider.py` and `winter_cli.py`, flat
-beside `basic_provider.py` and the shared `git.py` in `runner/environments/internal/`, selected by
-`environments/factory.py` rather than held in a package of its own.
+**Exception.** The runner workspace-provider seam's winter adapter spans `winter_provider.py`, `winter_cli.py` and
+`winter_commands.py`, flat beside `basic_provider.py` and the shared `git.py` in `runner/environments/internal/` rather
+than held in a package of its own. `environments/factory.py` selects it under two provider names, `winter` and
+`winter-workspace`, one for each generation of Winter's CLI.
 
 **Detect.** A vendor SDK, the GitHub API, or a claude/harness binary invoked directly from a loop step, the domain, or a
 store rather than through an injected seam Protocol; or a test that cannot run without a real external system because no
@@ -56,11 +57,11 @@ seam's wiring and the composition roots; and a module in a rostered `internal/` 
 other seam a reviewer asks whether an adapter imports a sibling, or has grown a second module of its own while still
 flat in `internal/`.
 
-**Do.** The runner depends on `IWorkspaceProvider` and `IHarnessAdapter`; production selects winter or the built-in
-basic workspace provider by configuration, and every enabled harness the catalog declares (Claude Code, OpenCode), while
-tests bind the blizzard-mock fleet. The hub reaches its external systems through `IWorkSource` and its capability family
-and `IOAuthProvider`. `blizzard/src/winter_fleet/runner/harness/wiring.py` is the one module naming the harness adapter
-packages; the harness core reaches them only through `IHarnessDeclaration` and `HarnessSection`.
+**Do.** The runner depends on `IWorkspaceProvider` and `IHarnessAdapter`; production selects a winter provider or the
+built-in basic workspace provider by configuration, and every enabled harness the catalog declares (Claude Code,
+OpenCode), while tests bind the blizzard-mock fleet. The hub reaches its external systems through `IWorkSource` and its
+capability family and `IOAuthProvider`. `blizzard/src/winter_fleet/runner/harness/wiring.py` is the one module naming
+the harness adapter packages; the harness core reaches them only through `IHarnessDeclaration` and `HarnessSection`.
 
 **Don't.** A FILL step that shells out to the `claude` binary directly — the loop can no longer be exercised against the
 mock harness. Nor a harness-core module importing an adapter's constant — a denied-tool list, a section kind — so the

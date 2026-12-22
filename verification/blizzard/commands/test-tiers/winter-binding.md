@@ -11,19 +11,28 @@ The winter-binding spoke of the test-tier hub [`../test-tiers.md`](../test-tiers
 ### blizzard:winter-binding
 
 The tier command is `BLIZZARD_WINTER_BINDING=1 uv run pytest -m winter_binding tests/winter/`
-(`mise run winter-binding`) — the winter workspace provider driven against the real `winter` CLI. It runs locally and
-nowhere else, and no CI workflow checks out a winter source. The platform tiers (`blizzard:service-test`,
-`blizzard:crash-sweep`) run on the built-in `basic` provider over a winter-free fixture, so this tier is the only place
-the binding is proven.
+(`mise run winter-binding`) — the `winter` and `winter-workspace` providers, each driven against its real CLI: Python
+and Rust. It runs locally and nowhere else, and no CI workflow checks out a winter source. The platform tiers
+(`blizzard:service-test`, `blizzard:crash-sweep`) run on the built-in `basic` provider over a winter-free fixture, so
+this tier is the only place the bindings are proven.
 
-It needs the sibling provisioned `blizzard-mock` worktree and a winter source — `$BLIZZARD_MOCK_WINTER_SOURCE`, else the
-walk up from the blizzard root, discovered only in `tests/winter/support.py`. Unset `BLIZZARD_WINTER_BINDING` skips
-every case with a reason naming it; set but with no source found skips naming `BLIZZARD_MOCK_WINTER_SOURCE`.
+It needs the sibling provisioned `blizzard-mock` worktree and, for each provider, its CLI, discovered only in
+`tests/winter/support.py`:
+
+- `winter` — a winter source: `$BLIZZARD_MOCK_WINTER_SOURCE`, else the walk up from the blizzard root.
+- `winter-workspace` — an installed workspace version: `$BLIZZARD_MOCK_WORKSPACE_VERSION`, else the one `winter current`
+  selects in the blizzard root.
+
+Unset `BLIZZARD_WINTER_BINDING` skips every case with a reason naming it. Set, a provider whose CLI is not found skips
+its cases, naming the variable that points at one: read the skips before calling both providers proven. A CLI that is
+found but cannot set the workspace up fails them.
 
 - `tests/winter/test_winter_provider_real_cli.py` — acquire returns a clean worktree and resets the previous tenant's
-  dirt, and a re-acquire recovers stale feature-branch tracking, over a real `winter ws init`.
-- `tests/winter/test_winter_chunk_lands.py` — one chunk built, reviewed, and delivered to bare `main` over
-  `provider="winter"`, the winter twin of the
-  [basic workspace delivery service test](./service.md#blizzardservice-test).
+  dirt, and a re-acquire recovers stale feature-branch tracking and discards unpublished work, over a real workspace. A
+  service configuration the Rust CLI refuses fails the acquire.
+- `tests/winter/test_winter_cross_project_reuse.py` — one environment passed between chunks of two projects starts each
+  on its own target branch.
+- `tests/winter/test_winter_chunk_lands.py` — one chunk built, reviewed, and delivered to bare `main` over each
+  provider, the winter twin of the [basic workspace delivery service test](./service.md#blizzardservice-test).
 
 The provider's allocation logic against fake winter and git seams stays at the unit tier.

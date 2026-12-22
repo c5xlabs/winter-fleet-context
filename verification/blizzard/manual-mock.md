@@ -38,8 +38,8 @@ WINTER_WORKSPACE="$PWD"
 winter provision bz3
 source <(winter env bz3)
 if [ ! -e "$BZ_FORGE_REPOS_DIR" ]; then
-  (cd bz3/blizzard-mock && BLIZZARD_MOCK_WINTER_SOURCE="$WINTER_WORKSPACE" \
-    uv run blizzard-mock-fixture mint --env bz3)
+  (cd bz3/blizzard-mock && env -u BLIZZARD_MOCK_WORKSPACE_VERSION \
+    BLIZZARD_MOCK_WINTER_SOURCE="$WINTER_WORKSPACE" uv run blizzard-mock-fixture mint --env bz3)
 fi
 winter service up bz3 --wait
 curl -fsS "http://localhost:$BZ_FORGE_PORT/healthz"
@@ -59,7 +59,7 @@ cd bz3/blizzard-mock
 : "${WR_TMPDIR:?set WR_TMPDIR to the lease scratch directory}"
 export PROOF_ROOT
 PROOF_ROOT="$(mktemp -d "$WR_TMPDIR/forge-proof.XXXXXXXX")"
-env -u BLIZZARD_MOCK_WINTER_SOURCE uv run blizzard-mock-fixture mint \
+env -u BLIZZARD_MOCK_WINTER_SOURCE -u BLIZZARD_MOCK_WORKSPACE_VERSION uv run blizzard-mock-fixture mint \
   --env bz3 --scratch-root "$PROOF_ROOT/fixtures"
 uv run python - <<'PY'
 import json
