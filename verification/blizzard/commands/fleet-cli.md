@@ -97,6 +97,11 @@ Runner enrollment deliberately adds a registration read before the token-rotatin
 read against `runner get` and the remaining exchange against Python enrollment. `work_commands.py` verifies that refusal
 of the read prevents the POST. Host enrollment is POST-only.
 
+Without `--project`, `garden-proposal create`, `routine create` and `scope create|get|edit|enable|retire` deliberately
+read the tenant's projects first and call the only one's route, where Python calls the route that names no project.
+`successes.py` and `refusals.py` compare those calls through `PROJECT_LOOKUP` in `inventory.py`;
+`automation_commands.py` verifies that none or several projects prevent the call.
+
 For manual dispatch, run `./scripts/fleet-cli-setup`, then `target/debug/winter-hub status --help` and
 `target/debug/winter-runner start --help`. In a temporary home set `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` to empty
 subdirectories. Run `./scripts/fleet-cli-package hub` and `./scripts/fleet-cli-package runner` with that cache. Set
