@@ -73,7 +73,7 @@ jobs:
         id: blizzard-ref
         env:
           HEAD_REF: ${{ github.head_ref }}
-          BLIZZARD_URL: https://github.com/paul-gross/blizzard
+          BLIZZARD_URL: https://github.com/c5xlabs/winter-fleet
         run: |
           ref=master
           if [ -n "$HEAD_REF" ]; then
@@ -81,11 +81,11 @@ jobs:
             if [ -n "$found" ]; then ref="$HEAD_REF"; fi
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
-          echo "resolved paul-gross/blizzard: $ref"
+          echo "resolved c5xlabs/winter-fleet: $ref"
       - name: checkout blizzard
         uses: actions/checkout@v5
         with:
-          repository: paul-gross/blizzard
+          repository: c5xlabs/winter-fleet
           ref: ${{ steps.blizzard-ref.outputs.ref }}
           path: blizzard
           persist-credentials: false

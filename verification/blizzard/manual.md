@@ -1533,7 +1533,7 @@ directory.
 ### `blizzard:manual-release-verify`
 
 **Surface.** `scripts/verify-release.sh <tag>` in the `blizzard` repo, run by hand from a machine outside GitHub's
-runners against a release already published on `paul-gross/blizzard`: the image's signature and attestations, the
+runners against a release already published on `c5xlabs/winter-fleet`: the image's signature and attestations, the
 attached files, and an install from the release page. The `verify` job runs the same script on a runner; this method is
 the one verifier that shares nothing with the run that built the release. It also proves the script's refusal of a
 release cut before the first verifiable one.
@@ -1577,7 +1577,7 @@ the built clients report.
 2. Put `target/release/winter-hub` and `target/release/winter-runner` in `<work>/bin/`, and write a placeholder
    `<work>/THIRD-PARTY-NOTICES.md`.
 3. Run `python3 scripts/fleet_release.py pack <V> <Q> <work> <out>`.
-4. Run `python3 scripts/fleet_release.py preflight paul-gross/blizzard <V> <Q> <out> fleet-cli-release.toml`.
+4. Run `python3 scripts/fleet_release.py preflight c5xlabs/winter-fleet <V> <Q> <out> fleet-cli-release.toml`.
 5. Copy the pins into `$WR_TMPDIR`, alter the hash of `<Q>` and run step 4 against the copy.
 
 **Passes when.** Step 4 exits 0 and prints four `loopback` install records, one per role and repository, and leaves no

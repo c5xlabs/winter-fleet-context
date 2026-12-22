@@ -142,20 +142,20 @@ runs `blizzard:journey`, `blizzard:image-smoke`, and `blizzard:compose-smoke` on
 `blizzard:rehearsal`, `blizzard:store-baseline`, and `blizzard:postgres-migration-fixtures` only on the changes their
 detail names.
 
-| Method                      | Command                                                          |
-| --------------------------- | ---------------------------------------------------------------- |
-| `blizzard:compat`           | `mise run compat`                                                |
-| `blizzard:change-notes`     | `mise run change-notes`                                          |
-| `blizzard:journey`          | `mise run journey`                                               |
-| `blizzard:rehearsal`        | `mise run rehearsal`                                             |
-| `blizzard:store-baseline`   | `mise run store-baseline`                                        |
-| `blizzard:wheel`            | `mise run build`                                                 |
-| `blizzard:wheel-smoke`      | The serve smoke on the built wheel in a node-free venv           |
-| `blizzard:image-smoke`      | `mise run image-smoke`                                           |
-| `blizzard:compose-smoke`    | `mise run compose-smoke`                                         |
-| `blizzard:release-set`      | `python3 scripts/release_set.py staged \| published \| prior`    |
-| `blizzard:collector-config` | `mise run collector-config-check`                                |
-| `blizzard:ci`               | `gh run watch --repo paul-gross/blizzard <run-id> --exit-status` |
+| Method                      | Command                                                           |
+| --------------------------- | ----------------------------------------------------------------- |
+| `blizzard:compat`           | `mise run compat`                                                 |
+| `blizzard:change-notes`     | `mise run change-notes`                                           |
+| `blizzard:journey`          | `mise run journey`                                                |
+| `blizzard:rehearsal`        | `mise run rehearsal`                                              |
+| `blizzard:store-baseline`   | `mise run store-baseline`                                         |
+| `blizzard:wheel`            | `mise run build`                                                  |
+| `blizzard:wheel-smoke`      | The serve smoke on the built wheel in a node-free venv            |
+| `blizzard:image-smoke`      | `mise run image-smoke`                                            |
+| `blizzard:compose-smoke`    | `mise run compose-smoke`                                          |
+| `blizzard:release-set`      | `python3 scripts/release_set.py staged \| published \| prior`     |
+| `blizzard:collector-config` | `mise run collector-config-check`                                 |
+| `blizzard:ci`               | `gh run watch --repo c5xlabs/winter-fleet <run-id> --exit-status` |
 
 ### Angular workspace
 
@@ -177,19 +177,19 @@ Every command runs in `web/`. Detail: [`commands/web.md`](./blizzard/commands/we
 
 Every command runs from the `blizzard-mock` repo root. Detail: [`commands/mock.md`](./blizzard/commands/mock.md).
 
-| Method                           | Command                                                               |
-| -------------------------------- | --------------------------------------------------------------------- |
-| `blizzard-mock:build`            | `uv sync`                                                             |
-| `blizzard-mock:format`           | `uv run ruff format --check .`                                        |
-| `blizzard-mock:lint`             | `uv run ruff check .`                                                 |
-| `blizzard-mock:typecheck`        | `uv run pyright`                                                      |
-| `blizzard-mock:process-ref-lint` | `mise exec -- vale --output=line .`                                   |
-| `blizzard-mock:unit-test`        | `uv run pytest`                                                       |
-| `blizzard-mock:unit-test-scoped` | `uv run pytest <test paths>`                                          |
-| `blizzard-mock:e2e`              | `uv run pytest -m e2e`                                                |
-| `blizzard-mock:gate`             | `mise run gate`                                                       |
-| `blizzard-mock:ci`               | `gh run watch --repo paul-gross/blizzard-mock <run-id> --exit-status` |
-| `blizzard-mock:ci-workflows`     | `mise x actionlint@1.7.12 -- actionlint`                              |
+| Method                           | Command                                                                |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `blizzard-mock:build`            | `uv sync`                                                              |
+| `blizzard-mock:format`           | `uv run ruff format --check .`                                         |
+| `blizzard-mock:lint`             | `uv run ruff check .`                                                  |
+| `blizzard-mock:typecheck`        | `uv run pyright`                                                       |
+| `blizzard-mock:process-ref-lint` | `mise exec -- vale --output=line .`                                    |
+| `blizzard-mock:unit-test`        | `uv run pytest`                                                        |
+| `blizzard-mock:unit-test-scoped` | `uv run pytest <test paths>`                                           |
+| `blizzard-mock:e2e`              | `uv run pytest -m e2e`                                                 |
+| `blizzard-mock:gate`             | `mise run gate`                                                        |
+| `blizzard-mock:ci`               | `gh run watch --repo c5xlabs/winter-fleet-mock <run-id> --exit-status` |
+| `blizzard-mock:ci-workflows`     | `mise x actionlint@1.7.12 -- actionlint`                               |
 
 ## Manual testing
 

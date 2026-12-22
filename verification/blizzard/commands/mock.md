@@ -114,7 +114,7 @@ to run `mise run lint`/`typecheck`.
 
 ### blizzard-mock:ci
 
-`gh run watch --repo paul-gross/blizzard-mock <run-id> --exit-status` — watch a GitHub Actions run, the `push`
+`gh run watch --repo c5xlabs/winter-fleet-mock <run-id> --exit-status` — watch a GitHub Actions run, the `push`
 merge-gate on master or the `pr` gate, to completion, exiting non-zero on failure. Both include the parity job; the
 scheduled `nightly` caller proves against blizzard's `master`. The real-to-mock parity guard covers `IHubClient` routes,
 and the mock-to-real guard covers declared response and event shapes; the mock runner's `/_drive/*` contract and
@@ -125,7 +125,7 @@ and the mock-to-real guard covers declared response and event shapes; the mock r
 pass their required checks skipped. The protection binds admins and requires a pull request, with no approving review:
 
 ```bash
-gh api -X PUT repos/paul-gross/blizzard-mock/branches/master/protection --input - <<'EOF'
+gh api -X PUT repos/c5xlabs/winter-fleet-mock/branches/master/protection --input - <<'EOF'
 {
   "required_status_checks": {
     "strict": false,

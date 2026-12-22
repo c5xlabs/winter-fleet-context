@@ -194,7 +194,7 @@ Falsify it by planting an unknown key in the file and observing `validate` rejec
 
 ### blizzard:ci
 
-`gh run watch --repo paul-gross/blizzard <run-id> --exit-status` — watch a GitHub Actions run, the `push` merge-gate on
+`gh run watch --repo c5xlabs/winter-fleet <run-id> --exit-status` — watch a GitHub Actions run, the `push` merge-gate on
 master or the `pr` gate, to completion, exiting non-zero on failure. This is the authoritative remote gate; the
 workflows and the watch loop are documented in the `blizzard` app repo's `docs/ci.md`.
 
@@ -209,7 +209,7 @@ it binds admins and requires a pull request, with no approving review, since the
 own:
 
 ```bash
-gh api -X PUT repos/paul-gross/blizzard/branches/master/protection --input - <<'EOF'
+gh api -X PUT repos/c5xlabs/winter-fleet/branches/master/protection --input - <<'EOF'
 {
   "required_status_checks": {
     "strict": false,
