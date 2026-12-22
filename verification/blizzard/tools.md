@@ -51,9 +51,11 @@ a code for the levered profile), and a `/_levers` identity-scripting plane; cont
 ### tool:fixture-workspace
 
 The blizzard-mock-fixture scaffold: mints bare `file://` origins and an empty `workspace/` — winter-free by default, the
-environment the service tier and sweep run against on the basic provider. With `--winter-source` (or
-`$BLIZZARD_MOCK_WINTER_SOURCE`) it also clones a winter framework and initializes a real disposable winter workspace
-over the origins, for `blizzard:winter-binding`; no winter source is ever discovered implicitly.
+environment the service tier and sweep run against on the basic provider. For `blizzard:winter-binding` it also sets up
+a real disposable winter workspace over the origins, for either CLI: `--winter-source` (or
+`$BLIZZARD_MOCK_WINTER_SOURCE`) clones the Python framework, and `--workspace-version` (or
+`$BLIZZARD_MOCK_WORKSPACE_VERSION`) pins a Rust version and clones nothing. Neither is ever discovered implicitly;
+contract at `src/blizzard_mock/fixture_workspace/README.md`.
 
 ### tool:mock-data
 
