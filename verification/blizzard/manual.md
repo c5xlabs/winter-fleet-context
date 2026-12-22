@@ -202,8 +202,8 @@ The env's runner spawns the fenced mock harness (`tool:mock-fleet`), never a rea
 `tool:mock-data` only after the daemon's first start, and leave a seeded runner's local pause engaged;
 [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) owns why on both counts.
 
-Restart the env's runner — to pick up an edited `winter-host.toml`, say — with `winter service restart <env>/runner`;
-`workspace:/context/project/instance.md` §Traps on `xps` owns how to stop any other runner.
+Restart the env's runner — to pick up an edited `winter-host.toml`, say — with `winter service restart <env>/runner`.
+Never stop a runner by a process-name pattern, which could also take a live host.
 
 **Steps.**
 
