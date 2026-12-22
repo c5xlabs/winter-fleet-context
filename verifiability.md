@@ -72,7 +72,7 @@ than declared as `[tools]`.
 pull request runs them all. The protection binds admins and requires a pull request, with no approving review:
 
 ```bash
-gh api -X PUT repos/paul-gross/blizzard-context/branches/master/protection --input - <<'EOF'
+gh api -X PUT repos/c5xlabs/winter-fleet-context/branches/master/protection --input - <<'EOF'
 {
   "required_status_checks": {
     "strict": false,

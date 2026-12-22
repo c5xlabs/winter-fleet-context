@@ -1,6 +1,6 @@
 # blizzard-context
 
-**Blizzard's conventions harness** — the rules every piece of [blizzard](https://github.com/paul-gross/blizzard) code,
+**Blizzard's conventions harness** — the rules every piece of [blizzard](https://github.com/c5xlabs/winter-fleet) code,
 and every blizzard agent context, is held to.
 
 A *harness* is the agent-facing half of a codebase, kept in a repo of its own: the domain model an agent plans against,

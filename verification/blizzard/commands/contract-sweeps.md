@@ -165,8 +165,8 @@ uv run python scripts/restated_invariants.py check --strict --owners --context-r
 ```
 
 CI runs it as `gate / restatement sweep (blizzard:restatement-sweep)` in both repositories, from
-[blizzard's `gate.yml`](https://github.com/paul-gross/blizzard/blob/master/.github/workflows/gate.yml) and
-[this repo's](https://github.com/paul-gross/blizzard-context/blob/master/.github/workflows/gate.yml), over `blizzard`,
+[blizzard's `gate.yml`](https://github.com/c5xlabs/winter-fleet/blob/master/.github/workflows/gate.yml) and
+[this repo's](https://github.com/c5xlabs/winter-fleet-context/blob/master/.github/workflows/gate.yml), over `blizzard`,
 `blizzard-mock` and `blizzard-context` checked out side by side. Each sibling of the repository under test is checked
 out at the pull request's same-named branch if it has one, else `master`. An unresolved `--context-root` refuses a green
 rather than skipping silently. When one change spans two of these repositories, any run that reads one half beside the

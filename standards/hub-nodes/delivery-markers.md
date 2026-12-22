@@ -7,7 +7,7 @@ Parent: [../hub-nodes.md](../hub-nodes.md).
 ## A delivery marker's name fixes its content (`bzh:delivery-marker-shapes`)
 
 **Rule.** Record each delivery marker and observation under its name below, with the one `content` shape that name
-fixes. Every `<repo>` in a name is the forge owner and repository, as in `paul-gross/blizzard`.
+fixes. Every `<repo>` in a name is the forge owner and repository, as in `c5xlabs/winter-fleet`.
 
 | Name                                                            | Content                                                                                                                                                                                                                             |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,8 +55,8 @@ its sink under this name match the row?
 - `blizzard/tests/component/hub/delivery/actions/test_park_action.py` pins the `delivery-findings/merged-head/<repo>`
   name and its `submitted` and `merged_head` fields.
 
-**Do.** A pass that opened PR 412 on `paul-gross/blizzard` records `delivery-pr/paul-gross/blizzard/412` carrying
-`{ "repo": "paul-gross/blizzard", "number": 412, "url": "<forge web PR URL>" }`.
+**Do.** A pass that opened PR 412 on `c5xlabs/winter-fleet` records `delivery-pr/c5xlabs/winter-fleet/412` carrying
+`{ "repo": "c5xlabs/winter-fleet", "number": 412, "url": "<forge web PR URL>" }`.
 
 **Don't.** `merged/<repo>` written with the submitted branch tip, or with blank content standing in for a no-code
 resolution; a `delivery-pr/<repo>/<number>` whose JSON `number` differs from the name's.
