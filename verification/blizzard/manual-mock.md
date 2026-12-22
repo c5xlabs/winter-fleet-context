@@ -12,17 +12,17 @@ provisioned env with its shell vars sourced, its daemons up, and the starter wor
 worktree:
 
 ```bash
-winter provision alpha
-winter service up alpha --wait
-source <(winter env --resolve alpha)
+winter workspace provision alpha
+winter workspace service up alpha --wait
+source <(winter workspace env export --resolve alpha)
 cd alpha/blizzard-mock && uv run blizzard-mock-data starter --env alpha
 ```
 
-A plain shell needs that `source <(winter env --resolve <env>)` before `$BZ_HUB_RUNTIME` and `$BZ_HUB_WEB_PORT` resolve
-— [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Running it owns why. The `blizzard-mock` repo's
-`fixtures/guide.md` owns what `starter` builds; both methods name a chunk by its work title, from
-`fixtures/starter/backlog.yaml`. `blizzard-mock:e2e`'s starter census already reads every seeded state over the hub and
-runner APIs, leaving these methods only the rendered half.
+A plain shell needs that `source <(winter workspace env export --resolve <env>)` before `$BZ_HUB_RUNTIME` and
+`$BZ_HUB_WEB_PORT` resolve — [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Running it owns why.
+The `blizzard-mock` repo's `fixtures/guide.md` owns what `starter` builds; both methods name a chunk by its work title,
+from `fixtures/starter/backlog.yaml`. `blizzard-mock:e2e`'s starter census already reads every seeded state over the hub
+and runner APIs, leaving these methods only the rendered half.
 
 ### `blizzard-mock:manual`
 
@@ -35,19 +35,19 @@ environment throughout this method if it differs.
 
 ```bash
 WINTER_WORKSPACE="$PWD"
-winter provision bz3
-source <(winter env bz3)
+winter workspace provision bz3
+source <(winter workspace env export bz3)
 if [ ! -e "$BZ_FORGE_REPOS_DIR" ]; then
-  (cd bz3/blizzard-mock && env -u BLIZZARD_MOCK_WORKSPACE_VERSION \
-    BLIZZARD_MOCK_WINTER_SOURCE="$WINTER_WORKSPACE" uv run blizzard-mock-fixture mint --env bz3)
+  WORKSPACE_VERSION="$(winter workspace --version | cut -d' ' -f2)"
+  (cd bz3/blizzard-mock && uv run blizzard-mock-fixture mint --env bz3 --workspace-version "$WORKSPACE_VERSION")
 fi
-winter service up bz3 --wait
+winter workspace service up bz3 --wait
 curl -fsS "http://localhost:$BZ_FORGE_PORT/healthz"
 curl -fsS "http://localhost:$BZ_FORGE_PORT/repos/blizzard/toy-api" \
   | python3 -c 'import json,sys; assert json.load(sys.stdin)["default_branch"] == "main"'
 ```
 
-The mint needs the workspace root explicitly: without a winter source it mints origins and an empty workspace. Leave any
+The mint needs the workspace version explicitly: without one it mints origins and an empty workspace. Leave any
 pre-existing fixture intact.
 
 **Restart exercise.** From `bz3/blizzard-mock`, set `WR_TMPDIR` to the lease's scratch directory. The following creates
@@ -265,9 +265,10 @@ script excludes port-derived response URLs from its comparisons.
 
 **Teardown.** The script stops its own forge even on an assertion failure. After saving the output and, if needed,
 `$PROOF_ROOT/forge.log` as evidence, remove only that scratch path with `rm -rf -- "$PROOF_ROOT"`. Run
-`winter service down bz3` only if this exercise started the services. Destroy the winter-wired fixture only if this
-exercise minted it, with `(cd "$WINTER_WORKSPACE/bz3/blizzard-mock" && uv run blizzard-mock-fixture destroy --env bz3)`;
-do not destroy a fixture that existed before the exercise.
+`winter workspace service down bz3` only if this exercise started the services. Destroy the winter-wired fixture only if
+this exercise minted it, with
+`(cd "$WINTER_WORKSPACE/bz3/blizzard-mock" && uv run blizzard-mock-fixture destroy --env bz3)`; do not destroy a fixture
+that existed before the exercise.
 
 ### `blizzard-mock:manual-fixture-schema`
 
@@ -299,13 +300,14 @@ hub and mock forge, without a runner daemon but for step 12, whose `runner: self
 write-only: existing names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$WR_TMPDIR`, never a hosted hub, another env, or a host runtime. From the feature
-env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
-workspace root containing the committed winter CLI and installed process-compose extension. The harness mints and
-provisions its own workspace, initializes its hub, starts only `work/forge` and `work/hub`, waits for their health, and
-publishes their ephemeral ports to `winter env work --resolve`. It tears down its own services when the subshell exits:
+env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to a checkout
+that commits the Python CLI and holds its process-compose extension: the harness still drives that CLI, and the `parity`
+job of the `blizzard-mock` repo's `.github/workflows/gate.yml` shows the layout. The harness mints and provisions its
+own workspace, initializes its hub, starts only `work/forge` and `work/hub`, waits for their health, and publishes their
+ephemeral ports as the variables of its `work` environment. It tears down its own services when the subshell exits:
 
 ```bash
-export WINTER_SOURCE=/absolute/path/to/workspace
+export WINTER_SOURCE=/absolute/path/to/python-cli-checkout
 cat > "$WR_TMPDIR/fixture-apply-manual.py" <<'PY'
 import os
 import shutil

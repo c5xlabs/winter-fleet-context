@@ -21,8 +21,8 @@ orchestrator, producing double work.
 ## Scope
 
 This rule governs delivery through blizzard. Ecosystem work delivered outside a fleet — landing to `master` by hand from
-a winter feature environment — follows `workspace:/context/project/contributing.md` §Delivery and
-`workspace:/context/winter/worktree-ops.md`, plus [../CONTRIBUTING.md](../CONTRIBUTING.md) for harness changes.
+a winter feature environment — follows `workspace:/context/project/contributing.md` §Delivery, plus
+[../CONTRIBUTING.md](../CONTRIBUTING.md) for harness changes.
 
 ## What the platform owns
 

@@ -16,9 +16,9 @@ with its services up and its shell vars sourced; the board and panel methods dri
 needs no daemon:
 
 ```bash
-winter provision <env>
-winter service up <env> --wait   # the daemons, the dev servers, and the workshop
-source <(winter env <env>)
+winter workspace provision <env>
+winter workspace service up <env> --wait   # the daemons, the dev servers, and the workshop
+source <(winter workspace env export <env>)
 ```
 
 `tool:service-up` serves each app twice — [`./tools.md`](./tools.md#toolservice-up) owns the two copies and their ports.

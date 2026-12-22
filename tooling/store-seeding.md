@@ -18,23 +18,23 @@ an ingest goes into). So link the created source to the project the ingest goes 
 ## Running it
 
 Every seeding command assumes a provisioned env whose shell vars have been sourced with
-`source <(winter env --resolve <env>)` — plain `winter env <env>` leaves `$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME`
-unresolved — and runs from the sibling `blizzard-mock` worktree under its own venv, as `uv run blizzard-mock-data …`.
-`$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME` are winter-injected service vars declared in
-`workspace:/.winter/config.toml`, not plain environment variables.
+`source <(winter workspace env export --resolve <env>)` — plain `winter workspace env export <env>` leaves
+`$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME` unresolved — and runs from the sibling `blizzard-mock` worktree under its own
+venv, as `uv run blizzard-mock-data …`. `$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME` are winter-injected service vars
+declared in `workspace:/.winter/config.toml`, not plain environment variables.
 
 Name a direct store-seeding verb's target store as `--dir "$BZ_HUB_RUNTIME"` or `--dir "$BZ_RUNNER_RUNTIME"`; the
 `blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` §State of this component owns how a `--dir` resolves to
-its store, and the `--url` form it stands in for. A `--dir` resolves only after `winter service up <env>` has brought
-that daemon up at least once, because the daemon's first start is what writes the `winter-hub.toml` or
+its store, and the `--url` form it stands in for. A `--dir` resolves only after `winter workspace service up <env>` has
+brought that daemon up at least once, because the daemon's first start is what writes the `winter-hub.toml` or
 `winter-host.toml` the `--dir` reads.
 
 Run `uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"` first whenever the store is not already
-known-clean. A `reset --store hub` strands the runner, and `winter service restart <env>/runner` re-joins it under a new
-id — `workspace:/context/project/hub-data-modes.md` owns why — so seed its store once the restarted runner's log shows a
-`tick end`. When the goal is a clean env rather than one clean store, run `uv run blizzard-mock-data reset --env <env>`
-instead: it resets the hub store, the fixture ledger, the fixture's origins, and the forge, applies the env shell, and
-re-joins the env's runner itself.
+known-clean. A `reset --store hub` strands the runner, and `winter workspace service restart <env>/runner` re-joins it
+under a new id — `workspace:/context/project/hub-data-modes.md` owns why — so seed its store once the restarted runner's
+log shows a `tick end`. When the goal is a clean env rather than one clean store, run
+`uv run blizzard-mock-data reset --env <env>` instead: it resets the hub store, the fixture ledger, the fixture's
+origins, and the forge, applies the env shell, and re-joins the env's runner itself.
 
 ## Seeding a whole world
 

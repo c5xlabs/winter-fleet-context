@@ -76,4 +76,5 @@ pass criteria; what belongs here is only *which* a change owes:
 - How work lands here, by hand or by the fleet, is owned by `workspace:/context/project/contributing.md` §Delivery.
   `.github/workflows/pr.yml` and `push.yml` ([verifiability.md](./verifiability.md) owns what they run) are the gate a
   PR here waits on.
-- See `workspace:/context/winter/worktree-ops.md` for the exact git commands per worktree.
+- `winter workspace context <command>` — `connect`, `pull`, or `push` — gives the exact behavior of each worktree
+  command.
