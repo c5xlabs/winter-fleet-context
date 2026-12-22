@@ -54,7 +54,7 @@ run by hand: CI runs the fixture tests alone, so a cause added in blizzard is se
 a local run.
 
 Emits NDJSON findings on stdout, one object per line, following the
-`winter lint` finding contract (`check`, `status` in {pass, warn, fail},
+`winter workspace lint` finding contract (`check`, `status` in {pass, warn, fail},
 optional `message`/`file`/`line`/`remediation`). Exits 0 by default; with
 `--gate`, exits 1 on any `fail` finding, on any registry input missing
 (`blizzard.md`, `commands.md` and its `commands/` spokes, `registry-copies.json`,

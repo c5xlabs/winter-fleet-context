@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Markdown style lint contribution for `winter lint`.
+"""Markdown style lint contribution for `winter workspace lint`.
 
 Runs the three repo-local markdown style gates — `dprint check` (format, per
 `dprint.json`), `rumdl check` (structural lint, per `.rumdl.toml`), and
@@ -17,14 +17,14 @@ collects `.md` files into that list (`group_scope`'s `elif path.suffix == ".md"`
 below) — so a changed-scope run always lints Markdown only, even in a repo whose
 `.vale.ini` covers code too.
 
-This is a `winter lint` check (see winter-cli `configuration/lint.md`). It is
+This is a `winter workspace lint` check (finding fields: `winter workspace context lint`). It is
 wired in via the `lint` field of this module's `winter-ext.toml`, confines
 itself to `WINTER_LINT_PATHS`, and always exits 0 — a violation is a finding,
 not a process failure. A missing tool binary degrades to a single `warn` per
 repo rather than a `fail`, so a machine without the tools sees the gap named
 without the whole lint run going red.
 
-Env contract (from `winter lint`):
+Env contract (from `winter workspace lint`):
   WINTER_WORKSPACE_DIR  absolute workspace root (findings are relativized to it)
   WINTER_LINT_PATHS     newline-delimited absolute paths in scope (files or dirs)
   WINTER_LINT_SCOPE     scope kind (all/repo/env/changed) — informational

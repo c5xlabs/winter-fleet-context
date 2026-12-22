@@ -41,7 +41,7 @@ gate runs it, so drift that merges there would redden a later, unrelated PR here
 `blizzard-context:registry-drift-tests` exercises every check against stdlib-only fixtures and needs no blizzard
 checkout, so it runs in CI even though `registry-drift` itself does not.
 
-`blizzard-context:lint-script-tests` exercises the `winter lint` check this extension contributes
+`blizzard-context:lint-script-tests` exercises the `winter workspace lint` check this extension contributes
 (`scripts/lint-markdown-style.py`, wired through `winter-ext.toml`'s `lint` field) against stubbed binaries, so none of
 the three tools need be installed.
 
@@ -56,8 +56,8 @@ The command sets `WINTER_WORKSPACE_DIR` to the workspace root — the directory 
 feature env's worktree of this repo — so `workspace:` and installed-extension paths are resolved and a dangling one is a
 `fail`. Without the variable each such module is one `warn`, never a `fail`, and the command exits 0 without checking
 them: that weaker mode is the one the CI runner is in, having no workspace, and never the one a local run uses.
-`blizzard-context:reference-lint-tests` exercises each check against fixture repos through the `winter lint` env
-contract, one seeded violation per check, and needs nothing installed.
+`blizzard-context:reference-lint-tests` exercises each check against fixture repos through the `winter workspace lint`
+env contract, one seeded violation per check, and needs nothing installed.
 
 `blizzard-context:ci-workflows` is this repo's own workflow-lint method: `actionlint`, run from the repo root, scans
 `.github/workflows/` by default. It is local-only — [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release expectations owns

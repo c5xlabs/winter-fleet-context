@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference-integrity lint contribution for `winter lint`.
+"""Reference-integrity lint contribution for `winter workspace lint`.
 
 Checks the in-repo references a blizzard-context repo's Markdown makes, under four
 check names:
@@ -29,11 +29,11 @@ WINTER_WORKSPACE_DIR set and containing `.winter/`. Without it, each other modul
 reported once per run as a `warn`, never a `fail`. A module neither installed nor
 `workspace` is skipped: dependency direction is not this lint's domain.
 
-This is a `winter lint` check (see winter-cli `configuration/lint.md`): it confines
+This is a `winter workspace lint` check (finding fields: `winter workspace context lint`): it confines
 itself to WINTER_LINT_PATHS and exits 0 by default. `--gate` exits 1 when any `fail`
 was emitted, for a CI-usable exit.
 
-Env contract (from `winter lint`):
+Env contract (from `winter workspace lint`):
   WINTER_WORKSPACE_DIR  absolute workspace root (findings are relativized to it)
   WINTER_LINT_PATHS     newline-delimited absolute paths in scope (files or dirs)
   WINTER_LINT_SCOPE     scope kind (all/repo/env/changed) — informational

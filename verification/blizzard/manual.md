@@ -129,9 +129,9 @@ response, a verb's effect on the fleet view, a transition's derived status. Auth
 `$BZ_HUB_URL` and points the shell at the env's own hub:
 
 ```bash
-winter provision <env>
-winter service up <env> --wait
-source <(winter env <env>)
+winter workspace provision <env>
+winter workspace service up <env> --wait
+source <(winter workspace env export --resolve <env>)
 curl -fs "$BZ_HUB_URL/api/health"
 ```
 
@@ -154,17 +154,17 @@ change needs with `tool:mock-data`, or through the real ingest path when ingest 
 5. Keep the commands run and their output with the change under verification.
 
 A hand claim through `POST /api/fleet/routes` on the env's own hub needs no waiver: the env's runner spawns the fenced
-mock harness and reads `claude_code` `available: true` (`blizzard hub runner list --json`), because `winter service up`
-points `claude_code_credentials_path` at a placeholder credentials file inside the env's own runner state. The real
-`~/.claude/.credentials.json` is never read. A reading of `authentication_failure` means that env was not freshly
-`winter service up`'d — re-up it rather than waiving the claim.
+mock harness and reads `claude_code` `available: true` (`blizzard hub runner list --json`), because
+`winter workspace service up` points `claude_code_credentials_path` at a placeholder credentials file inside the env's
+own runner state. The real `~/.claude/.credentials.json` is never read. A reading of `authentication_failure` means that
+env was not freshly `winter workspace service up`'d — re-up it rather than waiving the claim.
 
 When the behavior under exercise rides the acceptance loop — ingest, acquire, commit, deliver, landed — walk the loop
 against the live stack rather than seeding past it:
 
 1. `uv run blizzard-mock-data reset --env <env>`, from `<env>/blizzard-mock` — it returns the env to what a fresh `up`
-   gives it: the fixture's origins minted again with the workspace root as winter source, the harness fence marker
-   written, the hub, ledger, and forge emptied, the env shell applied, and the runner re-joined.
+   gives it: the fixture's origins minted again with the CLI the workspace runs on, the harness fence marker written,
+   the hub, ledger, and forge emptied, the env shell applied, and the runner re-joined.
 2. `POST /api/graphs` a scripted graph whose node prompts are Python the fenced mock harness executes — the reset
    restores only the packaged graphs, whose natural-language prompts the mock cannot run. `acceptance-loop.spec.ts`'s
    `graph()` helper is the shape to copy.
@@ -202,8 +202,9 @@ The env's runner spawns the fenced mock harness (`tool:mock-fleet`), never a rea
 `tool:mock-data` only after the daemon's first start, and leave a seeded runner's local pause engaged;
 [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) owns why on both counts.
 
-Restart the env's runner — to pick up an edited `winter-host.toml`, say — with `winter service restart <env>/runner`.
-Never stop a runner by a process-name pattern, which could also take a live host.
+Restart the env's runner — to pick up an edited `winter-host.toml`, say — with
+`winter workspace service restart <env>/runner`. Never stop a runner by a process-name pattern, which could also take a
+live host.
 
 **Steps.**
 
@@ -239,9 +240,9 @@ HTTP exercise `blizzard:manual-runner`.
 **Setup.** From the workspace root provision and start the feature environment and source its shell band:
 
 ```bash
-winter provision <env>
-winter service up <env> --wait
-source <(winter env <env>)
+winter workspace provision <env>
+winter workspace service up <env> --wait
+source <(winter workspace env export <env>)
 curl -fs "$BZ_HUB_URL/api/health"
 ```
 
@@ -330,8 +331,8 @@ a scratch dir, or a provisioned env's own `$BZ_HUB_RUNTIME` if that env's hub is
 `[[auth.oauth.provider]] type = "oidc"` entry whose `issuer` points at the standing IdP and that sets
 `emails_authoritative = true`, which an invitation's acceptance needs. The auth mode value is `"oauth"`, not `"oidc"`;
 `oidc` is the provider `type` (`hub/config.py`'s `AUTH_MODE_OAUTH`). `auth.mode = "none"` is the default a
-`winter service up <env>`-started hub scaffolds via `winter-fleet hub init`, so a running env's own service stack serves
-everything unauthenticated until this setup is applied to it.
+`winter workspace service up <env>`-started hub scaffolds via `winter-fleet hub init`, so a running env's own service
+stack serves everything unauthenticated until this setup is applied to it.
 
 **Steps.**
 
@@ -413,9 +414,8 @@ projections, and rendering paths a subscription-shape retirement was supposed to
 describes them as live.
 
 **Setup.** Run in the `blizzard` worktree of the feature env the retirement was built in, or in `projects/blizzard/`
-when working from the source checkout; `workspace:/context/winter/workspace-layout.md` owns both shapes. The mock's
-mirror of these response models is not in surface here — `blizzard-mock:unit-test`'s wire-parity guard holds it
-mechanically.
+when working from the source checkout. The mock's mirror of these response models is not in surface here —
+`blizzard-mock:unit-test`'s wire-parity guard holds it mechanically.
 
 **Phrase declarations.** Search these exact identifiers and semantic legacy-shape phrases:
 
@@ -533,7 +533,7 @@ real CLI command; the env-local runner API check below proves that command's end
    duplicate must either resolve to one explicitly selected source or fail before the worker launches with both paths.
 
 For the separate `blizzard:manual-runner` check on a provisioned feature env, keep the standing runner's paused fixtures
-untouched. From `<env>/blizzard`, source `winter env <env>` and run
+untouched. From `<env>/blizzard`, source `winter workspace env export <env>` and run
 `uv run python scripts/probe_opencode_bundle_runner.py --chunk-id <disposable-ready-chunk-id>`. The script starts a
 disposable bundle-backed runner against that env's hub, waits for an active mock OpenCode lease, records a heartbeat,
 confirms its timestamp after a later tick via the runner API and CLI, then publishes a changed bundle from the probe's
@@ -542,7 +542,9 @@ own process so `current` moves, and asserts that every recorded worker launch's 
 `XDG_DATA_HOME`, so the operator's own OpenCode store, once migrated to OpenCode 2, cannot withdraw the OpenCode 1
 binding it claims through. It then stops the runner and detaches the test chunk back to ready. Its local hub gateway
 admits only the selected chunk at queue peek and claim, regardless of other ready chunks' positions. The caller must
-supply a disposable chunk that is ready before the run.
+supply a disposable chunk that is ready before the run. The script writes `provider = "winter"` into the runner's host
+file, so it works only where the env's fixture workspace runs the Python CLI; with one on the Rust CLI the runner cannot
+acquire an environment.
 
 **Retained evidence.** Keep sanitized resolved-config output, the effective file's path and hash, CLI/tool events,
 plugin instrumentation and per-invocation heartbeat counts alongside the change under verification.
@@ -1293,7 +1295,8 @@ harness walks: the survey's own tool calls, a command outlasting one of them, an
 with a routine's charge.
 
 **Setup.** `tool:service-up` as for `blizzard:manual-hub`, then stop the env's own mock runner
-(`winter service down <env>/runner`) so it cannot claim the run. The preconditions the stack does not give you:
+(`winter workspace service down <env>/runner`) so it cannot claim the run. The preconditions the stack does not give
+you:
 
 - The hub store is at head: run `winter-fleet hub migrate --dir "$BZ_HUB_RUNTIME"` and restart the hub, or re-`init` a
   fresh runtime. A store left by an earlier tenant can carry a stamped revision without its columns, and delivery then

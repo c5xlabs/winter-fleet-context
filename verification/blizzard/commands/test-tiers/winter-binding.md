@@ -19,7 +19,9 @@ this tier is the only place the bindings are proven.
 It needs the sibling provisioned `blizzard-mock` worktree and, for each provider, its CLI, discovered only in
 `tests/winter/support.py`:
 
-- `winter` — a winter source: `$BLIZZARD_MOCK_WINTER_SOURCE`, else the walk up from the blizzard root.
+- `winter` — a checkout that commits the Python CLI: `$BLIZZARD_MOCK_WINTER_SOURCE`, else the walk up from the blizzard
+  root. The walk accepts any workspace with a `tools/winter-cli` directory, whatever it holds. In a workspace on the
+  Rust CLI, delete a leftover one or set the variable; otherwise these cases fail in setup instead of skipping.
 - `winter-workspace` — an installed workspace version: `$BLIZZARD_MOCK_WORKSPACE_VERSION`, else the one `winter current`
   selects in the blizzard root.
 

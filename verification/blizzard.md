@@ -264,7 +264,7 @@ Detail: [`tools.md`](./blizzard/tools.md), one `### <tool-id>` section each.
 
 | Tool                     | What it stands up                                                                       |
 | ------------------------ | --------------------------------------------------------------------------------------- |
-| `tool:service-up`        | `winter service up <env> --wait` — a feature env's verification stack                   |
+| `tool:service-up`        | `winter workspace service up <env> --wait` — a feature env's verification stack         |
 | `tool:mock-fleet`        | The `blizzard-mock` fleet: forge, fixture workspace, mock harness and daemons, stub IdP |
 | `tool:fixture-workspace` | The fixture-workspace scaffold (`blizzard-mock-fixture`): bare `file://` origins        |
 | `tool:mock-data`         | The mock-data CLI (`blizzard-mock-data`), seeding a store into a known world            |
