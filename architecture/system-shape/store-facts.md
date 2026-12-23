@@ -94,11 +94,13 @@ host's name — is shown as written. The hub's sign-in log keeps usernames.
 **Why.** A username can change; an id cannot. A fact written under a name loses its person when the name moves, and a
 page that showed the stored name would show a name nobody signs in with.
 
-**Detect.** `blizzard:structural-gate`'s `bzh:actors-by-user-id` rule fails a human route that reads the caller's
-`username` anywhere but a live update's `publish…` call; a username copied off another name is judged at review. A view,
-refusal, or runner read that renders an actor column without resolving it is judged at review.
+**Detect.** `blizzard:structural-gate`'s `bzh:actors-by-user-id` rule fails a human route that reads a `username` — off
+the caller under any name it is bound to — anywhere but a live update's `publish…` call or `shown_as=` argument, or a
+view's own `username=` field. A view, refusal, or runner read that renders an actor column without resolving it is
+judged at review.
 
-**Do.** Pass `identity.user_id` to the service, and render each actor through `Usernames.of` from the request's
+**Do.** Pass `identity.user_id` to the service; name the caller on a live update by `identity.username`; and render each
+stored actor through `username_of` or `username_or_none` (in `hub/api/usernames.py`) over the request's one bulk
 `usernames(...)` read.
 
 **Don't.** Pass `identity.username` as `by`, or render a stored actor raw — it shows an id once the person is a user.
