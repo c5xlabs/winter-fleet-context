@@ -89,15 +89,17 @@ differ from its narrowing of the registry.
 **Rule.** A fact that records which person acted — a pause's `set_by`, a stop's `stopped_by`, an answer's `answered_by`,
 and their like — holds the person's user id, never their username. Whatever leaves the hub names them by their current
 username, resolved in one bulk read (`hub/api/usernames.py`); a value that is no user's id — `operator`, a hub word, a
-host's name — is shown as written. The hub's sign-in log keeps usernames.
+host's name — is shown as written. The hub's sign-in log keeps usernames. One column is not yet held to this: a runner's
+local brake (`runner_local_pause_facts.set_by`) stores whatever name the runner sends, until the runner can name a
+person by id.
 
 **Why.** A username can change; an id cannot. A fact written under a name loses its person when the name moves, and a
 page that showed the stored name would show a name nobody signs in with.
 
 **Detect.** `blizzard:structural-gate`'s `bzh:actors-by-user-id` rule fails a human route that reads a `username` — off
-the caller under any name it is bound to — anywhere but a live update's `publish…` call or `shown_as=` argument, or a
-view's own `username=` field. A view, refusal, or runner read that renders an actor column without resolving it is
-judged at review.
+the caller under any name it is bound to — anywhere but as an argument of a live update's `publish…` call (its nearest
+enclosing call) or a `shown_as=` argument, or a view's own `username=` field. A view, refusal, or runner read that
+renders an actor column without resolving it is judged at review.
 
 **Do.** Pass `identity.user_id` to the service; name the caller on a live update by `identity.username`; and render each
 stored actor through `username_of` or `username_or_none` (in `hub/api/usernames.py`) over the request's one bulk
