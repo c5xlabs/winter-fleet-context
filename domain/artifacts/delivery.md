@@ -39,11 +39,12 @@ worker node's judgement ([edges](../graphs/edges.md)).
   later delivery epoch than its PR reference; a reference-specific wait identifies the PR a person must merge. Only a
   wait marker signals a human merge wait. The hub projects these markers alongside per-repo landing facts: closed PRs
   stay in history, while landed rows name only repos with a landed revision. From those facts it also counts how many of
-  the repos the chunk's current declaration delivers to have landed; a repo resolved as needing no code leaves the count
-  rather than counting as a landing. A chunk with some but not all of them landed is partly landed — a reading, never a
-  status, so it stays `delivering` while it delivers — and reads landed only once none is left. A chunk that ends partly
-  landed keeps its count, but nothing is left for it to land. What each marker's content carries is the hub node
-  standards' to state ([delivery markers](../../standards/hub-nodes/delivery-markers.md)).
+  the repos the chunk's current declaration delivers to have landed, also counting any repo that landed though the
+  declaration no longer names it; a repo resolved as needing no code leaves the count rather than counting as a landing.
+  A chunk with some but not all of them landed is partly landed — a reading, never a status, so it stays `delivering`
+  while it delivers — and reads landed only once none is left. A chunk that ends — done or stopped — partly landed keeps
+  its count and reads ended, not landed: nothing is left for it to land. What each marker's content carries is the hub
+  node standards' to state ([delivery markers](../../standards/hub-nodes/delivery-markers.md)).
 - **One record per visit.** A landing visit records its findings and its log once, at its end: each repository's checks
   in the state the ending pass saw them, one not concluded marked unfinished, and each landed revision. A waiting pass,
   `awaiting-merge` included, records neither, so what a reader finds is never an earlier poll's state. Every visit that
