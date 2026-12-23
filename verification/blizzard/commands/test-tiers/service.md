@@ -176,11 +176,12 @@ severity, class, locus and raising chunk. The fixed and refuted entries mint not
 
 **Garden routine** (`tests/service/fleet/garden-routine.spec.ts::test_garden_routine_runs_end_to_end_on_all_six_paths`)
 reads the packaged `garden-routine` authoring body, swaps only its prompts and the invalid edge's addendum for scripts,
-and runs one real routine seven times through every authored path. `found` mints two findings; `clean` delivers an empty
-finding set whose measurement and revisions read from `GET /api/runs/{chunk_id}`; `no-strategy` runs twice, observing
-the same undeclared-axis finding before a handoff proposal cites it. `invalid` rejects an unknown finding id and bounces
-to reconcile, where the edge addendum corrects the delta without leaking a write. `virgin` cites its own newly added
-refs in a proposal whose links resolve to the same delivery's minted finding ids. The run list and
+and runs one real routine seven times through every authored path. `found` mints two findings; `clean` passes through
+reconcile and delivers an empty finding set whose measurement and revisions read from `GET /api/runs/{chunk_id}`;
+`no-strategy` runs twice, observing the same undeclared-axis finding before a handoff proposal cites it. `invalid`
+rejects an unknown finding id and bounces to reconcile, where the edge addendum corrects the delta without leaking a
+write. `virgin` cites its own newly added refs in a proposal whose links resolve to the same delivery's minted finding
+ids. The run list and
 `GET /api/runs/{chunk_id}` expose `found`'s delivery; chunk-filtered leases and mock sessions prove reconcile has cold
 eyes, propose resumes its match session, and bounced reconcile mints a fresh session.
 
@@ -288,7 +289,8 @@ later delta op naming an exited finding answered `invalid` while a `gone`-flagge
 rendered identically by `blizzard hub routine trend`. Delivery-triggered closure needs a real commit to land, so
 `tests/service/fleet/finding-exits.spec.ts` owns it end to end: an accepted garden proposal's minted item, landed by a
 real host's commit through the `land` action, closing that proposal's findings to `delivered` through one requested pass
-of the daemon's close-intent drain.
+of the daemon's close-intent drain; a later clean sweep's reconcile then settles one `gone` to `resolved` and revives
+the other to `live`.
 
 **Runner against mock hub.** `unreachable` buffers, `drop_ack` proves idempotency, and a `stale_envelope` is tolerated —
 the chunk lands because the runner fences on its own lease epoch, not the envelope
