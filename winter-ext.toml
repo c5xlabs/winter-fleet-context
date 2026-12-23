@@ -10,7 +10,7 @@ prefix = "bzh"
 # Its conventions are addressed via the `blizzard-context:` path
 # notation (e.g. `blizzard-context:/architecture/repository-access.md`).
 # `prefix` stays `bzh` — it matches the repo's historical rule-id scheme,
-# owned by CONTRIBUTING.md §"Authoring conventions".
+# owned by context/authoring.md.
 requires = ["winter-canon", "winter-github"]
 
 # `winter workspace lint` contributions: the repo-local markdown style gates (dprint

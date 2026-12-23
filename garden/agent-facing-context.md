@@ -31,8 +31,8 @@ Concretely, on this target:
 ## Criteria
 
 `winter-canon:/index.md` owns every rule this axis judges by; `winter-canon:/routing.md` resolves a cited `canon:` id to
-the file that owns it. [`../CONTRIBUTING.md`](../CONTRIBUTING.md) is in range for the authoring conventions local to
-this harness — the `bzh:` id scheme and the skeleton a rule here is written in.
+the file that owns it. [`../context/authoring.md`](../context/authoring.md) is in range for the authoring conventions
+local to this harness — the `bzh:` id scheme and the skeleton a rule here is written in.
 
 `canon:rule-shape` is out of range for the product model under [`../domain/`](../domain/index.md): a model file is plain
 prose, so a missing slot, a missing membership `Why`, a missing heading id, or slot order is no finding there.
