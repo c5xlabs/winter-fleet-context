@@ -38,7 +38,10 @@ worker node's judgement ([edges](../graphs/edges.md)).
   policy that deliberately parks for a person's merge may author an `awaiting-external-merge` marker in the same or a
   later delivery epoch than its PR reference; a reference-specific wait identifies the PR a person must merge. Only a
   wait marker signals a human merge wait. The hub projects these markers alongside per-repo landing facts: closed PRs
-  stay in history, while landed rows name only repos with a landed revision. What each marker's content carries is the
+  stay in history, while landed rows name only repos with a landed revision. From those facts it also counts how many of
+  the repos the chunk's current declaration delivers to have landed; a repo resolved as needing no code leaves the count
+  rather than counting as a landing. A chunk with some but not all of them landed is partly landed — a reading, never a
+  status, so it stays `delivering` — and reads landed only once none is left. What each marker's content carries is the
   hub node standards' to state ([delivery markers](../../standards/hub-nodes/delivery-markers.md)).
 - **One record per visit.** A landing visit records its findings and its log once, at its end: each repository's checks
   in the state the ending pass saw them, one not concluded marked unfinished, and each landed revision. A waiting pass,
