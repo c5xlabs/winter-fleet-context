@@ -84,6 +84,25 @@ differ from its narrowing of the registry.
 
 **Don't.** A projection carrying its own list of fact tables — the next family added to the registry never reaches it.
 
+## A record names who acted by user id (`bzh:actors-by-user-id`)
+
+**Rule.** A fact that records which person acted — a pause's `set_by`, a stop's `stopped_by`, an answer's `answered_by`,
+and their like — holds the person's user id, never their username. Whatever leaves the hub names them by their current
+username, resolved in one bulk read (`hub/api/usernames.py`); a value that is no user's id — `operator`, a hub word, a
+host's name — is shown as written. The hub's sign-in log keeps usernames.
+
+**Why.** A username can change; an id cannot. A fact written under a name loses its person when the name moves, and a
+page that showed the stored name would show a name nobody signs in with.
+
+**Detect.** `blizzard:structural-gate`'s `bzh:actors-by-user-id` rule fails a human route that reads the caller's
+`username` anywhere but a live update's `publish…` call; a username copied off another name is judged at review. A view,
+refusal, or runner read that renders an actor column without resolving it is judged at review.
+
+**Do.** Pass `identity.user_id` to the service, and render each actor through `Usernames.of` from the request's
+`usernames(...)` read.
+
+**Don't.** Pass `identity.username` as `by`, or render a stored actor raw — it shows an id once the person is a user.
+
 ## See also
 
 - [../../standards/persistence.md](../../standards/persistence.md) owns `bzh:sql-portable`, the portable-SQL rule the
