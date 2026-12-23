@@ -229,7 +229,7 @@ board says so.
 A read may be narrowed to the projects a caller may see. Through such a read:
 
 - **A visible project's work shows.** Its chunks and everything hanging from them, the records it owns, and the work
-  sources and repositories it links.
+  sources and repositories it holds a standing link to; one it has unlinked shows again only once relinked.
 - **Shared records show whole.** The graph library, urgencies, and the tenant's settings are the same through every
   narrowed read.
 - **Tenant-wide records do not show.** Forges, credentials, secrets, hosts, runners, and invitations belong to no
