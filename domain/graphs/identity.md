@@ -16,11 +16,11 @@ owns how and when a chunk migrates and what `follow-latest` actually does.
 ## What an identity freezes
 
 A graph's identity freezes its authored definition — nodes and their routes, prompts and addenda, model tiers and
-session policy, checks, retries and timeouts, each action and the meaning of its arguments, and declared artifact
-content — and the original definition text its mint recorded, which is the authoring evidence for that graph. None of it
-is editable under an existing graph, node, or choice id: an actual change to any of it is a new definition, minted as a
-new graph. Keeping only the recorded text unchanged does not make a changed executable workflow immutable; the
-executable view is what the identity vouches for.
+session policy, checks, retries and timeouts, each action and the meaning of its arguments, declared artifact content,
+and the graph's and its nodes' marks, images included — and the original definition text its mint recorded, which is the
+authoring evidence for that graph. None of it is editable under an existing graph, node, or choice id: an actual change
+to any of it is a new definition, minted as a new graph. Keeping only the recorded text unchanged does not make a
+changed executable workflow immutable; the executable view is what the identity vouches for.
 
 An identity freezes the authored definition, not everything around it. The application build that runs a graph, an
 external forge, and every independently owned configuration record keep their own contracts and move on their own terms,
@@ -64,7 +64,7 @@ graph, and no difference mints nothing. That is parse-and-translate equality, no
 and the translation applies to the stored side alone — nothing normalizes two arbitrary submitted documents toward each
 other. Spelling a supported vocabulary the other way — the retired `run:` against the `action:` it names — need not
 mint, and need not lift the brake [§Retiring every mint of a name](#retiring-every-mint-of-a-name) describes. A change
-outside that admitted translation — to a prompt, a model tier, an argument, or declared artifact content — is a
+outside that admitted translation — to a prompt, a model tier, an argument, declared artifact content, or a mark — is a
 definition change however it is spelled, and the translation never hides one.
 [./declared-artifacts.md](./declared-artifacts.md) §Order owns what the comparison makes of a reordered `artifacts:`
 map.

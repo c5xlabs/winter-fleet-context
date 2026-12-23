@@ -16,13 +16,13 @@ The hub adds every runner: it mints the runner's id when an operator adds it or 
 no identity before that, nor any way to create one. The id never changes, and it is the runner's identity everywhere —
 every route, every fact the runner authors, every operator action. The runner's name is its own and display-only: not
 unique, keyed on by nothing. A registration that declares no name, or a blank one, keeps the name the hub holds; its
-capabilities are superseded on every registration, even when empty. A runner added but never registered is reported as
-never connected, with no capabilities, which is not the same as offline. Until its first registration a runner claims
-nothing; after it, the runner keeps its id and name across a restart even while the hub is unreachable. A runner is its
-tenant's record, not any project's; what joins it to the projects whose chunks it is offered is its declaration of the
-projects it serves, which [../projects.md](../projects.md) §Runners serve the projects they declare owns. The entry
-reports the declaration as the hub resolved it, each entry beside the project it names, and the runner keeps that answer
-as its own.
+mark is optional and follows [hosts.md](./hosts.md) §Marks; its capabilities are superseded on every registration, even
+when empty. A runner added but never registered is reported as never connected, with no capabilities, which is not the
+same as offline. Until its first registration a runner claims nothing; after it, the runner keeps its id and name across
+a restart even while the hub is unreachable. A runner is its tenant's record, not any project's; what joins it to the
+projects whose chunks it is offered is its declaration of the projects it serves, which [../projects.md](../projects.md)
+§Runners serve the projects they declare owns. The entry reports the declaration as the hub resolved it, each entry
+beside the project it names, and the runner keeps that answer as its own.
 
 A runner's registry entry derives everything observable, never stored flags: liveness from its most recent contact, each
 brake from the newest fact in its own stream — rule `bzh:facts-not-status`, owned by

@@ -36,6 +36,7 @@ and the code implementing them, so a spoke added under a hub is in its slug's gr
 | `domain-findings`   | [`findings-and-proposals.md`](../domain/findings-and-proposals.md) |
 | `domain-tenancy`    | [`tenancy.md`](../domain/tenancy.md)                               |
 | `domain-projects`   | [`projects.md`](../domain/projects.md)                             |
+| `domain-marks`      | [`marks.md`](../domain/marks.md)                                   |
 
 ## Criteria
 

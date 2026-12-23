@@ -284,6 +284,29 @@ which opens by inserting the scope's `tenants` row where every other scoped writ
 unit locks the row just inserted. No window: a crash ahead of the commit loses the tenant and everything minted into it
 together, and the in-memory open-tenant set is refreshed only after the commit.
 
+## Mark icons: graph mint, report, and upload
+
+A mark's icon is a row of one content-addressed table keyed by tenant and digest, and a host, a runner, a graph, and a
+graph node each carry only the digest. Inserting a digest already held is a no-op, and only a tenant's drain removes an
+icon. A drain may remove an icon ahead of an owner naming it, but the tenant is closed by then, so the checker, which
+judges open tenants alone, never sees the gap. Every write that makes an owner name a digest takes the no-window ground:
+
+- **Graph mint.** `GraphMintService` and `DefaultGraphService`
+  (`blizzard/src/winter_fleet/hub/domain/graph/authoring.py`) write a definition's icons and its graph and node rows in
+  one unit. A crash before commit loses the icons and the graph together.
+- **Report.** A host report or a runner registration names a digest on its owner only when the icon is already held, in
+  the write that records the report. Naming one the hub lacks writes no mark: the reply asks for the icon, and that ask
+  is not durable. A crash before the upload leaves the owner's earlier mark standing, and the next report asks again.
+- **Upload.** The uploaded icon and the uploader's mark commit in one unit, and the change is published after it. A
+  crash before commit loses both, and the next report asks again; a crash after it loses only the live announcement, and
+  any later read shows the mark.
+
+None earns a `bzh:crash-point-registry` entry. Together they do introduce a derived cross-fact invariant: no owner names
+a digest its tenant's icon table lacks. SQLite runs with foreign keys off, so the engine does not hold it on every
+store, and it earns a `bzh:invariant-checker` assertion over all four owners
+(`blizzard/src/winter_fleet/hub/store/internal/invariants.py`). An urgency keeps its icon on its own row and is outside
+both the table and the assertion.
+
 ## Hub-wide settings: seed entries, edit, and apply
 
 Hub-wide settings are a singleton separate from tenant settings (`bzh:configured-record`,
