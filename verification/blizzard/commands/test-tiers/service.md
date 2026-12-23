@@ -181,9 +181,8 @@ reconcile and delivers an empty finding set whose measurement and revisions read
 `no-strategy` runs twice, observing the same undeclared-axis finding before a handoff proposal cites it. `invalid`
 rejects an unknown finding id and bounces to reconcile, where the edge addendum corrects the delta without leaking a
 write. `virgin` cites its own newly added refs in a proposal whose links resolve to the same delivery's minted finding
-ids. The run list and
-`GET /api/runs/{chunk_id}` expose `found`'s delivery; chunk-filtered leases and mock sessions prove reconcile has cold
-eyes, propose resumes its match session, and bounced reconcile mints a fresh session.
+ids. The run list and `GET /api/runs/{chunk_id}` expose `found`'s delivery; chunk-filtered leases and mock sessions
+prove reconcile has cold eyes, propose resumes its match session, and bounced reconcile mints a fresh session.
 
 **Ideation** (`tests/service/fleet/actions/ideation.spec.ts::test_ideation_runs_end_to_end_on_all_authored_paths`) reads
 the packaged `ideation` authoring body through the hub and swaps its prompts and delivery-bounce addenda for scripts. A
