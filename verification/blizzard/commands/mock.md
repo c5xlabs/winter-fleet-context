@@ -53,26 +53,27 @@ logs the selected ref and commit, and checkout pins that commit.
 forge: check/apply, adoption, reruns, differences, prefixes, tenant isolation, applying into a named tenant and
 partial-failure retry. The fixture modules are also marked `needs_blizzard`; a green run must execute them, not skip
 them. Both the proof and those checks drive the Python CLI, so set `$BLIZZARD_MOCK_WINTER_SOURCE` to a checkout that
-commits it; the `blizzard-mock` repo's `README.md` §Acceptance proof owns the layout. Every other method here that runs
-`needs_blizzard` tests, the bare `uv run pytest` included, needs it too. On the Rust CLI, no automated test runs
-`blizzard-mock-data reset --env`, so prove a change to it by hand in a workspace on that CLI; the test that mints a
-fixture workspace there (`tests/test_fixture_workspace_smoke.py`) skips unless `$BLIZZARD_MOCK_WORKSPACE_VERSION` names
-an installed version. Shell people and invitations are read back through the real hub's member and invitation APIs;
-coverage also exercises username adoption, role differences, email conflicts, and retry after pending-ledger and
-store-commit failure boundaries. The backlog cases (`tests/test_fixture_backlog_e2e.py`) read labels, issues and threads
-back through the forge's REST routes, ingest an issue into a chunk's work items, apply prefixed copies, report an
-unreconciled title, refuse an undeclared label, finish a multi-request apply stopped after one write, and recover a hub
-item after a crash between its POST and its `done` row. Graph and gardening coverage reads real graph, configuration and
-proposal APIs, checks same-apply relationships, closure actors and proposal states, prefixed copies, reconciliation and
-the invariant CLI. Garden runs and findings (`tests/test_fixture_garden_runs_e2e.py`) are read back through the runs,
-run-delta, findings and proposal APIs: each run listed `done` at its declared time with its measurement and counts, each
-finding's state and fact chain with person actors, a proposal's findings, and the run's work item through its chunk and
-the `hub` source. Coverage also exercises an unchanged rerun, two prefixed copies, a changed run, finding or link
-reported unreconciled with what depends on it unwritten, recovery on either side of the store commit, and the invariant
-CLI. Runners-kind hosts and runners, applied beside a shell, are read back through the real hub's runner and host lists:
-each presence and brake, a host's runners under it, and the declared-roster distinction. Coverage also exercises refusal
-before writes of a too-recent offline `last_seen` against a raised cutoff, a subscription outside the host's roster, and
-a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
+commits it; the `blizzard-mock` repo's `context/verification.md` §Acceptance proof owns the layout. Every other method
+here that runs `needs_blizzard` tests, the bare `uv run pytest` included, needs it too. On the Rust CLI, no automated
+test runs `blizzard-mock-data reset --env`, so prove a change to it by hand in a workspace on that CLI; the test that
+mints a fixture workspace there (`tests/test_fixture_workspace_smoke.py`) skips unless
+`$BLIZZARD_MOCK_WORKSPACE_VERSION` names an installed version. Shell people and invitations are read back through the
+real hub's member and invitation APIs; coverage also exercises username adoption, role differences, email conflicts, and
+retry after pending-ledger and store-commit failure boundaries. The backlog cases (`tests/test_fixture_backlog_e2e.py`)
+read labels, issues and threads back through the forge's REST routes, ingest an issue into a chunk's work items, apply
+prefixed copies, report an unreconciled title, refuse an undeclared label, finish a multi-request apply stopped after
+one write, and recover a hub item after a crash between its POST and its `done` row. Graph and gardening coverage reads
+real graph, configuration and proposal APIs, checks same-apply relationships, closure actors and proposal states,
+prefixed copies, reconciliation and the invariant CLI. Garden runs and findings
+(`tests/test_fixture_garden_runs_e2e.py`) are read back through the runs, run-delta, findings and proposal APIs: each
+run listed `done` at its declared time with its measurement and counts, each finding's state and fact chain with person
+actors, a proposal's findings, and the run's work item through its chunk and the `hub` source. Coverage also exercises
+an unchanged rerun, two prefixed copies, a changed run, finding or link reported unreconciled with what depends on it
+unwritten, recovery on either side of the store commit, and the invariant CLI. Runners-kind hosts and runners, applied
+beside a shell, are read back through the real hub's runner and host lists: each presence and brake, a host's runners
+under it, and the declared-roster distinction. Coverage also exercises refusal before writes of a too-recent offline
+`last_seen` against a raised cutoff, a subscription outside the host's roster, and a host-less runner's `bindings`;
+unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
 (`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
 issue thread, a resumed `running` chunk's answered question as delivered, and a live route holding its declared
 environments with a matching `environment_count`; they pass the invariant CLI, keep a ready chunk ready in a tenant the

@@ -14,4 +14,4 @@ Parent: [./index.md](./index.md).
 | **Test quality**   | Where a test goes ([test-placement.md](./verification/blizzard/test-placement.md)), whether it earns its place (`bzh:test-earns-its-place`, [test-weight.md](./verification/blizzard/test-weight.md)), and whether it pins what it claims ([evidence.md](./verification/blizzard/evidence.md)) |
 
 A change to this harness's own prose is judged against the rows above and, on every axis, against the authoring
-conventions [CONTRIBUTING.md](./CONTRIBUTING.md) §Authoring conventions routes to.
+conventions [context/authoring.md](./context/authoring.md) holds.
