@@ -82,30 +82,39 @@ handed — resolved from that tenant's container scope — never an argument a m
 cannot widen the scope it was given (`bzh:controller-read-only`). Repository Protocols keep their shape
 (`bzh:repository-split`), because the tenant travels on the instance rather than through the signature.
 
-**Scope.** The scope is the tenant and nothing narrower: a project filter is an ordinary argument of the read that
-applies it, never part of the scope. Services are resolved from one tenant's container scope, never from the unscoped
-process (`bzh:dependency-injection`). A write on a closed tenant's scope is refused inside its own transaction, on
-SQLite and Postgres alike, so a writer that opened its stores before the close cannot write behind the drain: it locks
-the tenant's row, then reads the deletion fact in a statement of its own, so a write that waited on a concurrent close
-sees that close's commit.
+**Scope.** The scope is the tenant, and a `StoreScope` may also narrow a read to a set of `projects` — all of them by
+default. Every tenant-owned table declares once, in `info={"reach": ...}`, how a project is reached from it: `project`,
+`chunk`, `Parent(column, table)`, `linked`, `shared`, or `tenant`. The builders (`ScopedStatements`) add that declared
+predicate beside `tenant_id` on a narrowed scope and nothing on an unnarrowed one, whose statements stay as they were. A
+narrowed scope is read-only — `ScopedConnections` raises `NarrowedWrite` when asked for a write — and is never given to
+`TenantContainers`, which keeps one scope per tenant: a per-request `NarrowedReads` (`hub/scopes`) holds read ports of
+its own types, so a route cannot be handed the tenant's shared one. Services are resolved from one tenant's container
+scope, never from the unscoped process (`bzh:dependency-injection`). A write on a closed tenant's scope is refused
+inside its own transaction, on SQLite and Postgres alike, so a writer that opened its stores before the close cannot
+write behind the drain: it locks the tenant's row, then reads the deletion fact in a statement of its own, so a write
+that waited on a concurrent close sees that close's commit.
 
 For the opener and locked-scope obligations of a domain unit of work, see `bzh:short-locked-unit`
 ([../repository-access.md](../repository-access.md)).
 
-**Detect.** The test-suite statement guard — a `before_execute` listener (`src/winter_fleet/hub/store/tenant_guard.py`)
-the test suite switches on in every tier that opens a hub store, and production leaves off — fails a select, update, or
-delete naming a tenant-owned table without a `tenant_id` equality in its `WHERE` or join `ON`, and an insert whose
-values lack `tenant_id`, raising `UnscopedTenantStatement`. Raw SQL is never walked. Only statements marked hub-scoped
-are exempt: `HubScopedReads` (`bzh:hub-scoped-reads-confined`), the invariant checker's hub half, and migrations.
-`tests/guards/test_layering.py` confines the exemption by name: `HUB_SCOPED_OPTION`, or the `blizzard_hub_scoped` string
-it stands for — spelled as an import, a name, an attribute, a keyword argument, or a string — appears only in
-`hub/tenancy.py`, `hub/store/tenant_guard.py`, the `hub/store/internal/hub_scoped_*.py` modules,
-`hub/store/internal/invariants.py`, and `hub/store/migrations/`; the same test fails a `ScopedConnections` constructed
-outside `hub/store/` and an import of the guard outside `hub/store/` and `hub/composition.py`, which installs it. By
-eye: an adapter constructor typed `HubStoreConnections` or `Engine`; a repository method taking a `tenant` parameter; a
-raw `sa.select(table)` on a tenant-owned table inside an adapter. A guard refusal is the finding, never something to
-switch off: a test outside `tests/unit/hub/store/test_tenant_guard.py` that borrows its `no_hub_guard` fixture or unsets
-`WH_TENANT_GUARD` is itself the violation.
+**Detect.** The tenant schema gate fails a tenant-owned table without `reach`, and one declaring `tenant` while a
+foreign key leads to a project- or chunk-reached table, unless an allow-list entry gives the reason. The test-suite
+statement guard — a `before_execute` listener (`src/winter_fleet/hub/store/tenant_guard.py`) the test suite switches on
+in every tier that opens a hub store, and production leaves off — fails a select, update, or delete naming a
+tenant-owned table without a `tenant_id` equality in its `WHERE` or join `ON`, and an insert whose values lack
+`tenant_id`, raising `UnscopedTenantStatement`; on a narrowed scope it also fails a select — each union arm and subquery
+judged alone — naming a table without the predicate its `reach` declares in its own `WHERE` or join `ON`. A predicate
+with no index to use is named on `UNINDEXED_REACH`, which a unit test holds to exactly the tables that lack one. Raw SQL
+is never walked. Only statements marked hub-scoped are exempt: `HubScopedReads` (`bzh:hub-scoped-reads-confined`), the
+invariant checker's hub half, and migrations. `tests/guards/test_layering.py` confines the exemption by name:
+`HUB_SCOPED_OPTION`, or the `blizzard_hub_scoped` string it stands for — spelled as an import, a name, an attribute, a
+keyword argument, or a string — appears only in `hub/tenancy.py`, `hub/store/tenant_guard.py`, the
+`hub/store/internal/hub_scoped_*.py` modules, `hub/store/internal/invariants.py`, and `hub/store/migrations/`; the same
+test fails a `ScopedConnections` constructed outside `hub/store/` and an import of the guard outside `hub/store/` and
+`hub/composition.py`, which installs it. By eye: an adapter constructor typed `HubStoreConnections` or `Engine`; a
+repository method taking a `tenant` parameter; a raw `sa.select(table)` on a tenant-owned table inside an adapter. A
+guard refusal is the finding, never something to switch off: a test outside `tests/unit/hub/store/test_tenant_guard.py`
+that borrows its `no_hub_guard` fixture or unsets `WH_TENANT_GUARD` is itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-tenant-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard.
 
