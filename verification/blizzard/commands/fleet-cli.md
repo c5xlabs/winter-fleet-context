@@ -29,9 +29,10 @@ live GitHub. It needs network access and a `gh` that has `attestation verify`, a
 `GH_TOKEN`: that command refuses anonymous calls. `GITHUB_TOKEN`, when set, also raises the REST rate limit.
 
 It requires that the pinned tag peels to the pinned commit and has a published release, that the pinned run is a
-successful first-attempt tag run of `release.yml` at that commit and that for every target the archive's bytes, its
-`.sha256`, `sha256.sum` and the pin agree. Build provenance of the archive and both checksum sources must name that run.
-Exit zero prints the run URL, the commit and the four archive digests; keep them with a pin change.
+successful tag run of `release.yml` at that commit and that for every target the archive's bytes, its `.sha256`,
+`sha256.sum` and the pin agree. Build provenance of the archive and both checksum sources must name that run's latest
+attempt, the one that pushed and published. Exit zero prints the run URL, the commit and the four archive digests; keep
+them with a pin change.
 
 It never extracts or runs a download, so it cannot show that the launcher supports the role overrides. That is
 [`blizzard:manual-fleet-preflight`](../manual.md#blizzardmanual-fleet-preflight)'s.
