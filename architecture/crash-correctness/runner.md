@@ -53,10 +53,10 @@ Every escalating close runs through one shared close in `Attempt`
 (`blizzard/src/winter_fleet/runner/lifecycle/attempt.py`), which composes the escalation before it closes. The
 escalation payload depends only on reads still valid before the close, so composing first lets one transaction carry the
 `ESCALATED` closure, its optional `event.recorded` row and its `escalation.recorded` fact, buffered
-event-then-escalation when an event is supplied. Five sites reach that close: the retries-exhausted branch of
+event-then-escalation when an event is supplied. Seven sites reach that close: the retries-exhausted branch of
 `Attempt.fail`, `_escalate_owner_unresolvable`, `escalate_no_acceptable_harness`, `_escalate_harness_version_refused`,
-and drain's spend-cap escalation. None of them can leave a closed `ESCALATED` lease with no escalation buffered, or an
-escalation buffered for a lease still open.
+`escalate_scratch_mismatch`, `quarantine_shell`, and drain's spend-cap escalation. None of them can leave a closed
+`ESCALATED` lease with no escalation buffered, or an escalation buffered for a lease still open.
 
 `Attempt.escalate_owner_unresolvable`'s own `owner-unresolvable` event rides that same shared close, so it inherits the
 same atomic guarantee and needs no entry of its own beyond this one. Two registry points cover the close's two windows.
@@ -64,7 +64,7 @@ same atomic guarantee and needs no entry of its own beyond this one. Two registr
 there leaves nothing durable, and the next tick's REAP or node entry reaches the same escalation again.
 `escalate.after-close.before-resume-clear` sits after the escalated closure commits and before the local resume intent
 is cleared (`record_resume_clear`); a crash there leaves the escalation already buffered and the lease already closed,
-so recovery only finishes the clear. The other four sites are covered structurally by the shared close, on the same
+so recovery only finishes the clear. The other six sites are covered structurally by the shared close, on the same
 precedent as `_CP_AFTER_MINT`'s reuse below.
 
 ## SSE announcement after commit
@@ -395,6 +395,16 @@ REAP's ordinary orphan sweep already recovers; that costs a retry, the only resi
 the reap is refused and escalates. A resume or judgement leaves its pending state unchanged, and the next tick drives it
 again and escalates.
 
+## The scratch-refused launch escalation
+
+`WorkerScratchDirs.ensure` raises `ScratchOwnershipMismatchError` before any launch when a lease's scratch path holds a
+directory it does not own. Each worker launch entry point, and a shell check through `advance_shell`, then closes the
+lease through `Attempt.escalate_scratch_mismatch` under the unspent `scratch-refused` reason, with its
+`scratch-directory-refused` event. Nothing durable sits between the refusal and that shared escalating close, so the
+window earns no crash point of its own. A `kill -9` in it leaves one of two states. A fresh spawn leaves the minted,
+never-spawned lease REAP recovers, at the cost of one retry, and the next mint is refused and escalates. A resume,
+judgement or shell check leaves its pending state unchanged, and the next tick drives it again and escalates.
+
 ## The answer-delivered mark
 
 `DormantSession.on_answer` (`blizzard/src/winter_fleet/runner/lifecycle/dormant.py`) wakes a parked session with its
@@ -567,10 +577,10 @@ foreign entries are not adopted or deleted, and symlinks are not followed.
 A payload's recorded identity is its inode alone; the device number changes across mounts and is never stored. The
 device is compared live instead: a payload or tombstone is the recorded one only while it is on the device of the
 directory holding it. Records written with a `dev:ino` identity are read by their inode. A lease whose path holds a
-directory it does not own raises `ScratchOwnershipMismatchError`; each worker launch site escalates that lease alone,
-naming the directory, and the pass goes on to the rest, while a shell check run fails on its own. Cleanup never deletes
-such a directory: startup logs it and keeps it with its record, and a previous root holding one blocks a root switch, as
-a stuck tombstone does. The same rule binds an environment's check manifest
+directory it does not own raises `ScratchOwnershipMismatchError`; each worker launch site, and a shell check, escalates
+that lease alone under the unspent `scratch-refused` reason, naming the directory, and the pass goes on to the rest.
+Cleanup never deletes such a directory: startup logs it and keeps it with its record, and a previous root holding one
+blocks a root switch, as a stuck tombstone does. The same rule binds an environment's check manifest
 (`blizzard/src/winter_fleet/runner/environments/internal/check_manifest.py`): it records inodes, and each worktree must
 be on the workspace's current device.
 

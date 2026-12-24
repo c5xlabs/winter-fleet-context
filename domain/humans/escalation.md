@@ -32,6 +32,7 @@ Every escalation records its cause, from a closed vocabulary, and a short detail
 | an existing session's recorded harness owner is unknown or unavailable                                                                                        | `owner-unresolvable`            |
 | no acceptable harness can serve a mint                                                                                                                        | `no-acceptable-harness`         |
 | a changed harness version refused a launch and its one relaunch                                                                                               | `harness-version-changed`       |
+| a lease's scratch path holds a directory the runner did not create for it                                                                                     | `scratch-directory-refused`     |
 | the chunk's spend cap is reached                                                                                                                              | `spend-cap`                     |
 | a node's bounce cap is crossed (hub-authored)                                                                                                                 | `bounce-cap`                    |
 | a migrating choice's target graph fails to resolve (hub-authored)                                                                                             | `migration-target-unresolvable` |
@@ -126,6 +127,10 @@ session predating that record gets a bare command rather than a guessed one.
 - **A changed harness version refused the launch** — a refused fresh spawn has no session, so its escalation carries
   neither command; a refused resume or judgement composes its session's takeover as any runner-composed escalation does.
   The accompanying `harness-version-changed` event names the harness and the refusal
+  ([../operations.md](../operations.md)).
+- **A lease's scratch directory was refused** — nothing launched, so no retry is spent; a fresh spawn or shell check
+  carries neither command, and a refused resume or judgement composes its session's takeover. The accompanying
+  `scratch-directory-refused` event names the directory, which is kept for a person to move or delete
   ([../operations.md](../operations.md)).
 - **Bounce cap crossed** — the escalation carries neither command but never releases the runner's hold on the chunk, so
   any existing session carries over unchanged, and that prior state, not the escalation, decides whether takeover is
