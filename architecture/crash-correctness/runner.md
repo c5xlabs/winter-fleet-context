@@ -567,8 +567,10 @@ foreign entries are not adopted or deleted, and symlinks are not followed.
 A payload's recorded identity is its inode alone; the device number changes across mounts and is never stored. The
 device is compared live instead: a payload or tombstone is the recorded one only while it is on the device of the
 directory holding it. Records written with a `dev:ino` identity are read by their inode. A lease whose path holds a
-directory it does not own raises `ScratchOwnershipMismatchError`; each launch site escalates that lease alone, naming
-the directory, and the pass goes on to the rest. The same rule binds an environment's check manifest
+directory it does not own raises `ScratchOwnershipMismatchError`; each worker launch site escalates that lease alone,
+naming the directory, and the pass goes on to the rest, while a shell check run fails on its own. Cleanup never deletes
+such a directory: startup logs it and keeps it with its record, and a previous root holding one blocks a root switch, as
+a stuck tombstone does. The same rule binds an environment's check manifest
 (`blizzard/src/winter_fleet/runner/environments/internal/check_manifest.py`): it records inodes, and each worktree must
 be on the workspace's current device.
 
