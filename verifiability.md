@@ -21,7 +21,9 @@ Run these before pushing:
 
 ## Commands
 
-Every command method below runs from the repo root.
+Every command method below runs from the repo root. `./scripts/check-build.sh` runs `blizzard-context:markdown-format`,
+`:markdown-lint`, `:markdown-prose-lint` and `:reference-lint` together, as CI does, and prints the command that fixes
+each failure.
 
 | Method                                  | Command                                                                                                  |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
