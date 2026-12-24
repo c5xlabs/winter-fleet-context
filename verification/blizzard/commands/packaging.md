@@ -105,8 +105,11 @@ union's gained member never is. A finding an entry of `contracts/compat/allowanc
 `allowance`, printed with its `because`, and a stale entry fails the run; that file's README owns when an entry admits
 and when it is stale. `--json` prints every finding, with an `allowance` field, and the stale entries under
 `allowances`; `--tag <version>` judges HEAD as that tag and writes `compat-breaks.json`, whose entries carry the same
-field. `gate.yml`'s `compat` job (named `compatibility against supported releases`) runs it on every trigger but a tag;
-`release.yml`'s job of the same name runs `--tag` before any build. `blizzard:manual-compat` drives the tool by hand.
+field. A patch's tag, candidates included, inherits each finding its line's `X.Y.0` already carries against an earlier
+line's release, matched on surface, `where` and reason; the finding stays in both outputs, and any other break no
+allowance admits fails. `gate.yml`'s `compat` job (named `compatibility against supported releases`) runs it on every
+trigger but a tag; `release.yml`'s job of the same name runs `--tag` before any build. `blizzard:manual-compat` drives
+the tool by hand.
 
 ### blizzard:change-notes
 
