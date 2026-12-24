@@ -6,9 +6,10 @@ every chunk carrying exactly one. Spoke of the [work hub](../work.md).
 ## An urgency
 
 An urgency is a tenant-wide configured record: a handle fixed when it is created, a display name free to change, and a
-mark and color a person reads it by. Its handle is unique in its tenant, retired urgencies included, and never changes,
-so an urgency has no former handles and a retired one cannot be shadowed by a newcomer. It belongs to the tenant, not to
-a project: every project of the tenant chooses from one set ([../projects.md](../projects.md)).
+color and an optional mark a person reads it by ([../marks.md](../marks.md)). Its handle is unique in its tenant,
+retired urgencies included, and never changes, so an urgency has no former handles and a retired one cannot be shadowed
+by a newcomer. It belongs to the tenant, not to a project: every project of the tenant chooses from one set
+([../projects.md](../projects.md)).
 
 ## The set's order
 

@@ -28,7 +28,8 @@ A host is a record of its tenant at the hub, beside its runners:
 - **Tenant boundary.** Nothing moves a host between tenants: its operator retires it and adds another
   ([../tenancy.md](../tenancy.md) §Memberships and roles owns the rule).
 - **Its report is never refused.** The host describes itself on every contact, and the hub records what arrives; a name
-  another live host holds is not recorded, and the host keeps the one it had.
+  another live host holds is not recorded, and the host keeps the one it had. A mark it cannot accept is treated the
+  same way ([§Marks](#marks)).
 - **Its presence.** A host reads online while its most recent report falls within the hub's offline cutoff, and offline
   past it, exactly as a runner does ([./responsibilities.md](./responsibilities.md)); a report after the cutoff is a
   reconnect.
@@ -53,6 +54,27 @@ while the retirement works through the others stops it at that runner — one re
 as a runner's own retirement acting on a reinstated runner is ([./retirement.md](./retirement.md) §Holdings), or one
 another operator retires first. What the retirement already committed stays committed and is reported with the refusal;
 repeating it finishes the remaining work under the roster as it then stands.
+
+## Marks
+
+A host and each of its runners may carry a mark ([../marks.md](../marks.md)), which the operator sets on the machine: an
+emoji, or an image file there. Setting, changing, or clearing one takes effect without a restart, and so does replacing
+the image in the file. A setting that breaks the bounds on a mark is refused when it is made. An image that later goes
+missing or stops being acceptable stops nothing: the host and its runners work on, and the hub keeps the mark it holds.
+
+A host reports its own mark and a runner its own, each on its every report or registration, and the hub holds the last
+one it accepted:
+
+- **A report that says nothing of a mark changes nothing**, so a release that knows no marks clears none.
+- **A report that states there is no mark clears it.**
+- **A mark the hub cannot accept is passed over.** The hub keeps the one it holds and accepts the rest of the report; a
+  mark never costs a host or a runner its standing.
+- **An image is sent only when the hub asks for it.** A report identifies its image without carrying it. A hub that
+  lacks the image keeps the mark it holds and asks for the new one, which takes effect once it arrives. An image that
+  fails to arrive is asked for again on the next report, and holds up no work.
+
+A host the hub does not hold reports nothing of itself, so it has no mark there; the runner standing alone on it still
+reports its own.
 
 ## Workspaces
 
