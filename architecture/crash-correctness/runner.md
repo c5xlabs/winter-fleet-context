@@ -564,6 +564,14 @@ outside the payload, under root-local synchronization, and publishes ownership r
 recoverable reservation, and a retry uses that reservation rather than recomputing a suffix. Unknown, malformed, and
 foreign entries are not adopted or deleted, and symlinks are not followed.
 
+A payload's recorded identity is its inode alone; the device number changes across mounts and is never stored. The
+device is compared live instead: a payload or tombstone is the recorded one only while it is on the device of the
+directory holding it. Records written with a `dev:ino` identity are read by their inode. A lease whose path holds a
+directory it does not own raises `ScratchOwnershipMismatchError`; each launch site escalates that lease alone, naming
+the directory, and the pass goes on to the rest. The same rule binds an environment's check manifest
+(`blizzard/src/winter_fleet/runner/environments/internal/check_manifest.py`): it records inodes, and each worktree must
+be on the workspace's current device.
+
 `remove` runs only after closure is durable and retains ownership until payload deletion finishes. A crash during
 deletion therefore leaves a closed allocation whose remaining payload and record can be retried, never an active lease
 stripped of its scratch or an unowned payload mistaken for another lease's. Startup reconciliation precedes served,
