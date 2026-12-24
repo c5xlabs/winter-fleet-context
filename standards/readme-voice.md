@@ -1,17 +1,19 @@
 # The README
 
-The voice `blizzard`'s `README.md` is written in. What the README holds is decided in the README itself.
+The voice `blizzard`'s `README.md` is written in. What the README holds, and the order of its sections, follows
+winter-context's
+[product READMEs](https://github.com/c5xlabs/winter-context/blob/master/documentation/readme/products.md).
 
 ## The README's voice (`bzh:readme-voice`)
 
 Write the way a senior engineer explains a tool they built and use every day to a peer who might adopt it. The reader is
-an engineer deciding whether Blizzard is worth an evening. They are capable, a little skeptical, and short on time. They
-have seen a hundred agent tools promise the moon, and they trust a project that says plainly what it does, shows it, and
-lets them try it.
+an engineer deciding whether Winter Fleet is worth an evening. They are capable, a little skeptical, and short on time.
+They have seen a hundred agent tools promise the moon, and they trust a project that says plainly what it does, shows
+it, and lets them try it.
 
 Say what happens, the way a person would say it out loud. Every sentence has a subject and a verb and makes one claim
 the product backs today. Prefer the concrete thing over the category: "a `kill -9` at any moment loses at most the
-tokens in flight" beats "robust crash recovery". Talk to the reader as "you" and about the product as "Blizzard".
+tokens in flight" beats "robust crash recovery". Talk to the reader as "you" and about the product as "Winter Fleet".
 Explain a term the first time it appears, in the sentence that uses it, and then use that one term every time after.
 
 > Run the hub and a runner on your laptop tonight, against a side project or the repo you work on. When your team wants
@@ -33,6 +35,6 @@ they connect, and it asserts instead of showing. Specifically, the README never 
   the point and the reader would otherwise assume Y;
 - hype words such as seamless, powerful, blazing, effortless, revolutionary or magic, and claims of being the first or
   the only;
-- emoji in headings or as bullet decoration.
+- emoji as bullet decoration. A section heading takes one, except Contributing and License.
 
 Arrows (`→`) are fine in code blocks and command output; prose says "then".

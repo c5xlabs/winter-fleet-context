@@ -1443,7 +1443,8 @@ the implementation under exercise.
 4. Add `opening = "1"` to the window. Remove a route with a `!` commit and a `changes/unreleased/` note
    (`breaking: true`, the surface, the route under `breaks`); then delete the note.
 5. Run `winter-fleet-compat --tag <version>` for a candidate and for a patch (`X.Y.1`), and read `compat-breaks.json`;
-   run again with `--json`.
+   run again with `--json`. Tag `HEAD` as the next minor's `X.Y.0`, run `--tag` for that line's `X.Y.1`, then remove
+   another route and run it again.
 6. Gain a value in the enum and run `winter-fleet-compat`.
 7. Add an entry to `contracts/compat/allowances.toml` for line `0.2`'s finding, with a `because`. Run
    `winter-fleet-compat`, `--tag 0.4.0` (then read `compat-breaks.json` and run again with `--json`), and `--tag 0.2.1`.
@@ -1456,14 +1457,16 @@ the implementation under exercise.
 `BREAK`; the deprecated removal exits 1 without the `!` and 0 with it. Step 3 reports the finding as inherited and
 exits 0. Step 4 exits 0 with the note and the `!`, and 1 once the note is gone. Step 5: the candidate exits 0 and
 `compat-breaks.json` holds `tag` and a sorted `breaks` list naming each break let through (an empty list when none); the
-patch exits 1 on any break; `--json` entries carry `release`, `surface`, `where`, `reason`, `deprecated`, `inherited`,
-`passes` and `allowance`. Step 6 exits 1 with the gain a `BREAK` against `v0.2.0` alone, `v0.3.0` reading additive. Step
-7: the first two runs exit 0 with the finding under `[allowance]` and its `because` on the next line, and both
-`compat-breaks.json` and `--json` carry it with `allowance` holding the `line` and the `because`; `--tag 0.2.1` exits 1
-with the finding a `BREAK`. Step 8: `--tag 0.4.0` exits 1 naming the entry under `allowance: [BREAK]` as matching no
-finding against `v0.2.0`; `--line release/0.3` exits 0; the line `0.1` entry exits 1 as outside the window. Step 9, with
-the entry unedited: the first two runs exit 0 with the finding under `[allowance]` against `v0.2.1` and no stale entry;
-`--tag 0.2.2` exits 1 with the finding a `BREAK`.
+patch exits 1 on a break its line's `X.Y.0` did not ship, and once `X.Y.0` ships it, exits 0 with the finding
+`[inherited]` and still in `compat-breaks.json`; the further removal exits 1 as a `BREAK`; `--json` entries carry
+`release`, `surface`, `where`, `reason`, `deprecated`, `inherited`, `passes` and `allowance`. Step 6 exits 1 with the
+gain a `BREAK` against `v0.2.0` alone, `v0.3.0` reading additive. Step 7: the first two runs exit 0 with the finding
+under `[allowance]` and its `because` on the next line, and both `compat-breaks.json` and `--json` carry it with
+`allowance` holding the `line` and the `because`; `--tag 0.2.1` exits 1 with the finding a `BREAK`. Step 8:
+`--tag 0.4.0` exits 1 naming the entry under `allowance: [BREAK]` as matching no finding against `v0.2.0`;
+`--line release/0.3` exits 0; the line `0.1` entry exits 1 as outside the window. Step 9, with the entry unedited: the
+first two runs exit 0 with the finding under `[allowance]` against `v0.2.1` and no stale entry; `--tag 0.2.2` exits 1
+with the finding a `BREAK`.
 
 **Hazards.** Read-only against the clone's git history; nothing is pushed, and `compat-breaks.json` is written in the
 clone only.

@@ -3,9 +3,27 @@
 This file inventories the verification methods a change to blizzard-context's own conventions, routing, or prose is
 verified by. This document's shape conforms to `winter-canon:/verifiability-matrix.md` (`canon:verifiability-matrix`).
 
+## What a change owes
+
+Run these before pushing:
+
+- `blizzard-context:registry-drift` and `blizzard-context:registry-drift-tests` — every change.
+- `blizzard-context:markdown-format`, `blizzard-context:markdown-lint`, and `blizzard-context:markdown-prose-lint` —
+  every change: the mechanical style gates every markdown file here is held to.
+- `blizzard-context:reference-lint` and `blizzard-context:reference-lint-tests` — every change.
+- `blizzard-context:lint-script-tests` — every change, as CI already runs it.
+- `blizzard-context:ci-workflows` — a change to a workflow file.
+- A change to a standard an exemplar instantiates owes its companion change to `blizzard/exemplars/`
+  (`bzh:exemplar-conformance`), proven there by blizzard's own gates.
+- `blizzard-context:manual-reference-check` — every change: the by-hand pass covering what no tool here runs.
+- `blizzard-context:manual-cold-eval` — a rule addition, a trigger broadening, or a routing change (`canon:cold-eval`);
+  a copyedit that changes no claim owes none.
+
 ## Commands
 
-Every command method below runs from the repo root.
+Every command method below runs from the repo root. `./scripts/check-build.sh` runs `blizzard-context:markdown-format`,
+`:markdown-lint`, `:markdown-prose-lint` and `:reference-lint` together, as CI does, and prints the command that fixes
+each failure.
 
 | Method                                  | Command                                                                                                  |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -60,12 +78,11 @@ them: that weaker mode is the one the CI runner is in, having no workspace, and 
 env contract, one seeded violation per check, and needs nothing installed.
 
 `blizzard-context:ci-workflows` is this repo's own workflow-lint method: `actionlint`, run from the repo root, scans
-`.github/workflows/` by default. It is local-only — [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release expectations owns
-when it is owed; it is not wired into `gate.yml` itself, so its pin lives only in the Commands table row above, not in
-any workflow file. This repo carries no `mise.toml`: it installs into a workspace under `.winter/ext/`, where a mise
-config would trip the workspace's per-worktree trust prompts, so `dprint`, `rumdl`, and `vale` — the tools `gate.yml`
-actually runs — are each installed and pinned inline in the workflow (`mise x <tool>@<version> --`) rather than declared
-as `[tools]`.
+`.github/workflows/` by default. It is local-only — [What a change owes](#what-a-change-owes) says when it is owed; it
+is not wired into `gate.yml` itself, so its pin lives only in the Commands table row above, not in any workflow file.
+This repo carries no `mise.toml`: it installs into a workspace under `.winter/ext/`, where a mise config would trip the
+workspace's per-worktree trust prompts, so `dprint`, `rumdl`, and `vale` — the tools `gate.yml` actually runs — are each
+installed and pinned inline in the workflow (`mise x <tool>@<version> --`) rather than declared as `[tools]`.
 
 **Required checks on `master`.** The `pr.yml`/`push.yml` checks below are the set an operator applies and verifies via
 `blizzard:manual-branch-protection`. This repo's `pr.yml` has no `hotfix/` lane: every check is cheap, so a `hotfix/`
@@ -116,8 +133,8 @@ swept only when blizzard-context itself changes.
 
 ### `blizzard-context:manual-cold-eval`
 
-The cold-spawn behavioral eval `canon:cold-eval` describes; [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release
-expectations owns which changes owe it.
+The cold-spawn behavioral eval `canon:cold-eval` describes; [What a change owes](#what-a-change-owes) says which changes
+owe it.
 
 Set the eval up by giving a fresh subagent only the cue and the production discovery chain. It declares each behavioral
 expectation as a scenario, spawns, and records `reached` and `behaved` per scenario; it passes when every expectation is

@@ -4,15 +4,15 @@ Slot skeleton: `canon:rule-shape` (`winter-canon:/rule-shape.md`), at file-per-r
 
 ## Rule
 
-Operator-facing copy — web UI strings, CLI help text, `docs/` operator prose, and change-note bodies — uses the terms
-[`domain/execution/claim-vocabulary.md`](../domain/execution/claim-vocabulary.md) (`bzh:claim-vocabulary`) defines, and
-never one of that taxonomy's barred internal terms.
+Operator-facing copy — web UI strings, CLI help text, `docs/` operator prose, the README, and change-note bodies — uses
+the terms [`domain/execution/claim-vocabulary.md`](../domain/execution/claim-vocabulary.md) (`bzh:claim-vocabulary`)
+defines, and never one of that taxonomy's barred internal terms.
 
 It calls the product Winter Fleet, with the role, hub or runner, where a surface belongs to one, and shows a live
 command as `winter hub` or `winter runner`. The app header's wordmark is the short form, "winter" over the role. A
 command that runs or maintains the services is `winter-fleet`, and so is a runner command where the host may be stopped.
-"Blizzard" stays in what still carries it: file names, machine keys, recorded data, anything a user named, the README,
-and the former `blizzard` commands where a page is about them.
+"Blizzard" stays in what still carries it: file names, machine keys, recorded data, anything a user named, and the
+former `blizzard` commands where a page is about them.
 
 ## Why
 
@@ -22,10 +22,10 @@ name, and the one command that answers it, keeps a reader from wondering whether
 
 ## Scope
 
-Binds change-note bodies (`bzh:change-note`) as it binds `docs/` operator prose. It binds only copy a change **authors
-or edits** — it does not indict copy no change has touched. Known, undischarged by this rule alone: the sections of
-`docs/deployment/control-verbs.md` that still carry barred terms, `winter hub chunk` help text, and the board surfaces
-beyond the chunk detail dock. A change touching any of those still owes this rule at the copy it edits.
+Binds change-note bodies (`bzh:change-note`) as it binds `docs/` operator prose and the README. It binds only copy a
+change **authors or edits** — it does not indict copy no change has touched. Known, undischarged by this rule alone: the
+sections of `docs/deployment/control-verbs.md` that still carry barred terms, `winter hub chunk` help text, and the
+board surfaces beyond the chunk detail dock. A change touching any of those still owes this rule at the copy it edits.
 
 ## Detect
 

@@ -1,76 +1,34 @@
-# blizzard-context
+# ❄️ winter-fleet-context
 
-**Blizzard's conventions harness** — the rules every piece of [blizzard](https://github.com/c5xlabs/winter-fleet) code,
-and every blizzard agent context, is held to.
+Engineering governance for [Winter Fleet](https://github.com/c5xlabs/winter-fleet): the rules its agents build to and
+its reviewers judge against. It is not a product, or an extension to adopt for a capability; the applications below
+follow it. A workspace that develops Winter Fleet installs it so the rules load into every agent there, and that adds
+its Markdown and reference checks to the workspace's lint.
 
-A *harness* is the agent-facing half of a codebase, kept in a repo of its own: the domain model an agent plans against,
-the structural invariants a change must honor, the standards finished code is held to, and the methods a change is
-proven by. Keeping it separate is the point — the application repo stays free of instruction sprawl, and the conventions
-can be read, reviewed, and evolved on their own terms.
+## 🎯 What it governs
 
-This repo is blizzard's instance of one. It derives from [winter-canon](https://github.com/paul-gross/winter-canon), the
-universal substrate defining what any harness must be, and follows
-[winter-harness](https://github.com/paul-gross/winter-harness) in *style* — domain-organized convention directories,
-routing hubs, a verifiability matrix — while carrying **blizzard's own rules**, not winter's.
+- **[winter-fleet](https://github.com/c5xlabs/winter-fleet)**: orchestration for autonomous fleets of coding agents
+- **[winter-fleet-mock](https://github.com/c5xlabs/winter-fleet-mock)**: the stand-ins Winter Fleet is built and tested
+  against
 
-The name is for what it holds rather than for the concept: blizzard also drives *coding harnesses* (Claude Code, Codex,
-OpenCode — the adapter seam), and that seam keeps the word.
+These rules are particular to Winter Fleet, so another project would replace them rather than install them. As a worked
+example of governance a real system enforces, they are free to read and fork: [index.md](./index.md) routes to every
+one.
 
-## Start here
+## 🏔️ Governed by
 
-**[`index.md`](./index.md)** is the front door — the topology and the routing table that reaches every convention. It is
-also the file installed into every blizzard agent context, so an agent working on blizzard arrives already holding it.
-
-## How it reaches an agent
-
-- **Installed as a winter extension.** Dropped into a workspace, its `index.md` is surfaced into the workspace's
-  `AGENTS.md`/`CLAUDE.md`, so the routing loads into every agent context without anyone remembering to mention it.
-- **Addressed by path notation.** Files here are cited as `blizzard-context:/architecture/repository-access.md`,
-  resolved against wherever the extension happens to be installed — the local directory name varies, the notation does
-  not.
-- **Cited by stable id.** Every rule is cited by a stable `bzh:` id — the handle a plan, a review finding, a
-  cross-reference, or a source comment uses. [`CONTRIBUTING.md`](./CONTRIBUTING.md) §Authoring conventions owns the
-  scheme.
-
-## Layout
-
-| Directory                                  | What it holds                                                                                    |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [`domain/`](./domain/index.md)             | The domain model — what blizzard's concepts are and how they behave, with no technical detail.   |
-| [`architecture/`](./architecture/index.md) | Structural invariants and design positions a change must honor.                                  |
-| [`standards/`](./standards/index.md)       | The toolchains and code-quality conventions finished code is held to.                            |
-| [`verification/`](./verification/index.md) | Blizzard's verifiability matrix — how a change to the application is proven.                     |
-| [`workflows/`](./workflows/index.md)       | The procedures a fleet agent follows end to end.                                                 |
-| [`tooling/`](./tooling/index.md)           | Driving an external tool beyond the winter CLI.                                                  |
-| [`garden/`](./garden/index.md)             | The named axes blizzard is recurringly evaluated along, and what each judges by.                 |
-| [`exemplars/`](./exemplars/index.md)       | The router to the reference implementations in `blizzard/exemplars/`, and what they are held to. |
-
-Alongside them sit [`review-criteria.md`](./review-criteria.md), the entry a review of a blizzard change reads to find
-which domain judges each of its axes, and this repo's own: [`CONTRIBUTING.md`](./CONTRIBUTING.md) for contributing here,
-and [`verifiability.md`](./verifiability.md) for how a change *here* is verified.
-
-## A harness held to its own standard
-
-Convention repos rot quietly — a rule drifts from the code it governs and nothing fails. So this one ships gates of its
-own, run before every push; [`verifiability.md`](./verifiability.md) owns what each one checks and how it runs.
-
-Beyond the mechanical passes, some changes owe a **cold-spawn eval** — put the change in front of a fresh agent context
-and see whether it actually routes there. [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release expectations owns which
-changes; `winter-canon:/evaluating-harness-changes.md` owns the procedure.
-
-## Building your own
-
-Blizzard's rules will not be your rules, so this repo is more useful as a worked example than as a dependency: a real,
-enforced harness for a real system, with the canon it derives from published separately. Fork it and replace the
-contents domain by domain, or start from `winter-canon` and use this as the reference for what a filled-in instance
-looks like.
+- **[winter-canon](https://github.com/c5xlabs/winter-canon)**: universal conventions for agent-facing markdown and
+  harness structure, which these rules are written to
+- **[winter-context](https://github.com/c5xlabs/winter-context)**: the engineering governance shared by every Winter
+  application, Winter Fleet included
 
 ## Contributing
 
-Issues and ideas are welcome. Changes target a convention file directly — read [`CONTRIBUTING.md`](./CONTRIBUTING.md)
-first.
+winter-fleet-context is built by the [Winter Fleet](https://github.com/c5xlabs/winter-fleet), whose agents write and
+land its changes. Ideas and suggestions are very welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) says how a change lands
+here.
 
 ## License
 
-Source-available under the Functional Source License 1.1 (FSL-1.1-ALv2). Each release converts to Apache License 2.0 two
-years after it ships. See [LICENSE](./LICENSE).
+Source-available under the Functional Source License 1.1 (FSL-1.1-ALv2). Each version converts to Apache License 2.0 two
+years after it is made available. See [LICENSE](./LICENSE).

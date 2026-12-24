@@ -1,8 +1,8 @@
 # A domain file carries no technical detail (`bzh:domain-no-technical-detail`)
 
 What a file in this tree may state, how it states it, and where a claim it refuses goes instead. This file is the tree's
-authoring convention, not part of the model, so it is written as a rule ([`../CONTRIBUTING.md`](../CONTRIBUTING.md)
-§Authoring conventions). Part of the [domain model](./index.md).
+authoring convention, not part of the model, so it is written as a rule
+([`../context/authoring.md`](../context/authoring.md)). Part of the [domain model](./index.md).
 
 ## Rule
 
