@@ -310,6 +310,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `KitForm` Save, or a footer of plain kit buttons, including one left with every action disabled), focus is on the
   ringless panel and a real `Escape` emits `closed`; a field the refusal names, or one clicked during the save, keeps
   focus. Proven able to fail by removing `KitDialog`'s focus restore.
+- `kit-marked-name.shell-sweep.spec.ts` covers `KitMarkedName` in real Chromium: a line never breaks between a mark and
+  the name it is beside, an emoji standing in for a name stays clear of the text after it, and an image sits centred on
+  its line without growing it.
 - `kit-dot-join.shell-sweep.spec.ts` covers `KitDotJoin`'s wrap at 390px and 320px, squeezed until it breaks: a run of
   short parts, a long path part that breaks inside itself, and a part whose unbreakable last word fills its line. No
   wrapped line starts with a dot — each dot sits on the line of the last character of the part before it — and the page
@@ -424,6 +427,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   design tokens loaded: in every `Tone`, the left edge resolves to `toneColor`, chunk ids stay gold, and a selected
   card's or row's edge resolves to the selection cyan. A blocked marking resolves to `--c-warn`, its blocker's id to
   gold, and a count of several blockers stays `--c-warn`.
+- `chunk-card-marks.shell-sweep.spec.ts` covers the fleet `ChunkCard`'s step drawn in marks, on a gated card with a long
+  status: every mark shows inside the card from 320px down to a column narrower than the marks, and while an image is
+  not drawn the name stands in and the step keeps to one line.
 - `kit-select-list.shell-sweep.spec.ts` covers `fleetKitSelectList` with 40 rows in a height-capped scroller in real
   Chromium. Tab from the element before the list lands on the list itself with the selected row as its active
   descendant, and the next Tab leaves it. Up, Down, Home, End and type-ahead move the active descendant without

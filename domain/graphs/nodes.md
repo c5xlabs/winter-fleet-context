@@ -9,6 +9,10 @@ The facets:
 
 - **`name`** — the cross-graph correlator: migration landing, artifact series, and runner-side gate configuration key on
   it.
+- **`emoji`** or **`icon`** — the node's optional mark, at most one of the two; the graph takes the same pair beside its
+  own name. `icon` names an image file by its path from the definition, and submitting the definition sends the image
+  itself in place of the path, so a definition still naming only a file when it reaches the hub is refused. Mint refuses
+  a mark [../marks.md](../marks.md) does not admit. Nothing about how the node runs reads it.
 - **`prompt`** — the node's invariant identity: what a worker at this station is asked to do. The arriving edge adds
   arrival context.
 - **`session`** — how the worker's session starts on entry: `fresh` spawns a new session every time, and `resume` (the

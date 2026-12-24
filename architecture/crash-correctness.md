@@ -153,6 +153,8 @@ durable invariants:
   was minted (`hub:chunk-sources-linked`);
 - every per-repository landing that names its repository record names one the chunk's project had linked when the
   landing was written (`hub:landed-repository-linked`);
+- every icon digest a host, runner, graph, or graph node carries resolves in its own tenant's icon table
+  (`hub:mark-icon-held`);
 - every runner-scoped row names a runner the runner store's `runner_identity` records
   (`runner:rows-name-registered-runner`), bar `outbox_counters`, whose rows outlive a runner reset out of the store so
   that it never issues a `seq` at or below its hub's mark again;
