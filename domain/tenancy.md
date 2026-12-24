@@ -35,6 +35,10 @@ A tenant is born holding one urgency, `standard`, as its default ([work/urgency.
 every chunk minted in it carries an urgency from its first mint. An operator may change `standard`'s display name, add
 urgencies around it, or point the default elsewhere; the tenant is never without a default.
 
+It is also born holding its own three built-in roles, `guest`, `contributor`, and `admin`, made in the same act that
+creates it; its first admin's membership comes with a tenant-wide grant of `admin`. Deleting the tenant removes its
+roles and grants with it.
+
 ## Memberships and roles
 
 A person signs in to the hub once, as one identity, however many tenants they belong to. A membership grants that person
