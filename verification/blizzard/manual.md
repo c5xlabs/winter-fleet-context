@@ -81,8 +81,8 @@ used.
 4. Retain the candidate revision, commands, exit statuses, diagnostics, outputs, body hashes and stub call log with the
    change, then remove the scratch directory.
 
-**Passes when.** The unusable latest candidate is refused without output, marked complete first-attempt evidence selects
-`rc.10` with the exact body digest, and the unmarked patch without candidate refs does not borrow.
+**Passes when.** The unusable latest candidate is refused without output, marked complete evidence from the attempt that
+published selects `rc.10` with the exact body digest, and the unmarked patch without candidate refs does not borrow.
 
 **Gap.** The sparse-checkout handoff and GitHub responses are simulated rather than tested against the real API.
 
