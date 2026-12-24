@@ -40,6 +40,12 @@ worker node's judgement ([edges](../graphs/edges.md)).
   wait marker signals a human merge wait. The hub projects these markers alongside per-repo landing facts: closed PRs
   stay in history, while landed rows name only repos with a landed revision. What each marker's content carries is the
   hub node standards' to state ([delivery markers](../../standards/hub-nodes/delivery-markers.md)).
+- **Landing count.** From those facts the hub counts how many of the repos the chunk's current declaration delivers to
+  have landed, also counting any repo that landed though the declaration no longer names it; a repo resolved as needing
+  no code leaves the count rather than counting as a landing. A chunk with some but not all of them landed is partly
+  landed — a reading, never a status, so it stays `delivering` while it delivers — and reads landed only once none is
+  left. A chunk that ends — done or stopped — partly landed never reads landed: its remaining repos will never land, and
+  its count still shows how many did.
 - **One record per visit.** A landing visit records its findings and its log once, at its end: each repository's checks
   in the state the ending pass saw them, one not concluded marked unfinished, and each landed revision. A waiting pass,
   `awaiting-merge` included, records neither, so what a reader finds is never an earlier poll's state. Every visit that
