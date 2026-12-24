@@ -14,8 +14,9 @@ included: asking for it answers as if it did not exist, never that it is forbidd
 graph, a project, a source, a repository, a secret, a scope, a routine, a cadence, an urgency — is unique within that
 tenant only, so two tenants never collide on a name neither knows the other holds.
 
-A project is not a second wall inside the tenant: it is a lens over the tenant's state ([projects.md](./projects.md)).
-The tenant is the boundary around fleet state.
+The tenant is the boundary around fleet state. A project is becoming an area inside it: a read may be narrowed to the
+projects a caller may see, while every change still sees the whole tenant
+([projects.md §A project as an area](./projects.md#a-project-as-an-area)).
 
 One tenant's failing or heavy work never changes what the hub's own passes do for another tenant.
 

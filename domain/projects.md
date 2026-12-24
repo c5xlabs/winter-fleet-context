@@ -2,8 +2,9 @@
 
 A **project** is a body of work inside one tenant — `blizzard`, `winter`, `celestial-frontier` — that the hub carries
 from the moment its items are ingested, through the runner that claims them and the repositories they land in, to the
-garden that tends it. A tenant holds many projects. A project is a lens over the tenant's state, not a wall around it:
-the tenant is the only boundary ([tenancy.md](./tenancy.md)). Part of the [domain model](./index.md).
+garden that tends it. A tenant holds many projects. A project is becoming an area inside the tenant, not only a lens
+over it: what a narrowed read shows is [§A project as an area](#a-project-as-an-area)'s, and the tenant stays the
+boundary between fleets ([tenancy.md](./tenancy.md)). Part of the [domain model](./index.md).
 
 ## A project's id, slug, and name
 
@@ -222,6 +223,19 @@ board says so.
   that can claim it is live.
 - **A runner's agents are shared across its projects.** A runner binds each project it serves to a workspace and has one
   count of agents for all of them ([execution/hosts.md](./execution/hosts.md) §Bindings).
+
+## A project as an area
+
+A read may be narrowed to the projects a caller may see. Through such a read:
+
+- **A visible project's work shows.** Its chunks and everything hanging from them, the records it owns, and the work
+  sources and repositories it holds a standing link to; one it has unlinked shows again only once relinked.
+- **Shared records show whole.** The graph library, urgencies, and the tenant's settings are the same through every
+  narrowed read.
+- **Tenant-wide records do not show.** Forges, credentials, secrets, hosts, runners, and invitations belong to no
+  project, so a narrowed read shows none of them.
+
+No door narrows a read yet. Every change, and every rule the hub decides, still sees the whole tenant.
 
 ## The lens
 
