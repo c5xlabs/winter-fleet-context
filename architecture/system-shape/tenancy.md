@@ -88,11 +88,16 @@ default. Every tenant-owned table declares once, in `info={"reach": ...}`, how a
 predicate beside `tenant_id` on a narrowed scope and nothing on an unnarrowed one, whose statements stay as they were. A
 narrowed scope is read-only — `ScopedConnections` raises `NarrowedWrite` when asked for a write — and is never given to
 `TenantContainers`, which keeps one scope per tenant: a per-request `NarrowedReads` (`hub/scopes`) holds read ports of
-its own types, so a route cannot be handed the tenant's shared one. Services are resolved from one tenant's container
-scope, never from the unscoped process (`bzh:dependency-injection`). A write on a closed tenant's scope is refused
-inside its own transaction, on SQLite and Postgres alike, so a writer that opened its stores before the close cannot
-write behind the drain: it locks the tenant's row, then reads the deletion fact in a statement of its own, so a write
-that waited on a concurrent close sees that close's commit.
+its own types, so a route cannot be handed the tenant's shared one. A view route — a person-facing tenant `GET` not
+gated across the tenant — reads what it returns, and assembles its view, through the `NarrowedReads` that
+`narrowed(verb)` (`hub/api/narrowed.py`; `Viewed` for `fleet:view`) opens over the projects its gate's verb counts in;
+for a caller who holds the verb across the tenant that is every project, whose statements stay as they were. The read
+services of `hub/domain` a view returns from belong to it too. Domain services, sweeps and runner routes keep the
+tenant's ports and never hand theirs to a view. Services are resolved from one tenant's container scope, never from the
+unscoped process (`bzh:dependency-injection`). A write on a closed tenant's scope is refused inside its own transaction,
+on SQLite and Postgres alike, so a writer that opened its stores before the close cannot write behind the drain: it
+locks the tenant's row, then reads the deletion fact in a statement of its own, so a write that waited on a concurrent
+close sees that close's commit.
 
 For the opener and locked-scope obligations of a domain unit of work, see `bzh:short-locked-unit`
 ([../repository-access.md](../repository-access.md)).
@@ -112,9 +117,13 @@ keyword argument, or a string — appears only in `hub/tenancy.py`, `hub/store/t
 `hub/store/internal/hub_scoped_*.py` modules, `hub/store/internal/invariants.py`, and `hub/store/migrations/`; the same
 test fails a `ScopedConnections` constructed outside `hub/store/` and an import of the guard outside `hub/store/` and
 `hub/composition.py`, which installs it. By eye: an adapter constructor typed `HubStoreConnections` or `Engine`; a
-repository method taking a `tenant` parameter; a raw `sa.select(table)` on a tenant-owned table inside an adapter. A
-guard refusal is the finding, never something to switch off: a test outside `tests/unit/hub/store/test_tenant_guard.py`
-that borrows its `no_hub_guard` fixture or unsets `WH_TENANT_GUARD` is itself the violation.
+repository method taking a `tenant` parameter; a raw `sa.select(table)` on a tenant-owned table inside an adapter. The
+view-route census (`tests/unit/hub/api/test_view_route_reads.py`, `blizzard:unit-test-scoped`) fails a view route that
+takes a tenant-lifetime key outside its gate, or narrows by a verb its gate does not check; `OWED_NARROWING`
+(`tests/support/route_classes.py`) names each route still reading the tenant's ports, and an entry that no longer does
+fails. A guard refusal is the finding, never something to switch off: a test outside
+`tests/unit/hub/store/test_tenant_guard.py` that borrows its `no_hub_guard` fixture or unsets `WH_TENANT_GUARD` is
+itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-tenant-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard.
 
