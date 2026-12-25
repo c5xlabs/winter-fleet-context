@@ -47,7 +47,15 @@ the same person can administer one tenant and only watch another.
 A grant gives a person a role over an area of the tenant: the whole tenant, or one project in it. Every membership comes
 with a tenant-wide grant of its role, written in the same act, and a role change writes a new one. Revoking a membership
 ends every grant the person holds in the tenant, whatever its area; adding them again restores only the new tenant-wide
-grant, never an earlier one. Today a person's access is still read from their membership.
+grant, never an earlier one.
+
+What a person may do in a tenant — their reach — is read from their grants there. A project grant adds its role's verbs
+inside that project only, to whatever the tenant-wide grant gives everywhere. A verb that acts on what the tenant itself
+owns, such as editing graphs or adding runners, counts only when held tenant-wide; in a project grant it counts nowhere.
+A member may hold no tenant-wide grant and reach only their projects; they still belong to the tenant, and are shown the
+role `pending` there. A grant counts only while its person is a member: one left behind after a membership ends reaches
+nothing. Today every act still asks only what is held tenant-wide, so a project grant opens no act yet. On a hub without
+sign-in nobody is a member: every caller is the operator, holding every verb across the tenant.
 
 - **The sign-in remembers no tenant.** Each act names the tenant it acts within and is checked against the person's
   memberships, so two windows can hold two tenants without disturbing each other.
