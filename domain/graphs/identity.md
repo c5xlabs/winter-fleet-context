@@ -17,10 +17,10 @@ owns how and when a chunk migrates and what `follow-latest` actually does.
 
 A graph's identity freezes its authored definition — nodes and their routes, prompts and addenda, model tiers and
 session policy, checks, retries and timeouts, each action and the meaning of its arguments, declared artifact content,
-and the graph's and its nodes' marks, images included — and the original definition text its mint recorded, which is the
-authoring evidence for that graph. None of it is editable under an existing graph, node, or choice id: an actual change
-to any of it is a new definition, minted as a new graph. Keeping only the recorded text unchanged does not make a
-changed executable workflow immutable; the executable view is what the identity vouches for.
+and the marks of the graph, its nodes and its ends, images included — and the original definition text its mint
+recorded, which is the authoring evidence for that graph. None of it is editable under an existing graph, node, or
+choice id: an actual change to any of it is a new definition, minted as a new graph. Keeping only the recorded text
+unchanged does not make a changed executable workflow immutable; the executable view is what the identity vouches for.
 
 An identity freezes the authored definition, not everything around it. The application build that runs a graph, an
 external forge, and every independently owned configuration record keep their own contracts and move on their own terms,
