@@ -35,11 +35,19 @@ A tenant is born holding one urgency, `standard`, as its default ([work/urgency.
 every chunk minted in it carries an urgency from its first mint. An operator may change `standard`'s display name, add
 urgencies around it, or point the default elsewhere; the tenant is never without a default.
 
+It is also born holding its own three built-in roles, `guest`, `contributor`, and `admin`, made in the same act that
+creates it. Deleting the tenant removes its roles and grants with it.
+
 ## Memberships and roles
 
 A person signs in to the hub once, as one identity, however many tenants they belong to. A membership grants that person
 one role in one tenant — `guest`, `contributor`, or `admin` — and the role means what it means only in that tenant, so
 the same person can administer one tenant and only watch another.
+
+A grant gives a person a role over an area of the tenant: the whole tenant, or one project in it. Every membership comes
+with a tenant-wide grant of its role, written in the same act, and a role change writes a new one. Revoking a membership
+ends every grant the person holds in the tenant, whatever its area; adding them again restores only the new tenant-wide
+grant, never an earlier one. Today a person's access is still read from their membership.
 
 - **The sign-in remembers no tenant.** Each act names the tenant it acts within and is checked against the person's
   memberships, so two windows can hold two tenants without disturbing each other.
