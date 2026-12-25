@@ -2,7 +2,8 @@
 
 Operational visibility is two operator-visible feeds over the same facts, read side by side: the **event log**, carrying
 only the failures a human must act on, and the **activity feed** of everything recent — situational awareness rather
-than triage. Both read newest first. This file is part of the domain model at [./index.md](./index.md).
+than triage. Beside them each chunk keeps [who did what to it](#who-did-what-to-a-chunk). All read newest first. This
+file is part of the domain model at [./index.md](./index.md).
 
 ## The event log
 
@@ -128,6 +129,22 @@ These produce no activity-feed row:
 - a runner's or a host's subscription-usage samples and misses — rate-limit telemetry for its registry row, not fleet
   activity;
 - a deleted chunk's facts — once a chunk is deleted, every fact of that chunk is suppressed except the deletion itself.
+
+## Who did what to a chunk
+
+A chunk keeps the acts done to it, read newest first. Every change a person makes to a chunk is an act: its lifecycle
+and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change to a
+hub-held item it carries. A chunk minted by a routine's run or an accepted garden proposal is not yet recorded as an
+act. An act names the permission it was done under, the project, the record it changed, the person, and how they came.
+The act stands or falls with its change: a change that fails leaves no act, and no change stands without one.
+
+A request that changes nothing is no act. Neither is anything the hub or a runner does of its own accord — a claim, a
+move, a requeue, a release — with one exception: a runner that pauses or resumes a chunk is recorded as itself, naming
+no person.
+
+A person is recorded so that a rename follows them: an act shows the name they go by now. Whoever may see the chunk may
+read its acts, but a runner is named only to someone who may see the fleet across the tenant. A reorder of a whole list
+changes the list rather than one chunk, so it is kept under the list and appears among no chunk's acts.
 
 ## Re-telling and reflecting the record
 

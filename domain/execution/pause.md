@@ -4,8 +4,8 @@ What an operator's pause stops, what keeps running, and what happens to the clai
 [execution hub](../execution.md).
 
 Operator controls are declarative state, not commands: pausing appends a fact, and there is no directive queue. The
-runner's own brake is the one lever that records nothing when it is already in force
-([Runner-level pause](#runner-level-pause)).
+runner's own brake and the per-chunk pause record nothing when they already stand as asked
+([Runner-level pause](#runner-level-pause), [Per-chunk pause](#per-chunk-pause)).
 
 ## Runner-level pause
 
@@ -47,6 +47,9 @@ of that interrupt, while keeping its claim — detach's counterpart, the lever t
 admit a pause, what survives one, and how resume recovers it are owned by [../work/statuses.md](../work/statuses.md)
 (`paused`); resume respawns a parked agent session under its unchanged session id. Shell work has no session: pause
 cancels the active command, and [shell recovery](./fencing.md#shell-attempts) governs retry or delivery on resume.
+
+Pausing a chunk that is already paused, or resuming one that is not, records nothing, whether a person or a runner asks:
+the standing pause keeps who set it and when.
 
 An interrupted worker is given a bounded wait to finish before it is killed. A runner host's graceful shutdown gives the
 workers it interrupts that same wait, one allowance shared across a runner's workers. The operator sets the wait for the
