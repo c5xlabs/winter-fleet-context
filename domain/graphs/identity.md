@@ -98,9 +98,10 @@ create, a chunk ingest by token, or a garden proposal accept — first mints the
 once however many ingests race, and lands on it. With every mint of that name retired, such an ingest is refused, naming
 the setting, rather than minting again over the brake. Changing the setting moves no chunk; it decides only where work
 lands from then on. Reconciling the packaged set reconciles the packaged triage graph under the configured name, so it
-never adds a second default graph beside the one the tenant ingests onto. A tenant whose triage graph was minted under
-its former name, `default-delivery`, keeps that name as its setting until someone changes it; no stored graph is
-renamed. Reconciling a name whose every mint is retired mints a new, enabled graph when the definition changed — a new
-definition is a new graph, so the brake lifts — and mints nothing when it is unchanged, as
+never adds a second default graph beside the one the tenant ingests onto. When the configured name is another packaged
+graph's, that graph keeps its own packaged definition and the triage graph is not reconciled. A tenant whose triage
+graph was minted under its former name, `default-delivery`, keeps that name as its setting until someone changes it; no
+stored graph is renamed. Reconciling a name whose every mint is retired mints a new, enabled graph when the definition
+changed — a new definition is a new graph, so the brake lifts — and mints nothing when it is unchanged, as
 [§Comparison at reconciliation](#comparison-at-reconciliation) judges it — which also states the one case that neither
 mints nor reads as unchanged, a stored definition that no longer parses.
