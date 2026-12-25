@@ -64,10 +64,11 @@ repeat installation from the first official cut without overrides.
 
 `./scripts/fleet-cli-check slice` builds locked clients, runs Clippy and Rust tests, runs `c5xlabs/winter`'s
 `cli-conformance.py` on each built client with nothing skipped, and compares scripted peers for both roles. The script
-is fetched at a pinned commit and refused unless it matches its pinned digest; move both pins together. Append `hub` or
-`runner` for a change confined to that role. Shared or uncertain changes need both. Require matching calls, effects,
-streams and exits; this omits real servers. `tests/fleet-cli/context.py slice` reads every `context` topic and refusal
-with service, tracing and worker variables aimed at a peer that must see no request.
+is fetched at a pinned commit and refused unless it matches its pinned digest; move both pins together.
+`tests/fleet-cli/examples.py` runs every command example through its built client against a closed port; none may
+exit 2. Append `hub` or `runner` for a change confined to that role. Shared or uncertain changes need both. Require
+matching calls, effects, streams and exits; this omits real servers. `tests/fleet-cli/context.py slice` reads every
+`context` topic and refusal with service, tracing and worker variables aimed at a peer that must see no request.
 
 ### fleet-cli:full
 
