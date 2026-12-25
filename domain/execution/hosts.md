@@ -16,6 +16,10 @@ A hub that cannot be reached changes no runner's standing.
 The host checks each runner's [node defaults](../graphs/nodes.md) before that runner can serve work. If its retry budget
 or check timeout is not an integer or falls outside the supported range, the host halts only that runner.
 
+Everyone in a tenant sees the same host order. Hosts start in the order added. A new host goes last, and an operator
+can move a live host to the front or beside another live host. Runner lists follow host order, oldest first within
+each host, with unhosted runners last. This order affects only display. It has no bearing on which runner claims work.
+
 A host is a record of its tenant at the hub, beside its runners:
 
 - **Its identity.** The hub mints its id when an operator adds it; the id never changes and is never reused. Its name is
