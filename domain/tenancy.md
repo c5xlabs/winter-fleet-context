@@ -54,8 +54,10 @@ inside that project only, to whatever the tenant-wide grant gives everywhere. A 
 owns, such as editing graphs or adding runners, counts only when held tenant-wide; in a project grant it counts nowhere.
 A member may hold no tenant-wide grant and reach only their projects; they still belong to the tenant, and are shown the
 role `pending` there. A grant counts only while its person is a member: one left behind after a membership ends reaches
-nothing. Today every act still asks only what is held tenant-wide, so a project grant opens no act yet. On a hub without
-sign-in nobody is a member: every caller is the operator, holding every verb across the tenant.
+nothing. Every act asks for one verb in the area it falls in — the tenant, or the project its record belongs to — so a
+project grant opens that project's acts. A record in a project a person reaches nothing in is, to them, a record that
+does not exist; any other refusal names the verb and the area they lack. On a hub without sign-in nobody is a member:
+every caller is the operator, holding every verb across the tenant.
 
 - **The sign-in remembers no tenant.** Each act names the tenant it acts within and is checked against the person's
   memberships, so two windows can hold two tenants without disturbing each other.
