@@ -63,6 +63,9 @@ sign-in nobody is a member: every caller is the operator, holding every verb acr
   tenant named. A person who holds several and names none is refused, and told which tenants they may name.
 - **No membership, no access.** A person whose last membership is revoked is still recognized at sign-in, sees nothing
   of any tenant, and is told to reach out to their administrator.
+- **Signing in to a machine takes the tenant-wide view.** A person signs in to a runner or host only while they hold
+  `fleet:view` across its tenant; a member whose grants cover only projects cannot, and is refused as a non-member is. A
+  tenant-defined role reaches the runner as `guest`, with its own verbs.
 - **Machines never choose.** A host or a runner belongs to exactly one tenant, the one it was added in, for its whole
   life; its credential settles the tenant of everything it does, and every runner a host adds is born in the host's.
 
