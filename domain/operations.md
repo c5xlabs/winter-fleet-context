@@ -146,8 +146,9 @@ move, a requeue, a release — with one exception: a runner that pauses or resum
 no person.
 
 A person is recorded so that a rename follows them: an act shows the name they go by now. Whoever may see the chunk may
-read its acts, but a runner is named only to someone who may see the fleet across the tenant. A reorder of a whole list
-changes the list rather than one chunk, so it is kept under the list and appears among no chunk's acts.
+read its acts, save one on something of a project they may not see, but a runner is named only to someone who may see
+the fleet across the tenant. A reorder of a whole list changes the list rather than one chunk, so it is kept under the
+list and appears among no chunk's acts.
 
 ## Re-telling and reflecting the record
 
