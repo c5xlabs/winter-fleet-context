@@ -254,7 +254,7 @@ They read chunks, the queue, the backlog, flows, questions and decisions this wa
 What happened is read the same way. Events, activity, configuration changes, spend, analytics and transcripts show the
 rows of the projects a person sees, to the last row of a streamed answer. A row that belongs to no project or chunk, and
 asking for one runner's events, take sight of the whole tenant. An event never tells anyone else which runner it came
-from, nor anything that could name a host, a forge or a credential.
+from, nor what the runner wrote in it, nor anything that could name a host, an environment, a forge or a credential.
 
 A configuration export holds what its reader sees. One made without sight of the whole tenant names the sections it
 leaves empty, and is refused whoever applies it: it is a copy to read, not a declaration of the tenant.
