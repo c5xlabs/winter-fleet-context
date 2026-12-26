@@ -238,8 +238,18 @@ A read may be narrowed to the projects a caller may see. Through such a read:
 A person granted a role in some projects only reads projects, their links and checks, work items, work sources,
 repositories, graphs and urgencies this way. Such a reader finds a hidden record exactly as missing as one that does not
 exist, sees a work source or a repository without its forge or credential, counts under an urgency only the open chunks
-of the projects they see, and is told that the fleet filed an item but not which runner did. A person who sees the whole
-tenant reads all of it. Every change, and every rule the hub decides, still sees the whole tenant.
+of the projects they see, and is told that the fleet filed an item but not which runner did.
+
+What happened is read the same way. Events, activity, configuration changes, spend, analytics and transcripts show the
+rows of the projects a person sees, to the last row of a streamed answer. A row that belongs to no project or chunk, and
+asking for one runner's events, take sight of the whole tenant. An event never tells anyone else which runner it came
+from, nor what the runner wrote in it, nor anything that could name a host, an environment, a forge or a credential.
+
+A configuration export holds what its reader sees. One made without sight of the whole tenant names the sections it
+leaves empty, and is refused whoever applies it: it is a copy to read, not a declaration of the tenant.
+
+A person who sees the whole tenant reads all of it. Every change, and every rule the hub decides, still sees the whole
+tenant.
 
 ## The lens
 
