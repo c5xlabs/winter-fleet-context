@@ -244,8 +244,8 @@ tenant reads all of it. Every change, and every rule the hub decides, still sees
 A refusal keeps to the same wall. What a rule found in a hidden project may still refuse the act, but the refusal says
 only that a chunk in another project stands in the way, never which one or how many: the chunk that already holds a work
 item, or those that wait on a chunk being deleted. The projects and work sources it lists are the visible ones, and
-naming a hidden record is refused as naming one that does not exist. A person who sees the whole tenant is told
-everything.
+naming a hidden work source, repository, or finding is refused as naming one that does not exist. A person who sees the
+whole tenant is told everything.
 
 ## The lens
 
