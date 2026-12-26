@@ -338,12 +338,13 @@ next sign-in claims it.
 ## A change to a chunk and its act
 
 A person's change to a chunk records an act — who did what, and how they came — and a runner's own pause or resume
-records one too; a chunk minted by a routine's run or an accepted garden proposal does not yet. The service that makes
-the change records it through `IWriteActRepository.record`
-(`blizzard/src/winter_fleet/hub/domain/accountability/ports.py`) on the transaction the change is written in, so the two
-commit or roll back together: no window. A change whose act went missing would be a change nobody answers for, and
-nothing could rebuild it, so the transaction is swept rather than taken on trust: `act.after-change.before-record` is
-reached with the change written and its act not yet, and a kill there must leave neither.
+records one too; four changes do not yet: a chunk minted by a routine's run or by an accepted garden proposal, open
+chunks moved off a retired urgency, and a requeue made at the holding runner. The service that makes the change records
+it through `IWriteActRepository.record` (`blizzard/src/winter_fleet/hub/domain/accountability/ports.py`) on the
+transaction the change is written in, so the two commit or roll back together: no window. A change whose act went
+missing would be a change nobody answers for, and nothing could rebuild it, so the transaction is swept rather than
+taken on trust: `act.after-change.before-record` is reached with the change written and its act not yet, and a kill
+there must leave neither.
 
 A request that takes several transactions records its act in the one that writes the change it names. The live update
 goes out after the commit and is a wake-up only.

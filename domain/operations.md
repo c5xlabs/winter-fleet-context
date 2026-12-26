@@ -132,11 +132,13 @@ These produce no activity-feed row:
 
 ## Who did what to a chunk
 
-A chunk keeps the acts done to it, read newest first. Every change a person makes to a chunk is an act: its lifecycle
-and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change to a
-hub-held item it carries. A chunk minted by a routine's run or an accepted garden proposal is not yet recorded as an
-act. An act names the permission it was done under, the project, the record it changed, the person, and how they came.
-The act stands or falls with its change: a change that fails leaves no act, and no change stands without one.
+A chunk keeps the acts done to it, read newest first. A change a person makes to a chunk at the hub is an act: its
+lifecycle and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change
+to a hub-held item it carries. Four changes are not yet recorded as acts: a chunk minted by a routine's run, one minted
+by an accepted garden proposal, the move of open chunks to another urgency when theirs is retired, and a requeue made at
+the holding runner. An act names the permission it was done under, the project, the record it changed, the person, and
+how they came. The act stands or falls with its change: a change that fails leaves no act, and no change that is
+recorded as an act stands without one.
 
 A request that changes nothing is no act. Neither is anything the hub or a runner does of its own accord — a claim, a
 move, a requeue, a release — with one exception: a runner that pauses or resumes a chunk is recorded as itself, naming
