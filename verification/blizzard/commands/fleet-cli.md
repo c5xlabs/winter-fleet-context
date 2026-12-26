@@ -67,8 +67,10 @@ repeat installation from the first official cut without overrides.
 is fetched at a pinned commit and refused unless it matches its pinned digest; move both pins together.
 `tests/fleet-cli/examples.py` runs every command example through its built client against a closed port; none may
 exit 2. Append `hub` or `runner` for a change confined to that role. Shared or uncertain changes need both. Require
-matching calls, effects, streams and exits; this omits real servers. `tests/fleet-cli/context.py slice` reads every
-`context` topic and refusal with service, tracing and worker variables aimed at a peer that must see no request.
+matching calls, effects, streams and exits; this omits real servers. With `hub` in scope,
+`tests/fleet-cli/fleet_session.py` checks which credential a session the fleet launched sends, and on Linux that it
+opens no stored sign-in. `tests/fleet-cli/context.py slice` reads every `context` topic and refusal with service,
+tracing and worker variables aimed at a peer that must see no request.
 
 ### fleet-cli:full
 
