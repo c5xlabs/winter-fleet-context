@@ -101,9 +101,9 @@ the caller under any name it is bound to — anywhere but as an argument of a li
 enclosing call) or a `shown_as=` argument, or a view's own `username=` field. A view, refusal, or runner read that
 renders an actor column without resolving it is judged at review.
 
-**Do.** Pass `identity.user_id` to the service; name the caller on a live update by `identity.username`; and render each
-stored actor through `username_of` or `username_or_none` (in `hub/api/usernames.py`) over the request's one bulk
-`usernames(...)` read.
+**Do.** Pass the caller's `Principal` to a service that records an act, and `identity.user_id` to one that does not;
+name the caller on a live update by `identity.username`; and render each stored actor through `username_of` or
+`username_or_none` (in `hub/api/usernames.py`) over the request's one bulk `usernames(...)` read.
 
 **Don't.** Pass `identity.username` as `by`, or render a stored actor raw — it shows an id once the person is a user.
 
