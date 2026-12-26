@@ -118,6 +118,10 @@ explains:
   deletion. Nothing of the tenant is left, its `rows_removed` counts every row it held exactly once, the other tenant
   keeps every row, and the invariants are green at the kill and after. The bounded-CI representative is
   `teardown.after-batch.before-next`. `blizzard-context/architecture/crash-correctness/hub.md` owns the windows' ground.
+- `act.`, the span between a change to a chunk and its act, armed on the hub, is swept by
+  `test_kill9_at_act_crash_point` over its lone member, `act.after-change.before-record`: the hub is killed with the
+  change written and its act not yet, both in one open transaction. After the kill and an unarmed restart neither is
+  left, and the repeated request writes both. `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
 - `trace.`, the trace export sweep's after-export, before-cursor window armed on the hub, is swept by
   `test_kill9_at_trace_crash_point` over its lone member, `trace.after-export.before-cursor`: tracing is enabled against
   an in-test OTLP sink before any step closes, since the cursor opens at enable time, with a zero settle window. After
