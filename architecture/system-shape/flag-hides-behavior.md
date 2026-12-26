@@ -43,9 +43,12 @@ The seams that do it, so a change declares a guard and never writes one:
   `blizzard/src/winter_fleet/runner/api/flag_guard.py`, spread into the route's keyword arguments; it adds the
   dependency and the `404` entry, and the app's one handler serves the `FlagOff` body from `wire/flags.py`. The runner's
   guard holds a `/runners/{id}` route and reads that runner's flags.
-- **Field** — Check for grant restrictions before stripping fields. For ordinary fields use
-  `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and `without_off_fields` applied to a
-  request at entry and a response before it returns (`blizzard/src/winter_fleet/foundation/flags/guard.py`).
+- **Grant restriction** — Declare the field with a default and check whether the caller supplied it before validation.
+  On invitations and member grants, `require_legacy_grant` in `blizzard/src/winter_fleet/hub/api/legacy_grants.py`
+  checks the fields `ReservedGrantFields` declares. A reserved field stays refused even with the flag on.
+- **Other fields** — Use `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and
+  `without_off_fields` applied to a request at entry and a response before it returns
+  (`blizzard/src/winter_fleet/foundation/flags/guard.py`).
 - **CLI** — `hub_flag_command` / `hub_flag_option` in `blizzard/src/winter_fleet/hub/cli/flag_gate.py`, or
   `runner_flag_command` / `runner_flag_option` in `blizzard/src/winter_fleet/runner/cli/flag_gate.py`.
 - **Configuration key** — `flag="name"` on the key's `ConfigKey` declaration; a hub key takes a `hub` or `fleet` flag, a
