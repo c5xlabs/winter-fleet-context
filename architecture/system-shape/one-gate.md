@@ -27,7 +27,9 @@ and one `404` body, identical to the route's; it answers `None` only where the r
 otherwise the record's project with that `404` body. A listing at `anywhere` narrows its rows to `Access.where(verb)`. A
 batch asks `Access.require_each` before it changes anything, so one record the caller cannot see changes none. A
 deprecated route takes its replacement's gate. A route that hides a record or refuses a verb with an answer of its own
-raises it through `Access.refusing`, so the request's span records the refusal.
+raises it through `Access.refusing`, so the request's span records the refusal. A view that keeps to narrowed reads
+finds a hidden record and a missing one alike, so it asks the narrowed port's `hides(value)`, which reads the tenant's
+records and answers only yes or no, before it raises.
 
 **Detect.** The census in `tests/unit/hub/api/test_route_classification.py` (`blizzard:unit-test-scoped`) fails a tenant
 route declaring no gate, two, or a verb other than its classification in `tests/support/route_classes.py`. By eye: a
