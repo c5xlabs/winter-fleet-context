@@ -265,12 +265,15 @@ sparse edit of only the fields the entry states when present, enable when retire
 already stands as declared. Commit every write of one apply in a single transaction, each beside its `config_changes`
 row, with the door set to `apply` by the server and every row sharing one `apply_id`. Never retire a record because the
 document omits it. A dry run is the same transaction rolled back, so it reaches every refusal a real apply reaches and
-returns the outcome the real apply would.
+returns the outcome the real apply would. Judge each planned change, the landing order included, by the verb and area
+that change needs, after the plan is made and before the transaction opens, and refuse the whole document listing every
+verb the applier lacks.
 
 **Why.** An apply that owned the records would read an omitted record as a wish to remove it, and a document that left
 out one entry could retire it. An apply that committed per record would leave a half-applied document behind its first
 refusal. A dry run assembled from reads cannot know what a write's own checks — secret availability, uniqueness, the
-compare-and-set — will refuse, so only the real transaction rolled back reports truthfully.
+compare-and-set — will refuse, so only the real transaction rolled back reports truthfully. One verb for the whole
+document would let a holder of `config:edit` change by file a routine or a link they may not change by hand.
 
 **Scope.** Binds every kind the tenant configuration document carries, not the separate hub settings document and its
 apply above. A kind added to the tenant document adds its writes to the one transaction and its entries to the outcome
@@ -299,10 +302,14 @@ as [../../domain/projects.md](../../domain/projects.md) §A call that needs a pr
 by its slug, the `projects` section first, so applying an export back writes nothing. A legacy import links the sources
 and repositories it writes to the tenant's only project, and is refused when the tenant holds several; each names the
 `github.token` credential reading its secret on its forge, the one held or one the import creates beside the records.
-The runner host's settings document binds too: `POST /api/host/settings/apply` on the runner host
-(`blizzard/src/winter_fleet/runner/api/host_settings.py`) reconciles it through
-`blizzard/src/winter_fleet/runner/settings/apply.py`, refuses the whole document on any entry's refusal, commits in one
-transaction with door `apply` and one `apply_id`, and rolls a dry run back.
+`VERB_OF` in `blizzard/src/winter_fleet/hub/domain/config_apply/verbs.py` names the verb and area of every `RecordKind`;
+a new kind adds its own there. The names a document gives resolve against what its applier reaches, handed in on the
+`Applier`, so a hidden project, repository or work source answers as a missing one; an applier who holds neither
+`fleet:view` nor `config:edit` across the tenant is refused the forge, credential, secret, settings, repository and work
+source entries before any name in them is looked up. The runner host's settings document binds too:
+`POST /api/host/settings/apply` on the runner host (`blizzard/src/winter_fleet/runner/api/host_settings.py`) reconciles
+it through `blizzard/src/winter_fleet/runner/settings/apply.py`, refuses the whole document on any entry's refusal,
+commits in one transaction with door `apply` and one `apply_id`, and rolls a dry run back.
 
 **Detect.**
 
@@ -314,6 +321,10 @@ transaction with door `apply` and one `apply_id`, and rolls a dry run back.
 - A runner host settings apply that commits part of a refused document, or commits outside its one transaction.
 - An apply that plans the `projects` section or resolves an entry's project itself, rather than taking both planned from
   the package that owns projects.
+- A planned change judged by no verb or by another kind's, or a check that can refuse the plan, naming a stored record,
+  before the verbs are judged. The census in `blizzard/tests/unit/hub/domain/config_apply/test_verbs.py` fails a
+  `RecordKind` with no verb.
+- An apply resolving a name through a tenant-wide read without asking whether its applier reaches the record.
 - An apply that enables a retired urgency, or reconciles a routine or cadence before the urgency sections it may name.
 - A document entry of a kind a project owns that does not take `project` by id or slug, does not act in the tenant's
   only project when it names none, or is not refused when the tenant holds several.

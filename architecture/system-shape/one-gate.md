@@ -15,8 +15,9 @@ naming several records, `the_calls_project` for the one project the caller sees,
 projects. `Access` is the only code that compares a verb with a reach, but for the rules of granting in
 `hub/auth/grants.py`, which weigh the actor's reach against another holder's or a role's inside the identity unit and
 which a route answers through `Access.lacking`; a second verb an act needs beside its gate — a cadence whose chore
-promotes its chunk, an urgency retire that moves chunks, a dependency's prerequisite — is asked of the same `Access`.
-Runner, host and hub-level gates (`require_runner_principal`, `require_host_principal`, `require_hub`) stay outside it.
+promotes its chunk, an urgency retire that moves chunks, a dependency's prerequisite, each change of an applied
+configuration document (`bzh:config-apply`) — is asked of the same `Access`. Runner, host and hub-level gates
+(`require_runner_principal`, `require_host_principal`, `require_hub`) stay outside it.
 
 **Why.** One place judges in one order: a verb held in no area is refused `403` before anything is read; the record or
 project is then located, and one in a project the caller does not reach answers exactly as a missing one, so a refusal
