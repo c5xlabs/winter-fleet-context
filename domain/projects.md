@@ -235,7 +235,11 @@ A read may be narrowed to the projects a caller may see. Through such a read:
 - **Tenant-wide records do not show.** Forges, credentials, secrets, hosts, runners, and invitations belong to no
   project, so a narrowed read shows none of them.
 
-No door narrows a read yet. Every change, and every rule the hub decides, still sees the whole tenant.
+A person granted a role in some projects only reads projects, their links and checks, work items, work sources,
+repositories, graphs and urgencies this way. Such a reader finds a hidden record exactly as missing as one that does not
+exist, sees a work source or a repository without its forge or credential, counts under an urgency only the open chunks
+of the projects they see, and is told that the fleet filed an item but not which runner did. A person who sees the whole
+tenant reads all of it. Every change, and every rule the hub decides, still sees the whole tenant.
 
 ## The lens
 

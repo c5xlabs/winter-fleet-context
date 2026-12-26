@@ -75,15 +75,23 @@ A tenant's `admin` members manage who belongs to it: they invite people, change 
 may make other members admins. They reach nothing beyond their tenant.
 
 - **Nobody changes their own role.**
+- **Nobody grants beyond their own reach.** Managing members takes `user:manage` tenant-wide, even from an admin of
+  every project. Nobody grants a role, or issues or revokes an invitation to one, that carries a verb they do not hold
+  there themselves, and nobody changes the role of, or removes, a person who holds one. Removing weighs everything the
+  person holds, in every project; changing their tenant-wide role weighs only what they hold tenant-wide. With the
+  built-in roles this stops nobody: an `admin` holds every verb, and no other built-in role holds `user:manage`.
 - **A tenant keeps an admin.** Once a tenant has an `admin` member, revoking or demoting its last one is refused.
+- **Judged as things stand.** Each change is judged by what everyone holds when it is written, the person making it
+  included, so one who lost their role a moment ago changes nobody.
 
 ## Hub administrators
 
 Hub administrators stand above every tenant. They alone create, rename, and delete tenants, and they may grant a
-membership in any tenant, which is how a tenant gets its first admin. Standing above every tenant is not seeing inside
-one: a hub administrator reads a tenant's state only through a membership of their own, like anyone else. The hub's own
-occurrences — its startup, its migrations, a tenant's teardown, its exports' failures — belong to no tenant, and only
-hub administrators read them.
+membership of any role in any tenant, and invite into one, which is how a tenant gets its first admin. Of the rules
+above, only the one on a person's own role and the one that keeps an admin bind them. Standing above every tenant is not
+seeing inside one: a hub administrator reads a tenant's state only through a membership of their own, like anyone else.
+The hub's own occurrences — its startup, its migrations, a tenant's teardown, its exports' failures — belong to no
+tenant, and only hub administrators read them.
 
 - **Only a hub administrator makes another.** No tenant role reaches the hub administrator role, and no tenant admin can
   grant it.
