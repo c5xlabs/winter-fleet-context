@@ -625,9 +625,10 @@ same batch is native `ALTER`s.
 
 ## The project lens is not an access boundary
 
-The board's project lens narrows what a view reads, and a call naming no project reads the whole tenant; access is
-decided by the tenant alone. Nothing proves a person sees only a project's records, because nothing restricts them to
-one — a stated non-goal, not a missing check.
+The board's project lens, and the `?project=` behind it, narrows what a view reads; it restricts nobody. What a person
+sees is decided by their reach ([../../domain/tenancy.md](../../domain/tenancy.md)), which the hub's component tests
+prove over reads and over the live stream. A lens showing one project is therefore no evidence that its viewer is
+confined to it — a stated non-goal, not a missing check.
 
 ## Refusals absent from a supported release's document
 

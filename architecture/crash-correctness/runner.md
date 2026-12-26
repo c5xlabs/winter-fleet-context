@@ -25,6 +25,23 @@ rejects a replay is already durable, so the forced re-bounce through the hub is 
 checker nothing, because uniqueness there is a primary-key constraint the engine enforces rather than a cross-fact
 invariant to recompute.
 
+## The sign-in confirmation record
+
+The host store's `sign_in_checks` table (`blizzard/src/winter_fleet/runner/store/schema.py`) holds, per person, when the
+hub last confirmed them and last refused them; one row beside them stands for a refusal of the host's credential.
+`SignInChecks` (`blizzard/src/winter_fleet/runner/auth/sign_in_checks.py`) writes it at a sign-in and on each answer the
+hub gives, through `SignInChecksStore` (`blizzard/src/winter_fleet/runner/store/internal/host_sign_in_checks_store.py`),
+an update-or-insert in one transaction, so a `kill -9` leaves no partial row. An outage, a waiting re-test and a hub
+without the route are held only in the process.
+
+The window between the hub's answer and that commit is a **real window**, and its loss is accepted. A lost confirmation
+or refusal leaves the older record, which serves no longer than it already did, and the next due ask brings the hub's
+answer again. The one answer that does not come back is a refusal of a person whom the hub confirms again before that
+ask: the sessions it would have ended then last until their own expiry. That needs a crash inside the window and a grant
+restored before the next ask, and leaves the person holding only what the hub now allows them. An operator ends such a
+session by removing the grant again until the host has asked. No derived cross-fact invariant is introduced, so no
+invariant-checker assertion is owed.
+
 ## Git-commit verify
 
 ADVANCE's git surface only re-derives, read-only, what the worker already made durable: the worker pushes its branch and
