@@ -1,7 +1,7 @@
 # Marks
 
 A **mark** is the small sign a person recognises a record by at a glance: one emoji, or one small image. A host, a
-runner, a graph, a graph's node, and an urgency may each carry one. Part of the [domain model](./index.md).
+runner, a graph, each of its nodes and ends, and an urgency may each carry one. Part of the [domain model](./index.md).
 
 ## What a mark may be
 
@@ -25,8 +25,10 @@ A mark belongs to its record's tenant, its image included ([./tenancy.md](./tena
 
 ## Who sets each mark
 
-- **A graph's and a node's** are authored in the graph's definition and frozen with it
-  ([./graphs/identity.md](./graphs/identity.md) §What an identity freezes).
+- **A graph's, its nodes' and its ends'** are authored in the graph's definition and frozen with it
+  ([./graphs/identity.md](./graphs/identity.md) §What an identity freezes). Under `ends`, only `done` and `stopped` may
+  be marked, each independently. A chunk's final step and the corresponding history entry take their mark from the graph
+  the chunk ended on.
 - **A host's and a runner's** are set on the machine and reported to the hub, which holds the last one it accepted
   ([./execution/hosts.md](./execution/hosts.md) §Marks).
 - **An urgency's** is set at the hub, as part of its record ([./work/urgency.md](./work/urgency.md)).
