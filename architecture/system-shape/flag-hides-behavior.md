@@ -23,7 +23,7 @@ Each surface while its flag is off:
 | Surface                       | While the flag is off                                                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | HTTP route, hub or runner     | Registered and in the OpenAPI document; answers `404` with a typed `FlagOff` body naming the flag, listed in the route's `responses`              |
-| Request or response field     | Declared with a default; a request carrying it is accepted and the field ignored, and a response carries its default                              |
+| Request or response field     | Declared with a default; ignore the request field unless it narrows a grant, and send the response default                                        |
 | Hub↔runner wire               | As a route or field, held additive by `bzh:fleet-wire-additive`; a runner never sends a field or calls a route its `fleet` flag has off           |
 | CLI verb or option            | Present in `--help`, marked not yet on; running it, or giving the option, exits 1 with the `FlagOff` message                                      |
 | Configuration key             | Accepted and validated like any key; read as absent, with a warning naming the key and the flag; held additive by `bzh:released-surface-additive` |
@@ -31,6 +31,9 @@ Each surface while its flag is off:
 | Trace and egress dictionaries | Declared when the change that emits them lands; emitted, or non-null, only while on; held additive by `bzh:released-surface-additive`             |
 | Fact kind, event type         | Declared when it lands; written only while on, and read by any reader whatever its own flag                                                       |
 | Board screen or control       | Absent; the board is behavior, not surface                                                                                                        |
+
+If ignoring a request field would widen a grant, refuse the request with `404 FlagOff` before applying defaults.
+Dropping the project from an invitation, for example, would grant access to the whole tenant.
 
 ## Guard seams
 
@@ -40,8 +43,9 @@ The seams that do it, so a change declares a guard and never writes one:
   `blizzard/src/winter_fleet/runner/api/flag_guard.py`, spread into the route's keyword arguments; it adds the
   dependency and the `404` entry, and the app's one handler serves the `FlagOff` body from `wire/flags.py`. The runner's
   guard holds a `/runners/{id}` route and reads that runner's flags.
-- **Field** — `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and `without_off_fields` applied
-  to a request at entry and a response before it returns (`blizzard/src/winter_fleet/foundation/flags/guard.py`).
+- **Field** — Check for grant restrictions before stripping fields. For ordinary fields use
+  `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and `without_off_fields` applied to a
+  request at entry and a response before it returns (`blizzard/src/winter_fleet/foundation/flags/guard.py`).
 - **CLI** — `hub_flag_command` / `hub_flag_option` in `blizzard/src/winter_fleet/hub/cli/flag_gate.py`, or
   `runner_flag_command` / `runner_flag_option` in `blizzard/src/winter_fleet/runner/cli/flag_gate.py`.
 - **Configuration key** — `flag="name"` on the key's `ConfigKey` declaration; a hub key takes a `hub` or `fleet` flag, a
