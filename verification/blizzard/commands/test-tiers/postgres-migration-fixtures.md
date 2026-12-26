@@ -22,5 +22,5 @@ or concurrent writers.
 **Where it runs.** `.github/workflows/migration-backends.yml` runs both passes against a `postgres:16` service: on a
 pull request that changes a path `scripts/migration-paths-changed.sh` identifies, enforced by the required
 `store baseline (blizzard:store-baseline)` check; daily; and on demand. It is not in `blizzard:gate`. The default suite
-runs on SQLite; other Postgres proofs have their own CI triggers and scope. A successful proof uploads both passes'
-timings. On pull requests the store baseline result job reports the migration job's duration against the baseline.
+runs on SQLite; other Postgres proofs have their own CI triggers and scope. For timing evidence, see
+`blizzard/docs/ci.md` §Migration fixtures on SQLite and PostgreSQL.
