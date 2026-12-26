@@ -119,11 +119,12 @@ test fails a `ScopedConnections` constructed outside `hub/store/` and an import 
 `hub/composition.py`, which installs it. By eye: an adapter constructor typed `HubStoreConnections` or `Engine`; a
 repository method taking a `tenant` parameter; a raw `sa.select(table)` on a tenant-owned table inside an adapter. The
 view-route census (`tests/unit/hub/api/test_view_route_reads.py`, `blizzard:unit-test-scoped`) fails a view route that
-takes a tenant-lifetime key outside its gate — the narrowed reads' opener and the hub's people (`IReadUserRepository`)
-excepted — or narrows by a verb its gate does not check; `OWED_NARROWING` (`tests/support/route_classes.py`) names each
-route still reading the tenant's ports, and an entry that no longer does fails. A guard refusal is the finding, never
-something to switch off: a test outside `tests/unit/hub/store/test_tenant_guard.py` that borrows its `no_hub_guard`
-fixture or unsets `WH_TENANT_GUARD` is itself the violation.
+takes a tenant-lifetime key outside its gate and the `?project=` parameter, which answers an id alone — the narrowed
+reads' opener and the hub's people (`IReadUserRepository`) excepted — or narrows by a verb its gate does not check;
+`OWED_NARROWING` (`tests/support/route_classes.py`) names each route still reading the tenant's ports, and an entry that
+no longer does fails. A guard refusal is the finding, never something to switch off: a test outside
+`tests/unit/hub/store/test_tenant_guard.py` that borrows its `no_hub_guard` fixture or unsets `WH_TENANT_GUARD` is
+itself the violation.
 [The tier rules](../../verification/blizzard/tier-rules.md#the-tenant-statement-guard-is-on-in-every-tier) own how the
 test processes and spawned daemons install the guard.
 
