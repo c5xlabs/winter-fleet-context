@@ -134,9 +134,10 @@ These produce no activity-feed row:
 
 A chunk keeps the acts done to it, read newest first. A change a person makes to a chunk at the hub is an act: its
 lifecycle and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change
-to a hub-held item it carries. Four changes are not yet recorded as acts: a chunk minted by a routine's run, one minted
-by an accepted garden proposal, the move of open chunks to another urgency when theirs is retired, and a requeue made at
-the holding runner. An act names the permission it was done under, the project, the record it changed, the person, and
+to a hub-held item it carries. Two kinds of change are not yet recorded as acts. One follows from an act on something
+else: a routine's run or an accepted garden proposal mints a chunk, retiring an urgency moves its open chunks to
+another, and retiring a runner releases the chunks it holds. The other is made at the holding runner, such as a requeue
+or a takeover there. An act names the permission it was done under, the project, the record it changed, the person, and
 how they came. The act stands or falls with its change: a change that fails leaves no act, and no change that is
 recorded as an act stands without one.
 
