@@ -134,16 +134,19 @@ These produce no activity-feed row:
 
 A chunk keeps the acts done to it, read newest first. A change a person makes to a chunk at the hub is an act: its
 lifecycle and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change
-to a hub-held item it carries. Two kinds of change are not yet recorded as acts. One follows from an act on something
-else: a routine's run or an accepted garden proposal mints a chunk, retiring an urgency moves its open chunks to
-another, and retiring a runner releases the chunks it holds. The other is made at the holding runner, such as a requeue
-or a takeover there. An act names the permission it was done under, the project, the record it changed, the person, and
-how they came. The act stands or falls with its change: a change that fails leaves no act, and no change that is
+to a hub-held item it carries. So is a pause, a resume, or a requeue with a note made at the holding runner. Two kinds
+of change are not yet recorded as acts. One follows from an act on something else: a routine's run or an accepted garden
+proposal mints a chunk, retiring an urgency moves its open chunks to another, and retiring a runner releases the chunks
+it holds. The other is made at the holding runner and leaves nothing at the hub to record: a takeover there, or a
+requeue without a note. An act names the permission it was done under, the project, the record it changed, the person,
+and how they came. The act stands or falls with its change: a change that fails leaves no act, and no change that is
 recorded as an act stands without one.
 
+An act made at a runner is recorded as that runner's, and names the person signed in to it. When the runner knows of no
+one — its sign-in is off, or the act came from its own command line — the act names the runner and no person.
+
 A request that changes nothing is no act. Neither is anything the hub or a runner does of its own accord — a claim, a
-move, a requeue, a release — with one exception: a runner that pauses or resumes a chunk is recorded as itself, naming
-no person.
+move, a requeue, a release.
 
 A person is recorded so that a rename follows them: an act shows the name they go by now. Whoever may see the chunk may
 read its acts, save one on something of a project they may not see, but a runner is named only to someone who may see
