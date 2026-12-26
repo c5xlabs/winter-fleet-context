@@ -45,15 +45,17 @@ guard are the code under test. Cases run on it, each reporting `PASS` or `FAIL` 
   | An ingest and its source's unlink, either order            | Ingest first, both land; unlink first, the ingest is refused `IngestSourceNotLinked` and mints nothing.                |
   | Two base-branch edits of one link                          | The first lands; the second is refused `ConfigRevisionConflict`.                                                       |
   | One decision submitted twice                               | Both park on the first's one decision.                                                                                 |
+  | A tenant's two admins, each removing the other             | The first removal lands; the second is refused `LastAdmin`, and one admin is left.                                     |
   | A question and its chunk's stop, either order              | Ask first, both land; stop first, the question is rejected and not written.                                            |
   | Two slug moves onto one slug, of projects and work sources | The first takes it; the second is refused as slug-taken, and no former-slug row holds the slug.                        |
   | A slug move onto a slug being left, of both kinds          | Both land; the slug names its new holder alone.                                                                        |
 
-  Every scoped write locks its tenant's row first, so under the production guard that row orders each pair. Where a
-  narrower mechanism also orders one — the chunk row, the source-links key, a conditional update, a unique key — the
-  pair runs again under the test-only guard, on that mechanism alone. The host-name adds, the usage pushes, and the move
-  onto a slug being left have only the tenant row. Admission never lets one chunk be claimable and in the delivery line
-  at once, so the submission side of the first pair runs `FlowLineReconciler.submit`'s capture step, not the whole verb.
+  The two admins' removals meet at the identity lock, which an identity unit takes before its tenant's row. Every other
+  scoped write locks its tenant's row first, so under the production guard that row orders each pair. Where a narrower
+  mechanism also orders one — the chunk row, the source-links key, a conditional update, a unique key — the pair runs
+  again under the test-only guard, on that mechanism alone. The host-name adds, the usage pushes, and the move onto a
+  slug being left have only the tenant row. Admission never lets one chunk be claimable and in the delivery line at
+  once, so the submission side of the first pair runs `FlowLineReconciler.submit`'s capture step, not the whole verb.
 - **Keyed locks of different keys**: with a guard that takes no tenant-row lock, two units of one tenant declaring
   different keys do not wait on each other.
 
