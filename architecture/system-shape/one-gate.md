@@ -12,10 +12,11 @@ This spoke owns how a hub tenant route decides whether its caller may act; the m
 path (`project_path`), the record its path names (an `of_*` locator in `hub/api/locators.py`), or a deferred area the
 route locates itself — `anywhere` for a listing or stream, `in_body` for ingest and creation, `each_of(of_*)` for a body
 naming several records, `the_calls_project` for the one project the caller sees, `of_flow` for a flow's linking
-projects. `Access` is the only code that compares a verb with a reach; a second verb an act needs beside its gate — a
-cadence whose chore promotes its chunk, an urgency retire that moves chunks, a dependency's prerequisite — is asked of
-the same `Access`. Runner, host and hub-level gates (`require_runner_principal`, `require_host_principal`,
-`require_hub`) stay outside it.
+projects. `Access` is the only code that compares a verb with a reach, but for the rules of granting in
+`hub/auth/grants.py`, which weigh the actor's reach against another holder's or a role's inside the identity unit and
+which a route answers through `Access.lacking`; a second verb an act needs beside its gate — a cadence whose chore
+promotes its chunk, an urgency retire that moves chunks, a dependency's prerequisite — is asked of the same `Access`.
+Runner, host and hub-level gates (`require_runner_principal`, `require_host_principal`, `require_hub`) stay outside it.
 
 **Why.** One place judges in one order: a verb held in no area is refused `403` before anything is read; the record or
 project is then located, and one in a project the caller does not reach answers exactly as a missing one, so a refusal
