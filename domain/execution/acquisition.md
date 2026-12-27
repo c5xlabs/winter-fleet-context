@@ -46,8 +46,8 @@ there. Then the claim is refused on the first of these that holds:
 3. It is not `ready` ([../work/statuses.md](../work/statuses.md)).
 4. A prerequisite is unmet — of any project, since a chunk may wait on another project's chunk
    ([../projects.md](../projects.md)).
-5. The hub enforces the check on the chunk's accountable person, and that person has left the tenant
-   ([../work/accountability.md](../work/accountability.md#the-check-at-a-claim)). Today the hub only warns.
+5. The chunk's accountable person has left the tenant, on a hub that enforces the check rather than warning
+   ([../work/accountability.md](../work/accountability.md#the-check-at-a-claim)).
 6. The runner does not serve the chunk's project. The claim rechecks what the peek offered, and the refusal names the
    project.
 7. The runner serves the project, but its bindings and its host do not admit the claim through the workspace it claims
