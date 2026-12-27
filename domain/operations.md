@@ -147,13 +147,15 @@ A file that fails, or is only rehearsed, is none.
 
 A request that changes nothing is no act. Neither is anything the hub, a host or a runner does of its own accord — a
 claim, a move, a requeue, a release, a run a cadence mints, a runner a host adds or retires for itself. Neither is a
-change to the hub as a whole, outside any tenant.
+change to the hub as a whole, outside any tenant, nor joining a tenant by signing in through an invitation: the
+membership names the invitation, and issuing that was the act.
 
 A chunk keeps the acts done to it, read newest first. Its list begins with how it came to be: the ingest or the new item
-that made it, the run of a routine, or the acceptance of the garden proposal it answers. Two kinds of change to a chunk
-are not among its acts. One follows from an act on something else: retiring an urgency moves its open chunks to another,
-and retiring a runner releases the chunks it holds. The other is made at the holding runner and leaves nothing at the
-hub to record: a takeover there, or a requeue without a note.
+that made it, the run of a routine, or the acceptance of the garden proposal it answers. Three kinds of change to a
+chunk are not among its acts. One follows from an act on something else: retiring an urgency moves its open chunks to
+another, and retiring a runner releases the chunks it holds. Another is being folded into a group, which is an act on
+the chunk that survives. The last is made at the holding runner and leaves nothing at the hub to record: a takeover
+there, or a requeue without a note.
 
 A pause, a resume, or a requeue with a note made at the holding runner is recorded as that runner's act, and names the
 person signed in to it. When the runner knows of no one — its sign-in is off, or the act came from its own command line

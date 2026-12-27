@@ -50,7 +50,8 @@ hidden-record `404` and names no area.
 the caller's `Principal` and records what they did in the transaction that makes the change: through
 `IWriteActRepository.record`, or `IdentityWrites.record_act` in an identity unit. A configured record's act is derived
 from its change row by `ConfigActs`, so the two name one record at one instant. The act names the record as it is called
-after the change, and holds no field's value. A request that changes nothing records none.
+after the change, and holds no field's value. A request that changes nothing records none, save a sweep's pass, whose
+act is the asking.
 
 **Why.** An act is the only answer to who changed a record, and nothing can rebuild one that was never written. Recorded
 at the edge or in a transaction of its own, it would name changes that never landed and miss ones that did.
@@ -60,9 +61,11 @@ lane, a cadence's mint and an import act for nobody and record none. What counts
 ([../../domain/operations.md](../../domain/operations.md#who-did-what)).
 
 **Detect.** The census in `tests/unit/hub/api/test_act_census.py` (`blizzard:unit-test-scoped`) walks each gated route's
-code to the ports it writes through and fails a route that reaches a write and no act. It takes every branch, so it
-proves only that a route can record its act. By eye: a service that returns before it records, a repeat that records
-again, an act recorded outside the change's transaction, or one whose name or subject carries a value.
+code, whatever its method, to the ports and store transactions it writes through, and fails a route that reaches a write
+and no act. It takes every branch, so it proves only that a route can record an act: where two of a route's branches
+record, it misses one of them gone. It reads types, so it misses a write reached through `getattr`, an unannotated
+parameter or a callable held in a field. By eye: either of those, a service that returns before it records, a repeat
+that records again, an act recorded outside the change's transaction, or one whose name or subject carries a value.
 
 **Do.** `self._acts.record(act_by(by, "host.move", Permission.RUNNER_ADD, subject, ...), transaction=unit)` in the unit
 that saved the order, after the check that the order moved.
