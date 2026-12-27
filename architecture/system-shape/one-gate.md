@@ -1,8 +1,8 @@
 # One gate per tenant route
 
-This spoke owns how a hub tenant route decides whether its caller may act; the macro-shape hub is
-[../system-shape.md](../system-shape.md). Who holds which verbs where — roles, grants, reach — is the domain model's
-([../../domain/tenancy.md](../../domain/tenancy.md)). Every rule here follows the slot skeleton owned by
+This spoke owns how a hub tenant route decides whether its caller may act, and how what they did is recorded; the
+macro-shape hub is [../system-shape.md](../system-shape.md). Who holds which verbs where — roles, grants, reach — is the
+domain model's ([../../domain/tenancy.md](../../domain/tenancy.md)). Every rule here follows the slot skeleton owned by
 `winter-canon:/rule-shape.md` (`canon:rule-shape`).
 
 ## Every tenant route declares exactly one gate (`bzh:one-gate`)
@@ -43,3 +43,32 @@ route raising after `Access.sees` or `Access.allows` answers no without `Access.
 
 **Don't.** A route comparing `Permission.CHUNK_CONTROL in identity.permissions` and raising its own `403` — it skips the
 hidden-record `404` and names no area.
+
+## A gated route that changes something records its act (`bzh:gated-change-records-act`)
+
+**Rule.** Behind every tenant route under a `gate(...)` or `member()` that changes something, the domain service takes
+the caller's `Principal` and records what they did in the transaction that makes the change: through
+`IWriteActRepository.record`, or `IdentityWrites.record_act` in an identity unit. A configured record's act is derived
+from its change row by `ConfigActs`, so the two name one record at one instant. The act names the record as it is called
+after the change, and holds no field's value. A request that changes nothing records none.
+
+**Why.** An act is the only answer to who changed a record, and nothing can rebuild one that was never written. Recorded
+at the edge or in a transaction of its own, it would name changes that never landed and miss ones that did.
+
+**Scope.** Every tenant route a person's session reaches, with no exemption. A hub-level route, a runner's or host's own
+lane, a cadence's mint and an import act for nobody and record none. What counts as an act is the domain model's
+([../../domain/operations.md](../../domain/operations.md#who-did-what)).
+
+**Detect.** The census in `tests/unit/hub/api/test_act_census.py` (`blizzard:unit-test-scoped`) walks each gated route's
+code to the ports it writes through and fails a route that reaches a write and no act. It takes every branch, so it
+proves only that a route can record its act. By eye: a service that returns before it records, a repeat that records
+again, an act recorded outside the change's transaction, or one whose name or subject carries a value.
+
+**Do.** `self._acts.record(act_by(by, "host.move", Permission.RUNNER_ADD, subject, ...), transaction=unit)` in the unit
+that saved the order, after the check that the order moved.
+
+**Don't.** Pass `identity.user_id` to a service that writes: the act could name neither how the caller came nor the
+identity they came as.
+
+**See also.** `bzh:actors-by-user-id` ([./store-facts.md](./store-facts.md)) — what an actor column holds;
+[../crash-correctness/hub.md](../crash-correctness/hub.md) — the transaction a change and its act share.

@@ -336,19 +336,21 @@ the sign-in written, and a retried sign-in accepts it afresh. The claim of a con
 of work of its own, opened after this one commits: a crash between them leaves the target unclaimed, and the person's
 next sign-in claims it.
 
-## A change to a chunk and its act
+## A person's change and its act
 
-A person's change to a chunk records an act — who did what, and how they came — and a runner's own pause or resume
-records one too; the changes that do not yet are named in
-[who did what to a chunk](../../domain/operations.md#who-did-what-to-a-chunk). The service that makes the change records
-it through `IWriteActRepository.record` (`blizzard/src/winter_fleet/hub/domain/accountability/ports.py`) on the
-transaction the change is written in, so the two commit or roll back together: no window. A change whose act went
+A person's change at the hub records an act — who did what, and how they came — and a runner's own pause or resume of a
+chunk records one too; [who did what](../../domain/operations.md#who-did-what) names what is one. The service that makes
+the change records it through `IWriteActRepository.record`
+(`blizzard/src/winter_fleet/hub/domain/accountability/ports.py`), or `IdentityWrites.record_act` in an identity unit, on
+the transaction the change is written in, so the two commit or roll back together: no window. A change whose act went
 missing would be a change nobody answers for, and nothing could rebuild it, so the transaction is swept rather than
 taken on trust: `act.after-change.before-record` is reached with the change written and its act not yet, and a kill
 there must leave neither.
 
-A request that takes several transactions records its act in the one that writes the change it names. The live update
-goes out after the commit and is a wake-up only.
+A request that takes several transactions records its act in the one that writes the change it names; a re-derive of
+several segments records its one act with the first. A sweep's pass on request writes in units of its own, so its act
+commits ahead of the pass: a crash between leaves an act for a pass that did not finish, and asking again records
+another. The live update goes out after the commit and is a wake-up only.
 
 ## Tenant deletion: close, drain, complete
 

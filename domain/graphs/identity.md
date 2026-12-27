@@ -86,8 +86,7 @@ orthogonal: retiring and re-enabling says nothing about whether chunks follow.
   or unset. Unset is the default and defers to the fleet-wide setting; an explicit value overrides that setting for this
   graph's chunks.
 
-A repeated retire, enable, or `follow-latest` set is legal and appends a duplicate fact, which the newest-fact-wins read
-takes as no change.
+A repeated retire, enable, or `follow-latest` set is legal and records nothing.
 
 ## Retiring every mint of a name
 
