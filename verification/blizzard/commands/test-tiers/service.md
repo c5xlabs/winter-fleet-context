@@ -10,6 +10,9 @@ The service spoke of the test-tier hub [`../test-tiers.md`](../test-tiers.md). R
 
 ### blizzard:service-test
 
+`tests/service/fleet/auth/adopt-operator-work.spec.ts` runs a chunk without members, enables sign-in and signs in the
+configured superuser. It checks the chunk's accountability history for the transfer from `operator` to that person.
+
 Terminal no-closer closure is exercised by `tests/service/hub/close-intents.spec.ts` (CLI completion, replay,
 configuration removal with an inherited pending intent, and re-enabling closers) and
 `tests/service/fleet/acceptance-loop.spec.ts` (real landing with forge closure disabled). Run these cases with
