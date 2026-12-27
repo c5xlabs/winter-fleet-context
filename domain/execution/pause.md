@@ -51,6 +51,10 @@ cancels the active command, and [shell recovery](./fencing.md#shell-attempts) go
 Pausing a chunk that is already paused, or resuming one that is not, records nothing, whether a person or a runner asks:
 the standing pause keeps who set it and when.
 
+A person signed in to a runner may pause or resume a chunk there, and the hub judges that person as it would had they
+asked the hub itself: one who may not control the chunk's project now is refused, whatever the runner allows. An ask
+that names no person is judged as the runner's own.
+
 An interrupted worker is given a bounded wait to finish before it is killed. A runner host's graceful shutdown gives the
 workers it interrupts that same wait, one allowance shared across a runner's workers. The operator sets the wait for the
 whole host, and a host that sets none allows one minute.

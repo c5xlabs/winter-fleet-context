@@ -89,9 +89,10 @@ differ from its narrowing of the registry.
 **Rule.** A fact that records which person acted — a pause's `set_by`, a stop's `stopped_by`, an answer's `answered_by`,
 and their like — holds the person's user id, never their username. Whatever leaves the hub names them by their current
 username, resolved in one bulk read (`hub/api/usernames.py`); a value that is no user's id — `operator`, a hub word, a
-host's name — is shown as written. The hub's sign-in log keeps usernames. One column is not yet held to this: a runner's
-local brake (`runner_local_pause_facts.set_by`) stores whatever name the runner sends, until the runner can name a
-person by id.
+host's name — is shown as written. The hub's sign-in log keeps usernames. A runner's local brake
+(`runner_local_pause_facts.set_by`) holds the id the runner sends for a signed-in person, and otherwise the name it
+sends, as from its own CLI. A runner's own store cannot resolve an id, so its floor clears keep both: the username its
+pages show, and the id beside it (`by_user_id`).
 
 **Why.** A username can change; an id cannot. A fact written under a name loses its person when the name moves, and a
 page that showed the stored name would show a name nobody signs in with.
