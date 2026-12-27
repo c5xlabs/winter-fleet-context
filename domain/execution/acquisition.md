@@ -46,19 +46,21 @@ there. Then the claim is refused on the first of these that holds:
 3. It is not `ready` ([../work/statuses.md](../work/statuses.md)).
 4. A prerequisite is unmet — of any project, since a chunk may wait on another project's chunk
    ([../projects.md](../projects.md)).
-5. The runner does not serve the chunk's project. The claim rechecks what the peek offered, and the refusal names the
+5. The chunk's accountable person has left the tenant, on a hub that enforces the check rather than warning
+   ([../work/accountability.md](../work/accountability.md#the-check-at-a-claim)).
+6. The runner does not serve the chunk's project. The claim rechecks what the peek offered, and the refusal names the
    project.
-6. The runner serves the project, but its bindings and its host do not admit the claim through the workspace it claims
+7. The runner serves the project, but its bindings and its host do not admit the claim through the workspace it claims
    with: the binding is flagged against the host's latest report, the runner binds the project to another workspace, or
    the runner's subscription is outside its host's roster. The claim judges this against the host as it stands now, not
    as the peek saw it. The refusal names the project and says the runner is not admitted to it through the claimed
    workspace; it never names the workspace submitted. A runner registered with no bindings at all — which is not an
    empty set of them — is not judged on its workspace ([./hosts.md](./hosts.md) §Bindings).
-7. The chunk's current environment demand exceeds that limit, or the route does not name exactly that many distinct,
+8. The chunk's current environment demand exceeds that limit, or the route does not name exactly that many distinct,
    nonempty opaque environment identifiers. The hub rechecks demand and the latest host report under the claim lock.
-8. The runner's [capabilities](#shell-and-agent-eligibility) do not fit the chunk.
-9. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
-   no longer targets ([../projects.md](../projects.md#where-a-chunk-may-land)). It is refused and tries again.
+9. The runner's [capabilities](#shell-and-agent-eligibility) do not fit the chunk.
+10. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
+    no longer targets ([../projects.md](../projects.md#where-a-chunk-may-land)). It is refused and tries again.
 
 Only the current route holder may rekey its token, and a retired runner or an ended chunk is refused. The holder is
 judged against the current route at the write, not the route seen when rekey was requested. Recovery rekey also fences
