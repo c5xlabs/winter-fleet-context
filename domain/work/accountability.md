@@ -16,12 +16,19 @@ transaction that makes the change, so no chunk or cadence ever exists without on
 | A cadence is created, by hand or by a config file                                                 | The caller           | `created`  |
 | A cadence mints a chunk, whether or not it promotes it                                            | The cadence's person | `cadence`  |
 
-Nothing else changes the person: not grouping into a chunk that is not promoted, not a demote, requeue, restart,
-migration or edit, and not editing, retiring or enabling a cadence. A record from before people were recorded was given
-a person by the upgrade, with the cause `carried-over`: its tenant's member with the highest role, then the longest
-unbroken membership, then the lowest id, or the operator in a tenant with no members.
+Grouping into a chunk that is not promoted, demoting, requeueing, restarting, migrating or editing a chunk, and editing,
+retiring or enabling a cadence leave the person in place. A chunk's detail shows the person and the history of changes.
+A cadence's detail shows the person. Lists and live updates show neither.
 
-On a hub without sign-in every record answers to the operator, whatever is stored.
+## Carried-over work
+
+On a hub without sign-in every record answers to the operator, whatever is stored. Each time the hub starts with sign-in
+on, work recorded against the operator passes to the member with the highest role in its tenant, then the longest
+unbroken membership, then the lowest user id. A tenant with no members keeps the work waiting. When a tenant gains its
+first admin, that admin takes the operator's work in the same transaction.
+
+The cause is `carried-over`, as it is for work given a person by the upgrade. A hub administrator may name another
+member of the tenant for all work whose newest cause is still `carried-over`.
 
 ## The check at a claim
 
