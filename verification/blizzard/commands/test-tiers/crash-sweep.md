@@ -122,6 +122,11 @@ explains:
   `test_kill9_at_act_crash_point` over its lone member, `act.after-change.before-record`: the hub is killed with the
   change written and its act not yet, both in one open transaction. After the kill and an unarmed restart neither is
   left, and the repeated request writes both. `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
+- `wake.`, the span between an event and the wakes it queues, armed on the hub, is swept by
+  `test_kill9_at_wake_crash_point` over its lone member, `wake.after-event.before-queue`: with a sentinel defined, the
+  hub is killed with a raised proposal written and its wake not yet, both in one open transaction. After the kill and an
+  unarmed restart neither is left, and the repeated request writes both.
+  `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
 - `trace.`, the trace export sweep's after-export, before-cursor window armed on the hub, is swept by
   `test_kill9_at_trace_crash_point` over its lone member, `trace.after-export.before-cursor`: tracing is enabled against
   an in-test OTLP sink before any step closes, since the cursor opens at enable time, with a zero settle window. After
