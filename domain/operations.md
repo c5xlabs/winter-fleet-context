@@ -2,8 +2,8 @@
 
 Operational visibility is two operator-visible feeds over the same facts, read side by side: the **event log**, carrying
 only the failures a human must act on, and the **activity feed** of everything recent — situational awareness rather
-than triage. Beside them each chunk keeps [who did what to it](#who-did-what-to-a-chunk). All read newest first. This
-file is part of the domain model at [./index.md](./index.md).
+than triage. Beside them each chunk keeps [who did what to it](#who-did-what). All read newest first. This file is part
+of the domain model at [./index.md](./index.md).
 
 ## The event log
 
@@ -131,23 +131,36 @@ These produce no activity-feed row:
   activity;
 - a deleted chunk's facts — once a chunk is deleted, every fact of that chunk is suppressed except the deletion itself.
 
-## Who did what to a chunk
+## Who did what
 
-A chunk keeps the acts done to it, read newest first. A change a person makes to a chunk at the hub is an act: its
-lifecycle and queue levers, its edits, its dependencies, a question asked or answered, a decision resolved, and a change
-to a hub-held item it carries. So is a pause, a resume, or a requeue with a note made at the holding runner. Two kinds
-of change are not yet recorded as acts. One follows from an act on something else: a routine's run or an accepted garden
-proposal mints a chunk, retiring an urgency moves its open chunks to another, and retiring a runner releases the chunks
-it holds. The other is made at the holding runner and leaves nothing at the hub to record: a takeover there, or a
-requeue without a note. An act names the permission it was done under, the project, the record it changed, the person,
-and how they came. The act stands or falls with its change: a change that fails leaves no act, and no change that is
-recorded as an act stands without one.
+A change a person makes at the hub is an act, kept by the hub: to a chunk, its questions, decisions, dependencies and
+the hub-held items it carries; to the configuration, the projects and their links, the graphs; to the garden's findings,
+proposals, routines, scopes and cadences; to the runners, the hosts and their order; and to the members, invitations,
+roles and automation identities. An act names the permission it was done under, the project if there is one, the record
+it changed by the name it had then, the person, and how they came. It never holds a secret's value or a credential. The
+act stands or falls with its change: a change that fails leaves no act, and no such change stands without one. Upkeep a
+person asks for is an act too. Deriving transcript events again is one once it derives something; a sweep's pass is one
+from the moment it starts, whatever it finds to do.
 
-An act made at a runner is recorded as that runner's, and names the person signed in to it. When the runner knows of no
-one — its sign-in is off, or the act came from its own command line — the act names the runner and no person.
+A configuration file is as many acts as the records it changes, one each, and none for a record it leaves as it stands.
+A file that fails, or is only rehearsed, is none.
 
-A request that changes nothing is no act. Neither is anything the hub or a runner does of its own accord — a claim, a
-move, a requeue, a release.
+A request that changes nothing is no act. Neither is anything the hub, a host or a runner does of its own accord — a
+claim, a move, a requeue, a release, a run a cadence mints, a runner a host adds or retires for itself. Neither is a
+change to the hub as a whole, outside any tenant, nor joining a tenant by signing in through an invitation: the
+membership names the invitation, and issuing that was the act.
+
+A chunk keeps the acts done to it, read newest first. When an act creates a chunk, that act comes first in its history:
+the ingest or the new item that made it, the run of a routine, or the acceptance of the garden proposal it answers. A
+chunk a cadence creates has no such act. Its history begins with the first act that follows. Three kinds of change to a
+chunk are not among its acts. One follows from an act on something else: retiring an urgency moves its open chunks to
+another, and retiring a runner releases the chunks it holds. Another is being folded into a group, which is an act on
+the chunk that survives. The last is made at the holding runner and leaves nothing at the hub to record: a takeover
+there, or a requeue without a note.
+
+A pause, a resume, or a requeue with a note made at the holding runner is recorded as that runner's act, and names the
+person signed in to it. When the runner knows of no one — its sign-in is off, or the act came from its own command line
+— the act names the runner and no person.
 
 A person is recorded so that a rename follows them: an act shows the name they go by now. Whoever may see the chunk may
 read its acts, save one on something of a project they may not see, but a runner is named only to someone who may see

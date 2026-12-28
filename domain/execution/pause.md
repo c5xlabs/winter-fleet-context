@@ -4,7 +4,7 @@ What an operator's pause stops, what keeps running, and what happens to the clai
 [execution hub](../execution.md).
 
 Operator controls are declarative state, not commands: pausing appends a fact, and there is no directive queue. The
-runner's own brake and the per-chunk pause record nothing when they already stand as asked
+fleet's brake, the runner's own, and the per-chunk pause record nothing when they already stand as asked
 ([Runner-level pause](#runner-level-pause), [Per-chunk pause](#per-chunk-pause)).
 
 ## Runner-level pause
@@ -23,6 +23,9 @@ that fences out a worker is honored at once, unless a per-chunk pause holds the 
 ([Per-chunk pause](#per-chunk-pause)): the displaced worker, already at a stale epoch, is killed and its attempt closed,
 and only the re-entry into the moved node waits for the brake to lift — as does a restart-resume after downtime, which
 preempts a fenced-out session rather than waking it.
+
+Setting the fleet's brake while it already stands as asked records nothing: the standing pause keeps who set it and
+when.
 
 The hub refuses a registry-paused runner's claim outright — a distinct `403` denial, not the `409` of a lost
 exactly-once claim race — enforced hub-side whether or not the runner has mirrored the flag.
