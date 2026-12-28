@@ -62,11 +62,11 @@ lane, a cadence's mint and an import act for nobody and record none. What counts
 
 **Detect.** The census in `tests/unit/hub/api/test_act_census.py` (`blizzard:unit-test-scoped`) walks each gated route's
 code, whatever its method. It counts `IWrite…` and `…Writer` ports, repository saves, direct `connection_for` calls and
-store writes. A route that reaches a write and no act fails. The walk follows every branch and function reference, so a
-recorder the route never calls can mask a missing act. It can miss writes through `getattr`, unannotated parameters,
-callbacks held in fields or ports outside those conventions. Check those paths by eye, along with a service that returns
-before it records, a repeat that records again, an act recorded outside the change's transaction, or one whose name or
-subject carries a value.
+store writes. A route that reaches a write and no act fails. Reading a recorder without calling it earns no credit. The
+walk follows every branch and assumes callbacks run, so an unused callback can mask a missing act. It can miss writes
+through `getattr`, unannotated parameters, callbacks held in fields or ports outside those conventions. Check those
+paths by eye, along with a service that returns before it records, a repeat that records again, an act recorded outside
+the change's transaction, or one whose name or subject carries a value.
 
 **Do.** `self._acts.record(act_by(by, "host.move", Permission.RUNNER_ADD, subject, ...), transaction=unit)` in the unit
 that saved the order, after the check that the order moved.
