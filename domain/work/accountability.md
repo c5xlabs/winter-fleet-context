@@ -53,8 +53,8 @@ default it only warns. When it enforces and that person has no membership:
   last step it ran on this route is a shell step. Then it keeps the environment and waits for the next envelope.
   Replaying the completion repeats the answer.
 - **Delivery:** The hub checks before submission and again before the visit's first turn. It makes no new submission. An
-  existing submission awaiting that turn reads `passed-over`, so others can pass. Replacing a submission does not erase
-  a turn the visit already took.
+  existing submission awaiting that turn reads `passed-over`, so others can pass. Once the visit has taken a turn, later
+  polls continue even under a replacement submission.
 - **Cadence:** The hub checks when an errand is due and again before minting. It mints nothing. Each
   [errand](../cadences.md#when-an-errand-is-due) owes one catch-up run for all its missed moments.
 
@@ -69,8 +69,10 @@ A tenant member who can manage users can hand work to themselves or a tenant adm
 do so at removal or later. A hub administrator outside the tenant can remove a member but cannot choose a taker. Removal
 ends the member's grants and live streams.
 
-When the check enforces, removal withdraws the start of a paused runner visit if no runner has reported a lease for it.
-Resuming alone cannot start it. A late report restores the start only if the lease predates the withdrawal.
+When the check enforces, removal withdraws a runner visit's start if the [chunk is paused](../execution/pause.md) and no
+runner has reported a lease for that visit. The route stays held. Resuming alone cannot start the step. A late report
+restores the start only if the lease predates the withdrawal. The flow driver checks held work on each pass and wakes
+when membership or accountability changes.
 
 Handover covers every cadence still present and every unfinished chunk. Done, stopped and deleted chunks are finished.
 Cadences pass first so a run they mint answers to the taker. Each batch checks who still answers for the work under
