@@ -8,13 +8,14 @@ when a step starts. Spoke of the [work hub](../work.md).
 Each change is a recorded fact naming the person and the cause, and the newest is in force. It is written in the
 transaction that makes the change, so no chunk or cadence ever exists without one.
 
-| What happens                                                                                      | Then it answers to   | Cause      |
-| ------------------------------------------------------------------------------------------------- | -------------------- | ---------- |
-| A chunk is ingested, or minted by a new work item, a routine run by hand, or an accepted proposal | The caller           | `ingested` |
-| A chunk is promoted                                                                               | The caller           | `promoted` |
-| Chunks are grouped into a promoted chunk                                                          | The caller           | `grouped`  |
-| A cadence is created, by hand or by a config file                                                 | The caller           | `created`  |
-| A cadence mints a chunk, whether or not it promotes it                                            | The cadence's person | `cadence`  |
+| What happens                                                                                      | Then it answers to   | Cause         |
+| ------------------------------------------------------------------------------------------------- | -------------------- | ------------- |
+| A chunk is ingested, or minted by a new work item, a routine run by hand, or an accepted proposal | The caller           | `ingested`    |
+| A chunk is promoted                                                                               | The caller           | `promoted`    |
+| Chunks are grouped into a promoted chunk                                                          | The caller           | `grouped`     |
+| A cadence is created, by hand or by a config file                                                 | The caller           | `created`     |
+| A cadence mints a chunk, whether or not it promotes it                                            | The cadence's person | `cadence`     |
+| A member's work is handed over                                                                    | The taker            | `handed-over` |
 
 Grouping into a chunk that is not promoted, demoting, requeueing, restarting, migrating or editing a chunk, and editing,
 retiring or enabling a cadence leave the person in place. A chunk's detail shows the person and the history of changes.
@@ -42,6 +43,37 @@ too. Only a person with no membership fails, and what follows depends on how the
 - **Enforcing**: the claim is refused in the type of an unmet prerequisite, which every runner reads as "not now". No
   peek offers the chunk, and it is left out before a hold is judged, so it never stands in front of other work.
 
-A visit whose start is already on record is not judged again. Only a claim is judged, and the start it makes names the
-person on its record. A visit that starts any other way — a hub step's turn, or a transition, migration or restart onto
-a step — starts unjudged, and its record names nobody.
+## Later starts
+
+A running step finishes even if its person leaves. The hub checks each new visit against the person then accountable. By
+default it only warns. When it enforces and that person has no membership:
+
+- **Runner:** The hub checks the next runner step when it accepts a completion or moves a held chunk onto that step
+  after a hub step, a landing, a bounce or a restart. The move stands. The runner lets go unless the next step or the
+  last step it ran on this route is a shell step. Then it keeps the environment and waits for the next envelope.
+  Replaying the completion repeats the answer.
+- **Delivery:** The hub checks before submission and again before the visit's first turn. It makes no new submission. An
+  existing submission awaiting that turn reads `passed-over`, so others can pass. Once the visit has taken a turn, later
+  polls continue even under a replacement submission.
+- **Cadence:** The hub checks when an errand is due and again before minting. It mints nothing. Each
+  [errand](../cadences.md#when-an-errand-is-due) owes one catch-up run for all its missed moments.
+
+With sign-in on, unfinished chunks and enabled cadences show `awaiting_person` whenever their person has no membership,
+even when the check only warns. For a former member the wait dates from the end of membership. For the operator, who
+never belonged, it has no start date. Only detail names the person. The marker clears when a member answers for the
+work.
+
+## Handing work over
+
+A tenant member who can manage users can hand work to themselves or a tenant admin whose permissions they hold. They can
+do so at removal or later. A hub administrator outside the tenant can remove a member but cannot choose a taker. Removal
+ends the member's grants and live streams.
+
+When the check enforces, removal withdraws a runner visit's start if the [chunk is paused](../execution/pause.md) and no
+runner has reported a lease for that visit. The route stays held. Resuming alone cannot start the step. A late report
+restores the start only if the lease predates the withdrawal. The flow driver checks held work on each pass and wakes
+when membership or accountability changes.
+
+Handover covers every cadence still present and every unfinished chunk. Done, stopped and deleted chunks are finished.
+Cadences pass first so a run they mint answers to the taker. Each batch checks who still answers for the work under
+lock. A promotion that changed the person stands, and repeating an interrupted handover moves only what remains.
