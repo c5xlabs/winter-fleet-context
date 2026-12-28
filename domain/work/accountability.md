@@ -45,16 +45,23 @@ too. Only a person with no membership fails, and what follows depends on how the
 
 ## Later starts
 
-A visit whose start is on record finishes even if its person leaves. The check runs again for the next runner step, the
-first turn of a delivery visit and each cadence mint. By default it only warns. When it enforces:
+A running step finishes even if its person leaves. The hub checks each new visit against the person then accountable. By
+default it only warns. When it enforces and that person has no membership:
 
-- A completion still counts. If the next runner step cannot start, the runner lets go unless either step is a shell
-  step. Then it keeps the environment and waits for the next envelope. Replaying the completion repeats the answer.
-- Delivery skips a submission with no turn yet. Replacing a submission does not erase a turn the visit already took.
-- A cadence owes one run for all the moments missed while it waited.
+- **Runner:** The hub checks the next runner step when it accepts a completion or moves a held chunk onto that step
+  after a hub step, a landing, a bounce or a restart. The move stands. The runner lets go unless the next step or the
+  last step it ran on this route is a shell step. Then it keeps the environment and waits for the next envelope.
+  Replaying the completion repeats the answer.
+- **Delivery:** The hub checks before submission and again before the visit's first turn. It makes no new submission. An
+  existing submission awaiting that turn reads `passed-over`, so others can pass. Replacing a submission does not erase
+  a turn the visit already took.
+- **Cadence:** The hub checks when an errand is due and again before minting. It mints nothing. Each
+  [errand](../cadences.md#when-an-errand-is-due) owes one catch-up run for all its missed moments.
 
-With sign-in on, unfinished chunks and enabled cadences whose person has left show `awaiting_person` even when the check
-only warns. Only detail names the person. The marker clears when the person returns or the work changes hands.
+With sign-in on, unfinished chunks and enabled cadences show `awaiting_person` whenever their person has no membership,
+even when the check only warns. For a former member the wait dates from the end of membership. For the operator, who
+never belonged, it has no start date. Only detail names the person. The marker clears when a member answers for the
+work.
 
 ## Handing work over
 
@@ -62,5 +69,9 @@ A tenant member who can manage users can hand work to themselves or a tenant adm
 do so at removal or later. A hub administrator outside the tenant can remove a member but cannot choose a taker. Removal
 ends the member's grants and live streams.
 
+When the check enforces, removal withdraws the start of a paused runner visit if no runner has reported a lease for it.
+Resuming alone cannot start it. A late report restores the start only if the lease predates the withdrawal.
+
+Handover covers every cadence still present and every unfinished chunk. Done, stopped and deleted chunks are finished.
 Cadences pass first so a run they mint answers to the taker. Each batch checks who still answers for the work under
 lock. A promotion that changed the person stands, and repeating an interrupted handover moves only what remains.

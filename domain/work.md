@@ -13,7 +13,7 @@ and the urgency it carries. Part of the domain model; parent hub: [./index.md](.
 | [work/restart.md](./work/restart.md)               | You need what an operator's forced move onto a node does, defers, or refuses                                                                              |
 | [work/ranking.md](./work/ranking.md)               | You need how the `not_ready` list or the `ready` queue is ordered, or why the two never rank together                                                     |
 | [work/urgency.md](./work/urgency.md)               | You need how an operator marks work more pressing than other work — the tenant's ordered urgencies, its default, or retiring an urgency open work carries |
-| [work/accountability.md](./work/accountability.md) | You need who a chunk or a cadence answers to, what changes that person, or what a claim checks about them                                                 |
+| [work/accountability.md](./work/accountability.md) | You need who a chunk or cadence answers to, what claims and later starts check, or how removal and handover affect work                                   |
 
 ## See also
 
