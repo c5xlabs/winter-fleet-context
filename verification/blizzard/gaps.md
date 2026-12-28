@@ -215,9 +215,9 @@ backend. No tier runs any of these assertions against postgres, so whether the p
 an index scan under postgres's own planner stays unproven.
 
 Transcript event candidacy has a separate check. `blizzard:postgres-migration-fixtures` runs
-`tests/component/hub/store/internal/test_candidacy_plan.py` on both databases. It checks the tenant and sweep digest
-reads for covering searches on SQLite and index-only scans with zero heap fetches on vacuumed PostgreSQL history. Newly
-written pages can still require heap visibility checks.
+`tests/component/hub/store/internal/test_candidacy_plan.py` on both databases. It checks that tenant and sweep digest
+reads use only window metadata for visibility and fingerprints. Neither plan visits `transcript_segments`, even before
+vacuum or immediately after a re-offer.
 
 Standing in for a tier: every index declaration here is `bzh:sql-portable` — ordinary SQLAlchemy `Index()` DDL, not a
 sqlite-specific construct — so a postgres planner choosing a table scan over one would be a planner-statistics anomaly
