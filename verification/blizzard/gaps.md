@@ -194,7 +194,7 @@ requires `ship = true`, so an operator running it against a real `~/.claude/proj
 forward-read lane that no tier records — which dogfooding does not supply by default, since the transcript lane ships
 disabled (`[transcripts] ship = false`).
 
-## The query-plan assertions never run under postgres
+## Query plans unverified on Postgres
 
 `tests/component/hub/store/internal/test_finding_store.py`'s `test_list_for_query_plans_as_an_index_search` and
 `test_distinct_classes_for_a_routine_query_plans_as_an_index_search` assert `EXPLAIN QUERY PLAN` on sqlite — the backend
@@ -213,6 +213,11 @@ over `usage_total_stmt` builder asserts `ix_usage_facts_tenant_recorded_at_id` t
 methods exempted, and `tests/component/runner/store/test_indexes.py` pins selected named indexes on the same sqlite
 backend. No tier runs any of these assertions against postgres, so whether the portable index declarations actually earn
 an index scan under postgres's own planner stays unproven.
+
+Transcript event candidacy has a separate check. `blizzard:postgres-migration-fixtures` runs
+`tests/component/hub/store/internal/test_candidacy_plan.py` on both databases. It checks the tenant and sweep digest
+reads for covering searches on SQLite and index-only scans with zero heap fetches on vacuumed PostgreSQL history. Newly
+written pages can still require heap visibility checks.
 
 Standing in for a tier: every index declaration here is `bzh:sql-portable` — ordinary SQLAlchemy `Index()` DDL, not a
 sqlite-specific construct — so a postgres planner choosing a table scan over one would be a planner-statistics anomaly
@@ -367,8 +372,7 @@ Postgres:
   runs it there.
 - **The `?project=` read plans.** Every read a `?project=` narrows has its `EXPLAIN QUERY PLAN` shape asserted on SQLite
   only, so whether Postgres's planner uses the project read indexes for it stays unproven, as
-  [§The query-plan assertions never run under postgres](#the-query-plan-assertions-never-run-under-postgres) states for
-  every index.
+  [§Query plans unverified on Postgres](#query-plans-unverified-on-postgres) describes.
 - **The forge, credential and secret keys.** A forge or credential retire, and every work-source or repository write
   naming one, declare its `FORGE` or `CREDENTIAL` key in their domain unit before any read; a secret is held in two
   steps, a secret retire and a credential write naming it sharing the `SECRET` key. That each verb declares its keys is
