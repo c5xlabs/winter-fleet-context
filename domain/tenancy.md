@@ -40,14 +40,10 @@ creates it. Deleting the tenant removes its roles and grants with it.
 
 ## Memberships and roles
 
-A person signs in to the hub once, as one identity, however many tenants they belong to. A membership grants that person
-one role in one tenant — `guest`, `contributor`, or `admin` — and the role means what it means only in that tenant, so
-the same person can administer one tenant and only watch another.
-
-A grant gives a person a role over an area of the tenant: the whole tenant, or one project in it. Every membership comes
-with a tenant-wide grant of its role, written in the same act, and a role change writes a new one. Revoking a membership
-ends every grant the person holds in the tenant, whatever its area; adding them again restores only the new tenant-wide
-grant, never an earlier one.
+A person signs in to the hub once, as one identity, however many tenants they belong to. A membership makes them part of
+one tenant. A grant gives them one role in an area of that tenant: the whole tenant, or one project in it. Changing a
+grant replaces the role in that area alone. Revoking even the last grant leaves the membership intact. Ending the
+membership ends every grant in the tenant; joining again restores none of them.
 
 What a person may do in a tenant — their reach — is read from their grants there. A project grant adds its role's verbs
 inside that project only, to whatever the tenant-wide grant gives everywhere. A verb that acts on what the tenant itself
@@ -75,11 +71,10 @@ A tenant's `admin` members manage who belongs to it: they invite people, change 
 may make other members admins. They reach nothing beyond their tenant.
 
 - **Nobody changes their own role.**
-- **Nobody grants beyond their own reach.** Managing members takes `user:manage` tenant-wide, even from an admin of
-  every project. Nobody grants a role, or issues or revokes an invitation to one, that carries a verb they do not hold
-  there themselves, and nobody changes the role of, or removes, a person who holds one. Removing weighs everything the
-  person holds, in every project; changing their tenant-wide role weighs only what they hold tenant-wide. With the
-  built-in roles this stops nobody: an `admin` holds every verb, and no other built-in role holds `user:manage`.
+- **Nobody grants beyond their own reach.** A manager sees the grants and holders in the areas where they hold
+  `user:manage`. They can change a grant only if they hold every verb the person has there and every verb the new role
+  would give there. A project's manager can name an existing member by username without seeing their other grants.
+  Removing a member takes `user:manage` tenant-wide and weighs everything the person holds, in every project.
 - **A tenant keeps an admin.** Once a tenant has an `admin` member, revoking or demoting its last one is refused.
 - **Judged as things stand.** Each change is judged by what everyone holds when it is written, the person making it
   included, so one who lost their role a moment ago changes nobody.
@@ -107,10 +102,11 @@ tenant, and only hub administrators read them.
 ## Invitations
 
 The hub is invite-only: signing in proves who a person is and never lets them in. An invitation admits one email address
-into one tenant with one role.
+into one tenant with one role, either across the tenant or in a single project. The role can change while the invitation
+is open. The same link admits the person with the role it names when they accept.
 
-- **Who issues one.** A tenant's admins, for their tenant, and a hub administrator, for any tenant. The issuer hands the
-  person a link by whatever channel they already use; the hub sends nothing itself.
+- **Who issues one.** A tenant-wide manager can invite within their reach, and a hub administrator can invite into any
+  tenant. The issuer hands the person a link by whatever channel they already use; the hub sends nothing itself.
 - **The address must match.** Whatever account the person signs in with must carry the invited address as a verified
   one, so a forwarded link admits nobody else. An account without it is turned away and the invitation stays usable.
 - **Used once, and not forever.** An invitation admits at most once, expires, and may be revoked before it is used. An
@@ -118,8 +114,9 @@ into one tenant with one role.
 - **An uninvited stranger leaves no trace.** A first sign-in with no invitation creates nothing, and the person is told
   the hub is invite-only.
 
-Accepting an invitation into a tenant the person already belongs to records it as accepted and leaves their role as it
-was. An invitation is the tenant's own record, so it lives and dies with the tenant.
+A project invitation gives a new member only that project's grant. For an existing member it adds the grant or replaces
+it only if the offered role preserves every verb of the old one in that project. A tenant-wide invitation leaves an
+existing member's grants alone. Both count as accepted. The tenant owns the invitation, even when it names a project.
 
 ## The default tenant
 
