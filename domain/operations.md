@@ -150,8 +150,9 @@ claim, a move, a requeue, a release, a run a cadence mints, a runner a host adds
 change to the hub as a whole, outside any tenant, nor joining a tenant by signing in through an invitation: the
 membership names the invitation, and issuing that was the act.
 
-A chunk keeps the acts done to it, read newest first. Its earliest act records how it came to be: the ingest or the new
-item that made it, the run of a routine, or the acceptance of the garden proposal it answers. Three kinds of change to a
+A chunk keeps the acts done to it, read newest first. When an act creates a chunk, that act comes first in its history:
+the ingest or the new item that made it, the run of a routine, or the acceptance of the garden proposal it answers.
+A chunk a cadence creates has no such act. Its history begins with the first act that follows. Three kinds of change to a
 chunk are not among its acts. One follows from an act on something else: retiring an urgency moves its open chunks to
 another, and retiring a runner releases the chunks it holds. Another is being folded into a group, which is an act on
 the chunk that survives. The last is made at the holding runner and leaves nothing at the hub to record: a takeover
