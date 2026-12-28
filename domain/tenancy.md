@@ -105,7 +105,8 @@ The hub is invite-only: signing in proves who a person is and never lets them in
 into one tenant with one role, either across the tenant or in a single project. The role can change while the invitation
 is open. The same link admits the person with the role it names when they accept.
 
-- **Who issues one.** A tenant-wide manager can invite within their reach, and a hub administrator can invite into any
+- **Who manages one.** A tenant-wide manager may offer only a role within their reach in the invitation's area. Editing
+  or revoking also requires reach over the role already offered. A hub administrator can manage invitations in any
   tenant. The issuer hands the person a link by whatever channel they already use; the hub sends nothing itself.
 - **The address must match.** Whatever account the person signs in with must carry the invited address as a verified
   one, so a forwarded link admits nobody else. An account without it is turned away and the invitation stays usable.

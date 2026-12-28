@@ -328,9 +328,9 @@ not a claim that a kill-9 sweep exercises it.
 
 ## Invitation acceptance, one identity unit of work
 
-`AuthService.accept_invitation` (`blizzard/src/winter_fleet/hub/auth/service.py`) resolves or creates the person, grants
-the invitation's role unless they already hold a membership in its tenant, records the invitation accepted, and mints
-their session, all in one identity unit of work; the tenant-owned invitation fact joins it through
+`AuthService.accept_invitation` (`blizzard/src/winter_fleet/hub/auth/service.py`) resolves or creates the person,
+applies the [invitation rules](../../domain/tenancy.md#invitations) for new and existing members, records acceptance,
+and mints their session, all in one identity unit of work; the tenant-owned invitation fact joins it through
 `IdentityWrites.tenant_connections`. No window: a crash ahead of the commit leaves the invitation live and nothing of
 the sign-in written, and a retried sign-in accepts it afresh. The claim of a configured superuser that follows is a unit
 of work of its own, opened after this one commits: a crash between them leaves the target unclaimed, and the person's
