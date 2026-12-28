@@ -50,8 +50,10 @@ hidden-record `404` and names no area.
 the caller's `Principal` and records what they did in the transaction that makes the change: through
 `IWriteActRepository.record`, or `IdentityWrites.record_act` in an identity unit. A configured record's act is derived
 from its change row by `ConfigActs`, so the two name one record at one instant. The act names the record as it is called
-after the change, and holds no field's value. A request that changes nothing records none, save a sweep's pass, whose
-act is the asking.
+after the change. A subject label can be a proposal title, finding summary or invitation address. Keep payloads, secret
+values and tokens out of the act. A request that changes nothing records none, except a sweep request. See
+[sweeps and multi-segment re-derives](../crash-correctness/hub.md#a-persons-change-and-its-act) for their transaction
+boundaries.
 
 **Why.** An act is the only answer to who changed a record, and nothing can rebuild one that was never written. Recorded
 at the edge or in a transaction of its own, it would name changes that never landed and miss ones that did.
@@ -66,7 +68,7 @@ store writes. A route that reaches a write and no act fails. Reading a recorder 
 walk follows callbacks when the callee calls the parameter. It takes every branch, so a call on one path can mask a
 missing act on another. It can miss writes through `getattr`, unannotated parameters, callbacks held in fields or ports
 outside those conventions. Check those paths by eye, along with a service that returns before it records, a repeat that
-records again, an act recorded outside the change's transaction, or one whose name or subject carries a value.
+records again, an act recorded outside the change's transaction, or a subject that exposes a payload or secret.
 
 **Do.** `self._acts.record(act_by(by, "host.move", Permission.RUNNER_ADD, subject, ...), transaction=unit)` in the unit
 that saved the order, after the check that the order moved.

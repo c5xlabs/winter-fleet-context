@@ -343,9 +343,9 @@ chunk records one too; [who did what](../../domain/operations.md#who-did-what) n
 the change records it through `IWriteActRepository.record`
 (`blizzard/src/winter_fleet/hub/domain/accountability/ports.py`), or `IdentityWrites.record_act` in an identity unit, on
 the transaction the change is written in, so the two commit or roll back together: no window. A change whose act went
-missing would be a change nobody answers for, and nothing could rebuild it, so the transaction is swept rather than
-taken on trust: `act.after-change.before-record` is reached with the change written and its act not yet, and a kill
-there must leave neither.
+missing would be a change nobody answers for, and nothing could rebuild it, so a kill at
+`act.after-change.before-record` must leave neither. The kill sweep exercises this boundary on a chunk pause as the
+representative case.
 
 A request that takes several transactions records its act in the one that writes the change it names; a re-derive of
 several segments records its one act with the first. A sweep's pass on request writes in units of its own, so its act
