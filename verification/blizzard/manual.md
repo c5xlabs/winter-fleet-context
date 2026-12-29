@@ -961,12 +961,12 @@ all — `blizzard:component-test`'s query-count assertions pin the *shape* of th
 change reports this by hand.
 
 **Blind spot.** A local sqlite store shares the hosted hub's own backend
-([`./gaps.md`](./gaps.md#the-query-plan-assertions-never-run-under-postgres) owns which one, and why) but not its
-EBS-backed volume's I/O characteristics or its EC2 host's hardware, so an absolute reading here still says nothing about
-the hosted hub's own latency. What it measures instead is the **ratio** between two readings of the *same* store, before
-and after the code change — a ratio those hardware differences still track proportionally. The hosted reading is
-separate: operator inspection against `https://blizzard.grosscode.net` once a release carrying the change is deployed
-there, never a dev surface pointed at it (`workspace:/context/project/hub-data-modes.md` owns why).
+([`./gaps.md`](./gaps.md#query-plans-unverified-on-postgres) owns which one, and why) but not its EBS-backed volume's
+I/O characteristics or its EC2 host's hardware, so an absolute reading here still says nothing about the hosted hub's
+own latency. What it measures instead is the **ratio** between two readings of the *same* store, before and after the
+code change — a ratio those hardware differences still track proportionally. The hosted reading is separate: operator
+inspection against `https://blizzard.grosscode.net` once a release carrying the change is deployed there, never a dev
+surface pointed at it (`workspace:/context/project/hub-data-modes.md` owns why).
 
 **Setup.** A fleet-scale hub store that is not the live fleet — `workspace:/context/project/hub-data-modes.md`'s mode 2
 (a migrated snapshot copy) or mode 3 (seeded synthetic) — or, for a reading taken mid-change before a fresh store
@@ -1110,12 +1110,12 @@ tier measures wall-clock time or decompression volume; `blizzard:component-test`
 *shape* of the cost, not its duration or byte volume.
 
 **Blind spot.** A local sqlite store shares the hosted hub's own backend
-([`./gaps.md`](./gaps.md#the-query-plan-assertions-never-run-under-postgres) owns which one, and why) but not its
-EBS-backed volume's I/O characteristics or its EC2 host's CPU throttle ceiling, so an absolute reading here says nothing
-about the hosted hub's own latency. What it measures instead is the **ratio** between two readings of the *same* store
-and corpus shape, before and after the code change. The hosted reading is separate: the sweep's own elapsed-time log
-line, read by an operator once a release carrying the change is deployed there, never a dev surface pointed at the
-hosted hub (`workspace:/context/project/hub-data-modes.md` owns why).
+([`./gaps.md`](./gaps.md#query-plans-unverified-on-postgres) owns which one, and why) but not its EBS-backed volume's
+I/O characteristics or its EC2 host's CPU throttle ceiling, so an absolute reading here says nothing about the hosted
+hub's own latency. What it measures instead is the **ratio** between two readings of the *same* store and corpus shape,
+before and after the code change. The hosted reading is separate: the sweep's own elapsed-time log line, read by an
+operator once a release carrying the change is deployed there, never a dev surface pointed at the hosted hub
+(`workspace:/context/project/hub-data-modes.md` owns why).
 
 **Setup.** A scratch `tests.support.scaffolding.build_hub` store seeded to the production shape — ≈2,500 visible
 segments, ≈27,500 records, content sized to ≈175 MB compressed — through a throwaway script, then swept once (untimed)

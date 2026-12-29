@@ -81,18 +81,23 @@ is one transaction, and an unfinalized segment is a legal, resumable state rathe
 `EventDerivationReconciler` (`blizzard/src/winter_fleet/hub/domain/observability/analytics/derivation.py`) is not a loop
 step any sweep family reaches. Its probe state is memory-only, so the first pass after a restart runs in full
 (`bzh:probe-gated-pass`, [../lanes.md](../lanes.md)). Whenever a full pass runs, it re-derives its candidates from
-`EventDerivationService.candidacy()` — one bulk read of the visible segment set's stored `content_digest`s against each
-segment's current-version marker, with no content byte read. A segment's digest is written by the same
-`transcript_segments` INSERT/UPDATE that writes its `(turn_range_start, rejected, content)`, so it opens no write window
-of its own — it is exactly as durable as the row it fingerprints.
+`SweepCorpusReads.candidacy()`, which compares visible windows' digests and harness versions against each segment's
+current-version marker without reading content.
 
-Its two durable write paths are each one transaction: `TranscriptEventStore.replace_segment_events`, which deletes that
-`(segment_id, extractor_version)` pair's rows, inserts the fresh set, and writes the marker; and `drop_segments`, one
-set-scoped transaction for every segment that left the visible set, reusing the same candidacy read's
-`visible_segment_ids` rather than evaluating it a second time, and which writes each segment's drop fact in the same
-transaction as the deletes. A crash in either path leaves a segment underived, fully derived, or fully dropped with its
-drop fact, never half and never deleted without one, and the next pass re-reaches it: an underived segment is still a
-candidate, and a dropped-but-unnoticed one is recomputed from `derived_segment_ids()` minus the next pass's own fresh
+There is no crash window between ingest and the metadata used for candidacy. `TranscriptSegmentStore`
+(`blizzard/src/winter_fleet/hub/store/internal/transcript_segment_store.py`) writes the digest and its
+`(turn_range_start, rejected, content)` together in `transcript_segments`. On every insert and re-offer,
+`_project_window` replaces the matching `transcript_event_windows` row from that stored record on the same connection in
+the same locked transaction. A crash commits both changes or neither, so the sweep cannot see a new record with stale
+visibility or fingerprint inputs.
+
+The sweep's two durable write paths are each one transaction: `TranscriptEventStore.replace_segment_events`, which
+deletes that `(segment_id, extractor_version)` pair's rows, inserts the fresh set, and writes the marker; and
+`drop_segments`, one set-scoped transaction for every segment that left the visible set, reusing the same candidacy
+read's `visible_segment_ids` rather than evaluating it a second time, and which writes each segment's drop fact in the
+same transaction as the deletes. A crash in either path leaves a segment underived, fully derived, or fully dropped with
+its drop fact, never half and never deleted without one, and the next pass re-reaches it: an underived segment is still
+a candidate, and a dropped-but-unnoticed one is recomputed from `derived_segment_ids()` minus the next pass's own fresh
 candidacy read.
 
 Per-segment-per-version uniqueness on `(segment_id, extractor_version, kind, turn_path, occurrence)` is a store-level

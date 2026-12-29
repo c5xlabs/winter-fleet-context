@@ -194,11 +194,11 @@ requires `ship = true`, so an operator running it against a real `~/.claude/proj
 forward-read lane that no tier records — which dogfooding does not supply by default, since the transcript lane ships
 disabled (`[transcripts] ship = false`).
 
-## The query-plan assertions never run under postgres
+## Query plans unverified on Postgres
 
 `tests/component/hub/store/internal/test_finding_store.py`'s `test_list_for_query_plans_as_an_index_search` and
-`test_distinct_classes_for_a_routine_query_plans_as_an_index_search` assert `EXPLAIN QUERY PLAN` on sqlite — the backend
-every component test runs against — that `list_for`'s routine+scope read and `distinct_classes`' routine read use
+`test_distinct_classes_for_a_routine_query_plans_as_an_index_search` use SQLite's `EXPLAIN QUERY PLAN` to check that
+`list_for`'s routine+scope read and `distinct_classes`' routine read use
 `ix_findings_tenant_project_routine_scope`/`ix_findings_tenant_project_routine_class` rather than a table scan.
 `tests/component/hub/store/internal/test_chunk_fact_table_indexes.py` asserts the same shape over the twenty
 `chunk_id`-filtered fact tables' indexes and the hub store's hot-path indexes: the three `(chunk_id, epoch)` composite
@@ -214,14 +214,19 @@ methods exempted, and `tests/component/runner/store/test_indexes.py` pins select
 backend. No tier runs any of these assertions against postgres, so whether the portable index declarations actually earn
 an index scan under postgres's own planner stays unproven.
 
+Transcript event candidacy has a separate check. `blizzard:postgres-migration-fixtures` runs
+`tests/component/hub/store/internal/test_candidacy_plan.py` on both databases. Tenant and sweep candidacy reads use
+window metadata for fingerprints and check `chunks` for a minted parent when determining visibility. The test verifies
+that neither digest nor marker plans visit `transcript_segments`, even before vacuum or immediately after a re-offer.
+
 Standing in for a tier: every index declaration here is `bzh:sql-portable` — ordinary SQLAlchemy `Index()` DDL, not a
 sqlite-specific construct — so a postgres planner choosing a table scan over one would be a planner-statistics anomaly
 (e.g. an empty table) rather than a declaration defect. Do not add a postgres-backed component tier to close this: the
 hosted hub runs SQLite, not postgres (`blizzard-infra`'s `deploy/compose.yaml`), so dogfooding never exercises the
 postgres planner. Blizzard's own `packaging/docker/compose.yaml` reference deployment does run postgres, but no test
 tier watches its planner either — an adopter's compose stack is not something any of blizzard's own tiers connects to.
-The gap stays open, not permanent: it closes the day some tier gains a postgres-backed component run, which the
-reference compose image already makes possible.
+The gap closes when the listed SQLite-only index-use assertions also run against PostgreSQL. The candidacy check tests
+which tables the queries visit, not whether PostgreSQL selects those indexes.
 
 ## The worker's push to a real forge
 
@@ -367,8 +372,7 @@ Postgres:
   runs it there.
 - **The `?project=` read plans.** Every read a `?project=` narrows has its `EXPLAIN QUERY PLAN` shape asserted on SQLite
   only, so whether Postgres's planner uses the project read indexes for it stays unproven, as
-  [§The query-plan assertions never run under postgres](#the-query-plan-assertions-never-run-under-postgres) states for
-  every index.
+  [§Query plans unverified on Postgres](#query-plans-unverified-on-postgres) describes.
 - **The forge, credential and secret keys.** A forge or credential retire, and every work-source or repository write
   naming one, declare its `FORGE` or `CREDENTIAL` key in their domain unit before any read; a secret is held in two
   steps, a secret retire and a credential write naming it sharing the `SECRET` key. That each verb declares its keys is
