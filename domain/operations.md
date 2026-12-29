@@ -133,6 +133,11 @@ These produce no activity-feed row:
 
 ## Who did what
 
+Choosing an actor in Events shows acts instead of the operational log. An operator can read what agents changed,
+excluding changes people made by hand, or everything one automation identity changed. Both the choices and the results
+are limited to acts the operator can see. An agent's act names the node that acted, the automation identity if it used
+one, the work it changed and the person it acted for.
+
 A change a person makes at the hub is an act, kept by the hub: to a chunk, its questions, decisions, dependencies and
 the hub-held items it carries; to the configuration, the projects and their links, the graphs; to the garden's findings,
 proposals, routines, scopes and cadences; to the runners, the hosts and their order; and to the members, invitations,
