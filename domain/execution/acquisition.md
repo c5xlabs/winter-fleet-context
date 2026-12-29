@@ -75,6 +75,12 @@ If a chunk runs as a person or identity and any node in its pinned graph acts on
 `hub-access` can see it in a matched peek or claim it. The host's owner has no bearing on the match. Each registration
 replaces the runner's features. An omitted list means none.
 
+The hub checks again before the next runner step. If the graph or the chunk's choice now requires `hub-access` and the
+holder lacks it, the move stands but the route ends with `runner-cannot-serve`. If the next step or the last step on
+that route is a shell step, the runner keeps the environment instead. Its envelope reports `runner-cannot-serve` until
+it registers with the feature or someone detaches the chunk for a fresh claim. `awaiting_runner` distinguishes this wait
+from [a missing accountable person](../work/accountability.md#later-starts).
+
 Any shell node in the pinned graph requires shell support, even at an agent entry. Only a runner whose workspace
 provider can check the held worktrees and whose host can supervise and clean up the whole command tree may advertise
 support. The runner must opt in at registration and again at peek and claim. Omission means no support. The hub rechecks
@@ -98,9 +104,9 @@ each once, regardless of their order. A binding with duplicate environments neve
 
 ## Giving tenure back
 
-Four writes release a route by giving tenure back: detach, the hub's requeue of an escalated chunk, a migration that
-re-queues the chunk onto another graph, and the holding runner's own release. After each the route is free and the next
-claim fences the old runner out; what the chunk derives then rests on its remaining facts, and neither detach nor a
+Besides a refused start, these writes give tenure back: detach, the hub's requeue of an escalated chunk, a migration
+that re-queues the chunk onto another graph, and the holding runner's own release. After each the route is free and the
+next claim fences the old runner out; what the chunk derives then rests on its remaining facts, and neither detach nor a
 release supersedes any of them. What detach, the requeue, and the release each are is owned by
 [./recovery.md](./recovery.md), which also distinguishes the hub's requeue from the holding runner's own.
 
