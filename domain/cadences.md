@@ -9,6 +9,10 @@ default urgency ([work/chunk.md](./work/chunk.md#urgency)). An **errand** is one
 A cadence belongs to one project ([projects.md](./projects.md)), fixed when it is made, and its slug is unique within
 that project, retired cadences included. Its name is a free display name.
 
+Each chunk takes the cadence's [run-as choice](./work/accountability.md#what-a-step-may-do) when minted. Editing the
+cadence leaves existing chunks alone. A configuration file names an identity by name, and the person applying the file
+must cover the choice. With `agent-access` off, the hub warns and ignores the key.
+
 ## The rhythm
 
 A cadence states a schedule, a spacing, or both. A schedule names the moments the cadence may fire, read as wall-clock
