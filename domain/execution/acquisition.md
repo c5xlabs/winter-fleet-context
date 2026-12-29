@@ -71,6 +71,10 @@ Tenure is sticky: consecutive node-steps of a chunk run on the holding runner, n
 
 ## Shell and agent eligibility
 
+If a chunk runs as a person or identity and any node in its pinned graph acts on the hub, only runners that report
+`hub-access` can see it in a matched peek or claim it. The host's owner has no bearing on the match. Each registration
+replaces the runner's features. An omitted list means none.
+
 Any shell node in the pinned graph requires shell support, even at an agent entry. Only a runner whose workspace
 provider can check the held worktrees and whose host can supervise and clean up the whole command tree may advertise
 support. The runner must opt in at registration and again at peek and claim. Omission means no support. The hub rechecks

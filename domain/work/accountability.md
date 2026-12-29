@@ -31,12 +31,23 @@ first admin, that admin takes the operator's work in the same transaction.
 The cause is `carried-over`, as it is for work given a person by the upgrade. A hub administrator may name another
 member of the tenant for all work whose newest cause is still `carried-over`.
 
+## What a step may do
+
+Chunks and cadences run as builders by default. Grouping keeps the surviving chunk's choice. The hub refuses to remove
+an identity that a live chunk or a cadence runs as.
+
+Only a step marked to act on the hub in a chunk running as a person or identity gets a grant. The hub records it when
+the visit starts. It carries the accountable person's reach, limited to what the identity also holds if the chunk runs
+as one. Only a hub administrator can pass on hub permissions. Retries share the visit's grant. It ends with the visit,
+and the next visit takes a fresh reading.
+
 ## The check at a claim
 
 A runner's claim starts a step, so it is judged by the chunk's person, under the claim lock and in the same transaction
 as the route. A removal from the tenant takes the same tenant's lock, so a claim and a removal never cross: the claim is
 judged wholly before the removal or wholly after it. A member passes whatever they may do; one holding no verb passes
-too. Only a person with no membership fails, and what follows depends on how the hub is composed:
+too. Only a person with no membership fails. For a step that needs a grant the hub always enforces the check. For other
+steps the outcome depends on how the hub is composed:
 
 - **Warning**: the claim goes ahead and the hub logs `start-unattributed`
   ([../operations.md](../operations.md#event-kinds)), once per chunk per UTC day.
@@ -46,7 +57,7 @@ too. Only a person with no membership fails, and what follows depends on how the
 ## Later starts
 
 A running step finishes even if its person leaves. The hub checks each new visit against the person then accountable. By
-default it only warns. When it enforces and that person has no membership:
+default it only warns unless the step needs a grant. When it enforces and that person has no membership:
 
 - **Runner:** The hub checks the next runner step when it accepts a completion or moves a held chunk onto that step
   after a hub step, a landing, a bounce or a restart. The move stands. The runner lets go unless the next step or the
