@@ -65,7 +65,7 @@ for a change to a native packaging input.
 | `fleet-cli:slice`            | `./scripts/fleet-cli-check slice`                                       |
 | `fleet-cli:full`             | `./scripts/fleet-cli-check full`                                        |
 | `fleet-cli:launcher-pins`    | `python3 scripts/fleet_release.py launcher-pins fleet-cli-release.toml` |
-| `fleet-cli:release-evidence` | The pull request's `client-packages` run; records in its job summaries  |
+| `fleet-cli:release-evidence` | The change's `client-packages` run; records in its job summaries        |
 
 ### Static checks
 
