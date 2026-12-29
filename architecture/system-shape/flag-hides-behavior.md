@@ -44,8 +44,9 @@ The seams that do it, so a change declares a guard and never writes one:
   dependency and the `404` entry, and the app's one handler serves the `FlagOff` body from `wire/flags.py`. The runner's
   guard holds a `/runners/{id}` route and reads that runner's flags.
 - **Grant restriction** — Declare the field with a default and check whether the caller supplied it before validation.
-  On invitations and member grants, `require_legacy_grant` in `blizzard/src/winter_fleet/hub/api/legacy_grants.py`
-  checks the fields `ReservedGrantFields` declares. A reserved field stays refused even with the flag on.
+  `require_invitation_grant` and `require_member_grant` in `blizzard/src/winter_fleet/hub/api/legacy_grants.py` check
+  the fields `ReservedGrantFields` declares. With the flag on, invitations accept those fields; a tenant-wide membership
+  change takes a role ID in `role` and still refuses the reserved fields.
 - **Other fields** — Use `Annotated[T, FlagGuarded("name")]` on a wire-model field with a default, and
   `without_off_fields` applied to a request at entry and a response before it returns
   (`blizzard/src/winter_fleet/foundation/flags/guard.py`).

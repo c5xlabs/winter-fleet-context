@@ -232,8 +232,8 @@ A read may be narrowed to the projects a caller may see. Through such a read:
   sources and repositories it holds a standing link to; one it has unlinked shows again only once relinked.
 - **Shared records show whole.** The graph library, urgencies, and the tenant's settings are the same through every
   narrowed read.
-- **Tenant-wide records do not show.** Forges, credentials, secrets, hosts, runners, and invitations belong to no
-  project, so a narrowed read shows none of them.
+- **Tenant-wide records do not show.** A narrowed read omits forges, credentials, secrets, hosts, runners, and
+  invitations, even invitations into the project.
 
 A person granted a role in some projects only reads projects, their links and checks, work items, work sources,
 repositories, graphs and urgencies this way. Such a reader finds a hidden record exactly as missing as one that does not
@@ -278,9 +278,8 @@ on All.
   counts follow; the runner list narrows to the runners serving the project and the unassigned ones, each still showing
   its claims across the whole tenant; setup narrows sources and repositories to the ones the project links, and the
   change log to the project's changes and the tenant-wide ones.
-- **A view the lens does not touch shows the whole tenant.** The tenant's graph library, its members, its secrets, its
-  forges, credentials and urgencies, and its list of projects are the tenant's; through any lens their views show all of
-  it, unchanged, and carry no note about the lens.
+- **A view the lens does not touch follows the reader's reach.** Changing the lens leaves the reader's authorized view
+  unchanged. It reveals neither hidden projects nor tenant-wide records the reader cannot see.
 - **Gardening records belong to a project, and All shows them all.** Through a project's lens, gardening is that
   project's scopes, routines, cadences, runs, findings, and proposals; through All, every gardening tab lists the whole
   tenant's, and a bare gardening link opens Proposals. A scope's, routine's or cadence's slug names a record only inside
