@@ -55,9 +55,9 @@ check and a shell step through `StepToolProfile`, which asks the flag at each la
 its own service, as OpenCode 2 does, must give the turn's environment to every subagent session too, and a takeover must
 replace the whole tree's.
 
-Only a worker with a step grant gets `WH_TOKEN`, `WH_URL` and `WH_TENANT` after that cleanup. The runner holds the
-grant in memory for launch only. Renewal uses the route credential, so a restarted runner can renew a live worker's
-token without storing it.
+Only a worker with a step grant gets `WH_TOKEN`, `WH_URL` and `WH_TENANT` after that cleanup. The runner holds the grant
+in memory for launch only. Renewal uses the route credential, so a restarted runner can renew a live worker's token
+without storing it.
 
 **Don't.** `env=os.environ`, or a bare `env=dict(os.environ)` — either hands the child the host's token
 (`WR_HOST_TOKEN`), the host's key (`WR_HOST_SECRET_KEY`), and every other daemon secret. Don't give a tool child the

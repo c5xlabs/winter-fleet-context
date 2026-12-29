@@ -39,9 +39,9 @@ settings hold, so a step does not act on the hub as whoever is signed in there. 
 or withheld.
 
 With the flag on, the runner advertises `hub-access`. Before it starts or resumes a worker on a node that sets
-`acts_on_hub`, it requests a fresh step token. A visit without a grant runs as a builder. If the person has left or
-the hub is unreachable, the runner waits without spending an attempt. It renews a live worker's token every five
-minutes, retrying through outages and stopping on refusal or exit.
+`acts_on_hub`, it requests a fresh step token. A visit without a grant runs as a builder. If the person has left or the
+hub is unreachable, the runner waits without spending an attempt. It renews a live worker's token every five minutes,
+retrying through outages and stopping on refusal or exit.
 
 A subagent's session is held to the same. Where the harness starts it before the runner can reach it, its first commands
 run unmarked, with whatever sign-in the machine holds, until the runner does.
