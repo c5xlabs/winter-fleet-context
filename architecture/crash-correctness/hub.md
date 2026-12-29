@@ -6,6 +6,17 @@ accepted and named — exempts it from `bzh:crash-point-registry`, and what stan
 owns the registry, the invariant checker, and the obligation to record a decision here; a hub write inside the
 transcript lane is recorded in [`./transcripts.md`](./transcripts.md) instead.
 
+## Signing-key publication
+
+`SigningKeyService.rotate` (`blizzard/src/winter_fleet/hub/auth/signing.py`) writes a private candidate before the
+identity unit commits the visit act. Only the atomic replacement of `meta.json` publishes a key. A stop before
+commit can leave an unused key file, but signing, JWKS and restart all use the published generations.
+
+The accepted loss between commit and publication is one pending rotation: the act names the candidate, but the old
+keys still serve and the caller has no success response. An operator can check the current key ID at
+`GET /api/auth/jwks.json` and retry `blizzard hub rotate-signing-key` if the change did not take effect. Publication
+reads the current generation under the identity lock, so a retry demotes the key that actually served.
+
 ## A transition's judgement reason
 
 `ChunkMovementStore.record_transition` (`blizzard/src/winter_fleet/hub/store/internal/chunk_movement_store.py`) writes
