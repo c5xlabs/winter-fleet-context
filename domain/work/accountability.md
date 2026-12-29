@@ -41,6 +41,15 @@ the visit starts. It carries the accountable person's reach, limited to what the
 as one. Only a hub administrator can pass on hub permissions. Retries share the visit's grant. It ends with the visit,
 and the next visit takes a fresh reading.
 
+With `agent-access` on, the runner holding the route can ask for a token for that grant. Asking again replaces the
+token. It lasts 15 minutes from issue or renewal. The holder can renew even after it lapses, but losing the route or
+ending the visit ends access.
+
+The hub checks the token before sign-in or a session cookie. The agent acts only in the grant's tenant, with the same
+checks as a member, and needs the corresponding hub permission for a hub action. It cannot change its own identity's
+grant or role. Without sign-in its person is the operator, still limited by the identity. Each act names the agent's
+chunk and node, the identity if any, and the person. Work the agent queues answers to that person.
+
 ## The check at a claim
 
 A runner's claim starts a step, so it is judged by the chunk's person, under the claim lock and in the same transaction
