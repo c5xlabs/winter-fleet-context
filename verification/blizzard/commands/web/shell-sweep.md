@@ -256,9 +256,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   strip with its counts in `--snow` — Changes counted by the change log's `total` — and the projects list and the opened
   project sit in two panels with a 6px gap. On All at 1280px the first project opens beside the list; at 390px the page
   stays on the list in its own panel.
-- `roles-grid.shell-sweep.spec.ts` scrolls a many-role grid to its final column at 1280px, 390px and 320px. The
-  permission label stays in view beside the final checkbox, the page fits the viewport and the label and help text stay
-  distinct from the cell background on dark and light surfaces.
+- `roles-grid.shell-sweep.spec.ts` scrolls a standalone many-role grid to its final column at 1280px, 390px and 320px.
+  On the default dark surface and a light fixture, the document and grid host have no horizontal overflow. The first
+  permission label starts on screen, the last checkbox in its row sits to its right within the viewport, and the label
+  and help text colors differ from the cell background.
 - `members-list.shell-sweep.spec.ts` covers the members page's card list (`MembersList`), mounted directly with a member
   whose name and email are one long unbroken string. At 1280px, 768px, 390px, 360px, and 320px neither the page nor the
   list scrolls sideways, the list stays inside the viewport, and each card's role select and revoke button stay on
@@ -268,8 +269,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   chosen role; and Enter or Space on revoke emits `revoke` once. It also mounts the routed members page with more
   members than fit a short desktop viewport: the last member scrolls into view, the scroll lands in the members list
   itself, and no clipping (`overflow: hidden`) ancestor is the one that scrolled. With project access on, long grants
-  and their controls fit the same widths. At 320px and 1280px the invitation list and handover dialog fit, and a
-  recipient can be selected.
+  and their controls fit the same widths. At 320px and 1280px the list containing an invitation and the handover dialog
+  have no internal horizontal overflow, and a recipient can be selected.
 - `gardening-routines-page.shell-sweep.spec.ts` covers the container's `.gr-layout` list-beside-panel split — its
   `fleet-kit-master-detail` host — which `routine-panel.shell-sweep.spec.ts` never mounts since it stands
   `FleetRoutinePanel` up alone. At 1280px the list and panel must sit side by side; at 740px, 700px, 390px, and 320px
