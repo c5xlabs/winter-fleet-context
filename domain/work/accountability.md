@@ -36,6 +36,12 @@ member of the tenant for all work whose newest cause is still `carried-over`.
 Chunks and cadences run as builders by default. Grouping keeps the surviving chunk's choice. The hub refuses to remove
 an identity that a live chunk or a cadence runs as.
 
+With `agent-access` on, the caller may choose the accountable person or an identity instead. The caller must hold every
+permission the choice gives, across the tenant and all projects. A refusal names the first missing verb and where it is
+missing. A key, connection or agent that ingests or promotes work must also cover the choice for the person who takes
+responsibility. An agent acting as an identity still queues work for its person, but cannot pass on permissions that
+only the person holds. Running as the person follows a change of responsibility at promotion.
+
 Only a step marked to act on the hub in a chunk running as a person or identity gets a grant. The hub records it when
 the visit starts. It carries the accountable person's reach, limited to what the identity also holds if the chunk runs
 as one. Only a hub administrator can pass on hub permissions. Retries share the visit's grant. It ends with the visit,
