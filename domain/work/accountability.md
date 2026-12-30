@@ -56,6 +56,21 @@ checks as a member, and needs the corresponding hub permission for a hub action.
 grant or role. Without sign-in its person is the operator, still limited by the identity. Each act names the agent's
 chunk and node, the identity if any, and the person. Work the agent queues answers to that person.
 
+## Who can steer the work
+
+With `agent-access` on, changing instructions for work that runs as a person or identity requires every permission that
+choice gives now. While the accountable person is outside the tenant, nobody can make these changes.
+
+- For a promoted chunk, this covers restarting, changing its graph, intended migration or run-as choice, grouping into
+  it, answering a question and adding a note to a decision or requeue. It applies if the current or destination graph
+  has a step that acts on the hub, even several graph changes away. A runner's requeue still takes effect when its note
+  names no author or the author lacks permission. The hub drops the note and records `note-refused`.
+- For a cadence, this covers edits, enabling it and editing a routine or scope it uses in its project. Retiring it takes
+  only the usual permission.
+- For a graph, this covers minting, enabling, retiring and changing whether work follows the latest version, including
+  changes to tenant defaults. If the graph can lead to a step acting on the hub before or after the change, the caller
+  must cover every such chunk or cadence that can reach the name from its pin or routine, following all graph changes.
+
 ## The check at a claim
 
 A runner's claim starts a step, so it is judged by the chunk's person, under the claim lock and in the same transaction
