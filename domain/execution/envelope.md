@@ -38,6 +38,12 @@ checks — is marked as the fleet's and is handed no hub credential or address t
 settings hold, so a step does not act on the hub as whoever is signed in there. While the flag is off, nothing is marked
 or withheld.
 
+With the flag on, the runner advertises `hub-access`. Before it starts or resumes a worker on a node that sets
+`acts_on_hub`, it requests a fresh step token. A visit without a grant runs as a builder. If the hub returns
+`person-left` because the route has no live visit, or if the hub is unreachable, the runner waits without spending an
+attempt. A person's departure alone does not end a live visit's grant. The runner renews a live worker's token every
+five minutes, retrying through outages and stopping on refusal or exit.
+
 A subagent's session is held to the same. Where the harness starts it before the runner can reach it, its first commands
 run unmarked, with whatever sign-in the machine holds, until the runner does.
 
