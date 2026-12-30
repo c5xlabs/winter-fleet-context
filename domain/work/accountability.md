@@ -71,6 +71,9 @@ choice gives now. While the accountable person is outside the tenant, nobody can
   changes to tenant defaults. If the graph can lead to a step acting on the hub before or after the change, the caller
   must cover every such chunk or cadence that can reach the name from its pin or routine, following all graph changes.
 
+A configuration file needs the same permissions for each change. One refusal names the record and stops the whole
+file. A record left unchanged needs no permission to edit it.
+
 ## The check at a claim
 
 A runner's claim starts a step, so it is judged by the chunk's person, under the claim lock and in the same transaction
@@ -116,5 +119,7 @@ restores the start only if the lease predates the withdrawal. The flow driver ch
 when membership or accountability changes.
 
 Handover covers every cadence still present and every unfinished chunk. Done, stopped and deleted chunks are finished.
+For each record the caller must also hold every permission the work would run with under the taker. This includes hub
+permissions when the work runs as its accountable person.
 Cadences pass first so a run they mint answers to the taker. Each batch checks who still answers for the work under
 lock. A promotion that changed the person stands, and repeating an interrupted handover moves only what remains.
