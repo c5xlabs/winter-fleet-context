@@ -41,10 +41,11 @@ Chunks and cadences run as builders by default. Grouping keeps the surviving chu
 an identity that a live chunk or a cadence runs as.
 
 With `agent-access` on, the caller may choose the accountable person or an identity instead. The caller must hold every
-permission the choice gives, across the tenant and all projects. A refusal names the first missing verb and where it is
-missing. A key, connection or agent that ingests or promotes work must also cover the choice for the person who takes
-responsibility. An agent acting as an identity still queues work for its person, but cannot pass on permissions that
-only the person holds. Running as the person follows a change of responsibility at promotion.
+permission the choice gives, across the tenant and all projects. An identity counts in full here, even for a permission
+the accountable person lacks. A refusal names the first missing verb and where it is missing. A key, connection or agent
+that ingests or promotes work must also cover the choice for the person who takes responsibility. An agent acting as an
+identity still queues work for its person, but cannot pass on permissions that only the person holds. Running as the
+person follows a change of responsibility at promotion.
 
 Only a step marked to act on the hub in a chunk running as a person or identity gets a grant. The hub records it when
 the visit starts. It carries the accountable person's reach, limited to what the identity also holds if the chunk runs
@@ -63,7 +64,8 @@ chunk and node, the identity if any, and the person. Work the agent queues answe
 ## Who can steer the work
 
 With `agent-access` on, changing instructions for work that runs as a person or identity requires every permission that
-choice gives now. While the accountable person is outside the tenant, nobody can make these changes.
+choice gives now, judged as when it is chosen. While the accountable person is outside the tenant, nobody can make these
+changes.
 
 - For a promoted chunk, this covers restarting, changing its graph, intended migration or run-as choice, grouping into
   it, answering a question and adding a note to a decision or requeue. It applies if the current or destination graph
@@ -74,9 +76,14 @@ choice gives now. While the accountable person is outside the tenant, nobody can
 - For a graph, this covers minting, enabling, retiring and changing whether work follows the latest version, including
   changes to tenant defaults. If the graph can lead to a step acting on the hub before or after the change, the caller
   must cover every such chunk or cadence that can reach the name from its pin or routine, following all graph changes.
+  Finished and unpromoted chunks and retired cadences count too.
 
 A configuration file needs the same permissions for each change. One refusal names the record and stops the whole file.
 A record left unchanged needs no permission to edit it.
+
+Two kinds of edit ask only their usual permission. A chunk's urgency, demand and model, effort and harness defaults do
+not change what its agents are told. A work item's text does, but whoever may edit the item is trusted with the work it
+describes, wherever the item is kept.
 
 ## The check at a claim
 

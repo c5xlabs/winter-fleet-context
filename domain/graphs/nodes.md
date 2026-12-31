@@ -49,7 +49,8 @@ The facets:
   takes the runner's nudge setting (default one) at lease mint; `0` judges such an exit at once, and so does an exit
   past the attempt's time limit.
 - **`acts_on_hub`** — true or false, default false: marks a step whose agent acts on the hub rather than only on its
-  chunk's work. The mark alone gives nothing: the step gets access only when its chunk runs as a person or an identity
+  chunk's work. The mark alone gives nothing: the step's agent is an agent-operator only when its chunk runs as a person
+  or an identity, and its access ends with the visit
   ([../work/accountability.md](../work/accountability.md#what-a-step-may-do)). Mint refuses it on a hub-executed node, a
   shell node and a gate, and refuses a graph where a marked node can share a session with an unmarked one
   ([./declared-sessions.md](./declared-sessions.md#sharing-and-acts_on_hub)). While the `agent-access` flag is off, such

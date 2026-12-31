@@ -82,8 +82,7 @@ survivor's demand.
 Every chunk runs as a builder, its accountable person, or an automation identity
 ([./accountability.md](./accountability.md#what-a-step-may-do)). The choice is made at mint, builder unless one is
 stated, and stays editable in the same window as the
-[model, effort, and harness defaults](#model-effort-and-harness-defaults). A step already running keeps the access it
-started with.
+[model, effort, and harness defaults](#model-effort-and-harness-defaults).
 
 ### Graph pin
 

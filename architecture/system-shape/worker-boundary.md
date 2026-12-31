@@ -68,8 +68,9 @@ operator's settings name.
 ([../../domain/execution/envelope.md](../../domain/execution/envelope.md#access-to-the-hub)).
 
 **Scope.** Binds while the `agent-access` flag is on; off, nothing is marked, removed or handed over. A self-test, and
-the runner's own `git`, `winter` and probe children, belong to no step and stay unmarked. A takeover's shell gets
-neither the mark nor the credential, so its person acts as themselves.
+the runner's own `git`, `winter` and probe children, belong to no step and stay unmarked. A sentinel's tool child
+(`src/winter_fleet/runner/sentinels/tool_server.py`) belongs to no step either and takes the credential of its own wake.
+A takeover's shell gets neither the mark nor the credential, so its person acts as themselves.
 
 **Detect.** `tests/unit/runner/harness/test_fleet_session_environment.py` (`blizzard:unit-test-scoped`) and
 `tests/component/runner/lifecycle/test_fleet_session_launch.py` (`blizzard:component-test-scoped`) cover the launches
@@ -88,7 +89,7 @@ subagent session too, and a takeover replaces the whole tree's.
 nothing it does needs the hub.
 
 **See also.** `bzh:worker-env-allowlist` above builds the profiles this one is applied over; `bzh:held-work-covers`
-([./one-gate.md](./one-gate.md)) guards what an agent holding the credential is told to do.
+([./held-work.md](./held-work.md)) guards what an agent holding the credential is told to do.
 
 ## Every child launches through one seam (`bzh:runner-child-launch`)
 

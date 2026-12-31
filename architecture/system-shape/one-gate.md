@@ -44,6 +44,9 @@ route raising after `Access.sees` or `Access.allows` answers no without `Access.
 **Don't.** A route comparing `Permission.CHUNK_CONTROL in identity.permissions` and raising its own `403` — it skips the
 hidden-record `404` and names no area.
 
+**See also.** `bzh:held-work-covers` ([./held-work.md](./held-work.md)) — the second check a write that steers work
+owes.
+
 ## A gated route that changes something records its act (`bzh:gated-change-records-act`)
 
 **Rule.** Behind every tenant route under a `gate(...)` or `member()` that changes something, the domain service takes
@@ -58,10 +61,11 @@ boundaries.
 **Why.** An act is the only answer to who changed a record, and nothing can rebuild one that was never written. Recorded
 at the edge or in a transaction of its own, it would name changes that never landed and miss ones that did.
 
-**Scope.** Every tenant route a person's session reaches, with no exemption. A person's session on a hub-level route, a
-runner's or host's own lane, a cadence's mint and an import record none. An agent on a hub-level route does record one,
-in the tenant that issued its access, except that deleting a tenant keeps the agent on the deletion itself. What counts
-as an act is the domain model's ([../../domain/operations.md](../../domain/operations.md#who-did-what)).
+**Scope.** Every tenant route a person's session reaches, with no exemption. A runner's or host's own lane, a cadence's
+mint and an import record none, and nor does a person's session on a hub-level route, except the graph sync, whose mints
+are acts in each tenant they land in. An agent on a hub-level route does record one, in the tenant that issued its
+access, except that deleting a tenant keeps the agent on the deletion itself. What counts as an act is the domain
+model's ([../../domain/operations.md](../../domain/operations.md#who-did-what)).
 
 **Detect.** The census in `tests/unit/hub/api/test_act_census.py` (`blizzard:unit-test-scoped`) walks each gated route's
 code, whatever its method. It counts `IWrite…` and `…Writer` ports, repository saves, direct `connection_for` calls and
@@ -81,51 +85,25 @@ identity they came as.
 ([./store-facts.md](./store-facts.md)) — what an actor column holds;
 [../crash-correctness/hub.md](../crash-correctness/hub.md) — the transaction a change and its act share.
 
-## Steering work that holds access takes that access (`bzh:held-work-covers`)
-
-**Rule.** Give every new way to change what a promoted chunk, a cadence or a graph does the held check beside its gate,
-so the caller must cover the grant the affected work runs with as that grant stands now. Ask it before the write and
-again under the write's lock. Which changes count is the domain model's
-([../../domain/work/accountability.md](../../domain/work/accountability.md#who-can-steer-the-work)).
-
-**Why.** Whoever sets an agent's instructions spends its access, so a path that skips the check lends that access to
-anyone holding the gate's verb. A check made only before the write misses a grant or a run-as choice that changes while
-the request waits for the lock.
-
-**Scope.** Covers a path that reaches the change indirectly: a configuration document, a routine or scope a cadence
-uses, a tenant default, a hub-wide sync, and a runner forwarding a person's note. A change that only stops, holds or
-releases work takes its gate alone. A handover asks the same of the grant the work would have under its taker.
-
-**Detect.** No census finds a missing check. For each new or changed write to a chunk, cadence, routine, scope, graph or
-tenant default, ask: *could this change what an agent-operator is told, which steps it runs, or what it runs as?* If so,
-look for `RequestHeld` or `RequestHeldGraphs` on the route, a call before the write, and a `check` passed into the
-service's transaction. A `covers` comparison written in a route is a breach too: `hub/auth/held.py` owns it.
-
-**Do.** `held.chunk(chunk, to_graph)` before the restart, then `check=partial(held.locked_chunk, to_graph)` into the
-service that restarts it. A graph write passes `check=held.check`.
-
-**Don't.** A new `POST /chunks/{id}/instructions` gated on `chunk:control` alone: a contributor could then tell an
-admin's agent what to do.
-
-**See also.** `bzh:one-gate` above — the verb the held check stands beside; `bzh:config-apply`
-([./configuration.md](./configuration.md)) — the apply that makes many such writes at once.
-
 ## A new kind of caller gets its own kind on acts (`bzh:caller-kind-on-acts`)
 
-**Rule.** Give a new way to reach the hub — anything that acts and is not a signed-in person — its own `Via` member, its
+**Rule.** Give a new way to reach the hub — anything that acts and is not a signed-in person — its own caller type, its
 own `ViaKind`, its own branch in `act_by`, and an actor selector on the events feed, in the change that admits it.
 
 **Why.** An act is how an operator tells what software did from what a person did. A caller resolved as a session blames
 the person, and `Principal.access_key()` takes any `Via` that is neither a session nor an agent for an access key.
 
-**Scope.** A new act by an existing caller needs none of this: it passes the caller's `Principal` to `act_by`
-(`bzh:gated-change-records-act`). An access key keeps its own kind whoever holds it. A runner needs no selector: the
-operational log already filters by runner.
+**Scope.** A caller that acts for a person is a `Principal` with its own `Via` member. One that names no person cannot
+be a `Principal`, which needs a user id, so it is its own member of `Actor`, as `RunnerActor` is. A new act by an
+existing caller needs none of this: it passes the caller's `Principal` to `act_by` (`bzh:gated-change-records-act`). An
+access key keeps its own kind whoever holds it. A runner needs no selector: the operational log already filters by
+runner.
 
 **Detect.** A member added to `Via` in `src/winter_fleet/hub/auth/reach.py` that `Principal.access_key()` does not
-exclude, or that has no `ViaKind` or no `act_by` branch in `src/winter_fleet/hub/domain/accountability/model.py`; a new
-credential resolved to `via=Session()`; a kind other than a session's or a runner's absent from `_ACTOR_KINDS` in
-`src/winter_fleet/hub/api/events.py`; an `Act` built with a literal `via`.
+exclude; a member added there or to `Actor` that has no `ViaKind` or no `act_by` branch in
+`src/winter_fleet/hub/domain/accountability/model.py`; a new credential resolved to `via=Session()`; a kind other than a
+session's or a runner's absent from `_ACTOR_KINDS` in `src/winter_fleet/hub/api/events.py`; an `Act` built with a
+literal `via`.
 
 **Do.** `Agent` in `Via`, `ViaKind.AGENT`, the `isinstance(actor.via, Agent)` branch that records the chunk and node,
 and the `agents` selector.

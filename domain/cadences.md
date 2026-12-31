@@ -11,7 +11,7 @@ that project, retired cadences included. Its name is a free display name.
 
 Each chunk takes the cadence's [run-as choice](./work/accountability.md#what-a-step-may-do) when minted. Editing the
 cadence leaves existing chunks alone. A configuration file names an identity by name, and the person applying the file
-must cover the choice. Changing a cadence that does not run as a builder takes
+must cover the choice. Editing or enabling a cadence that does not run as a builder takes
 [the access its runs hold](./work/accountability.md#who-can-steer-the-work). With `agent-access` off, the hub warns and
 ignores the key.
 
