@@ -69,8 +69,8 @@ operator's settings name.
 
 **Scope.** Binds while the `agent-access` flag is on; off, nothing is marked, removed or handed over. A self-test, and
 the runner's own `git`, `winter` and probe children, belong to no step and stay unmarked. A sentinel's tool child
-(`src/winter_fleet/runner/sentinels/tool_server.py`) belongs to no step either and takes the credential of its own wake.
-A takeover's shell gets neither the mark nor the credential, so its person acts as themselves.
+(`src/winter_fleet/runner/sentinels/tool_server.py`) belongs to no step, but it carries the mark and the credential of
+its own wake. A takeover's shell gets neither the mark nor the credential, so its person acts as themselves.
 
 **Detect.** `tests/unit/runner/harness/test_fleet_session_environment.py` (`blizzard:unit-test-scoped`) and
 `tests/component/runner/lifecycle/test_fleet_session_launch.py` (`blizzard:component-test-scoped`) cover the launches

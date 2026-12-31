@@ -93,11 +93,11 @@ own `ViaKind`, its own branch in `act_by`, and an actor selector on the events f
 **Why.** An act is how an operator tells what software did from what a person did. A caller resolved as a session blames
 the person, and `Principal.access_key()` takes any `Via` that is neither a session nor an agent for an access key.
 
-**Scope.** A caller that acts for a person is a `Principal` with its own `Via` member. One that names no person cannot
-be a `Principal`, which needs a user id, so it is its own member of `Actor`, as `RunnerActor` is. A new act by an
-existing caller needs none of this: it passes the caller's `Principal` to `act_by` (`bzh:gated-change-records-act`). An
-access key keeps its own kind whoever holds it. A runner needs no selector: the operational log already filters by
-runner.
+**Scope.** A caller that acts for a person is a `Principal` with its own `Via` member. One that can act with no person
+named cannot be a `Principal`, which needs a user id, so it is its own member of `Actor`, as `RunnerActor` is. A new act
+by an existing caller needs none of this: it passes the caller's `Principal` to `act_by`
+(`bzh:gated-change-records-act`). An access key keeps its own kind whoever holds it. A runner needs no selector: the
+operational log already filters by runner.
 
 **Detect.** A member added to `Via` in `src/winter_fleet/hub/auth/reach.py` that `Principal.access_key()` does not
 exclude; a member added there or to `Actor` that has no `ViaKind` or no `act_by` branch in

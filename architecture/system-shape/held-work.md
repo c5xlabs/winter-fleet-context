@@ -7,12 +7,12 @@ This spoke owns what a write that steers agents with hub access checks beside it
 ## Steering work that holds access takes that access (`bzh:held-work-covers`)
 
 **Rule.** Give every new way to change what a promoted chunk, a cadence or a graph does the held check beside its gate,
-so the caller must cover the grant the affected work runs with as that grant stands now. Ask it before the write and
-again under the write's lock. Which changes count is the domain model's
+so the caller must cover the grant the affected work runs with as that grant stands now. Ask it under the write's lock.
+A `RequestHeld` route also asks before the write, to refuse early. Which changes count is the domain model's
 ([../../domain/work/accountability.md](../../domain/work/accountability.md#who-can-steer-the-work)).
 
 **Why.** Whoever sets an agent's instructions spends its access, so a path that skips the check lends that access to
-anyone holding the gate's verb. A check made only before the write misses a grant or a run-as choice that changes while
+anyone holding the gate's verb. A check made only before the lock misses a grant or a run-as choice that changes while
 the request waits for the lock.
 
 **Exception.** An edit to a work item's own text, and to a chunk's urgency, demand or model, effort and harness
@@ -24,7 +24,7 @@ releases work takes its gate alone. A handover asks the same of the grant the wo
 
 **Detect.** No census finds a missing check. For each new or changed write to a chunk, cadence, routine, scope, graph or
 tenant default, ask: *could this change what an agent-operator is told, which steps it runs, or what it runs as?* If so,
-find the check on its path, before the write and under its lock. It takes the form its caller allows:
+find the check on its path, under the write's lock. It takes the form its caller allows:
 
 | The write comes through                     | The check                                                    |
 | ------------------------------------------- | ------------------------------------------------------------ |
