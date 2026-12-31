@@ -33,6 +33,10 @@ member of the tenant for all work whose newest cause is still `carried-over`.
 
 ## What a step may do
 
+A **builder** does its chunk's work and has no access to the hub beyond it. An **agent-operator** is an agent whose step
+[acts on the hub](../graphs/nodes.md) with access of its own, on behalf of the accountable person or as an automation
+identity. A marked step is one or the other by what its chunk runs as, and an unmarked step is always a builder.
+
 Chunks and cadences run as builders by default. Grouping keeps the surviving chunk's choice. The hub refuses to remove
 an identity that a live chunk or a cadence runs as.
 
@@ -44,8 +48,8 @@ only the person holds. Running as the person follows a change of responsibility 
 
 Only a step marked to act on the hub in a chunk running as a person or identity gets a grant. The hub records it when
 the visit starts. It carries the accountable person's reach, limited to what the identity also holds if the chunk runs
-as one. Only a hub administrator can pass on hub permissions. Retries share the visit's grant. It ends with the visit,
-and the next visit takes a fresh reading.
+as one. Only a hub administrator can pass on hub permissions. The runner's own access is unchanged by it. Retries share
+the visit's grant. It ends with the visit, and the next visit takes a fresh reading.
 
 With `agent-access` on, the runner holding the route can ask for a token for that grant. Asking again replaces the
 token. It lasts 15 minutes from issue or renewal. The holder can renew even after it lapses, but losing the route or

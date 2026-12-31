@@ -153,8 +153,9 @@ A file that fails, or is only rehearsed, is none.
 
 A request that changes nothing is no act. Neither is anything the hub, a host or a runner does of its own accord — a
 claim, a move, a requeue, a release, a run a cadence mints, a runner a host adds or retires for itself. Neither is a
-change to the hub as a whole, outside any tenant, nor joining a tenant by signing in through an invitation: the
-membership names the invitation, and issuing that was the act.
+change a person makes to the hub as a whole, outside any tenant, though one an agent makes is an act of the tenant its
+work belongs to, save deleting that tenant, where the deletion itself names the agent. Nor is joining a tenant by
+signing in through an invitation: the membership names the invitation, and issuing that was the act.
 
 A chunk keeps the acts done to it, read newest first. When an act creates a chunk, that act comes first in its history:
 the ingest or the new item that made it, the run of a routine, or the acceptance of the garden proposal it answers. A

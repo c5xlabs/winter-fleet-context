@@ -22,7 +22,7 @@ submission, since nothing would publish it. A git-commit declaration is accepted
 
 The person acts on the hub with their own sign-in: a taken-over session, its subagents included, holds neither the
 fleet's mark ([../execution/envelope.md](../execution/envelope.md#access-to-the-hub)) nor a hub credential the fleet
-handed it.
+handed it. That holds even where the step it belonged to acts on the hub.
 
 ## Forced entry
 

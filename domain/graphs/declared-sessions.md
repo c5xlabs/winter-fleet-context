@@ -20,8 +20,9 @@ pools.
 
 ## Sharing and `acts_on_hub`
 
-Nodes that can share a session either all set `acts_on_hub` ([./nodes.md](./nodes.md)) or none does; mint refuses the
-rest, naming each pair that differs. Two nodes can share one where:
+Nodes that can share a session either all set `acts_on_hub` ([./nodes.md](./nodes.md)) or none does, so a builder never
+continues a session that held hub access; mint refuses the rest, naming each pair that differs. It judges the marks
+alone, whatever any chunk runs as. Two nodes can share one where:
 
 - both name the same declared session, by `fresh:` or `resume:`;
 - one names the other, by `resume:<node>`;

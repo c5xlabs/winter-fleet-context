@@ -39,6 +39,11 @@ outside the declared surface, extending the wire selection in the same change. T
   entry names `repository_targets`, and the claim echoes them (`RouteClaim.repository_targets`, `None` from an earlier
   runner), refused with the gained `ClaimDenialReason` `targets` on a mismatch.
 
+- **A feature a runner declares.** `RunnerRegistrationRequest.features` lists what the runner implements beyond its
+  harnesses, `[]` by default, so an earlier runner declares nothing and is offered no work that needs one. A new need
+  adds a name to the list and one eligibility check, never a version comparison. Which work needs one is the domain
+  model's ([../../domain/execution/acquisition.md](../../domain/execution/acquisition.md#shell-and-agent-eligibility)).
+
 **Don't.** A response enum gaining a value that `bzh:open-response-vocabulary` does not make additive and no admitted
 break covers.
 

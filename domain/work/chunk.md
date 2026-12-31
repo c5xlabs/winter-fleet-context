@@ -68,14 +68,22 @@ stands.
 
 ## Operator-editable properties
 
-The graph pin, the model/effort/harness defaults, demand, the intended migration, and the urgency are plain mutable
-properties, not fact logs.
+The graph pin, the model/effort/harness defaults, demand, what the chunk runs as, the intended migration, and the
+urgency are plain mutable properties, not fact logs.
 
 ### Demand
 
 Every chunk carries a positive integer demand, defaulting to one at mint. The operator can edit it while the chunk is
 unclaimed and `not_ready` or `ready`, including a chunk detached back to `ready` mid-graph. Grouping retains the
 survivor's demand.
+
+### Run as
+
+Every chunk runs as a builder, its accountable person, or an automation identity
+([./accountability.md](./accountability.md#what-a-step-may-do)). The choice is made at mint, builder unless one is
+stated, and stays editable in the same window as the
+[model, effort, and harness defaults](#model-effort-and-harness-defaults). A step already running keeps the access it
+started with.
 
 ### Graph pin
 
