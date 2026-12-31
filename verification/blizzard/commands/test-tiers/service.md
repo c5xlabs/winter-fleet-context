@@ -583,6 +583,13 @@ authorize request through the second provider
 runner's three-lane gating split — human-lane 401, worker-hook and socket ungated — is pinned at the unit-tier and
 component-tier by `tests/unit/runner/api/test_route_gating.py` and `tests/component/runner/api/test_federation.py`.
 
+**A project's wall**
+(`tests/service/fleet/auth/project-wall.spec.ts::test_a_person_of_one_project_learns_nothing_of_another_on_any_declared_route`)
+walks every route of the hub's own `/openapi.json` as a person granted one of two projects, before and after a real
+runner works in the other. It fails on an id, slug, or name of the other project, on an answer the other project's work
+changes, and on a record of the other project answered otherwise than a missing one. A new route owes an entry in
+`tests/service/fleet/auth/project-wall-requests.ts`: the test fails on a declared route without one.
+
 ### blizzard:service-test-scoped
 
 `mise run playwright -- --project=<service project> <spec paths>` runs the named Playwright service specs only, and
