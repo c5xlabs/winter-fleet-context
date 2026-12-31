@@ -19,8 +19,10 @@ the request waits for the lock.
 defaults, takes its gate alone; the domain section above says why.
 
 **Scope.** Covers a path that reaches the change indirectly: a configuration document, a routine or scope a cadence
-uses, a tenant default, a hub-wide sync, and a runner forwarding a person's note. A change that only stops, holds or
-releases work takes its gate alone. A handover asks the same of the grant the work would have under its taker.
+uses, a tenant default, a hub-wide sync, and a runner forwarding a person's note. Pausing, resuming, stopping,
+completing, demoting or releasing a chunk, requeueing it without a note, and retiring a cadence take their gate alone.
+Enabling a cadence, and retiring or enabling a graph, do not. A handover asks the same of the grant the work would have
+under its taker.
 
 **Detect.** No census finds a missing check. For each new or changed write to a chunk, cadence, routine, scope, graph or
 tenant default, ask: *could this change what an agent-operator is told, which steps it runs, or what it runs as?* If so,
