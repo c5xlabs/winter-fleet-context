@@ -363,6 +363,15 @@ several segments records its one act with the first. A sweep's pass on request w
 commits ahead of the pass: a crash between leaves an act for a pass that did not finish, and asking again records
 another. The live update goes out after the commit and is a wake-up only.
 
+## An event and the wakes it queues
+
+An event that wakes sentinels queues their wakes through `IQueueWakes.queue`
+(`blizzard/src/winter_fleet/hub/domain/sentinels/wakes.py`) on the transaction the event is written in, so the two
+commit or roll back together: no window. Raising a garden proposal does so in `GardenProposalAuthoring.create_operator`
+and `write_delivery_plan`. A wake that went missing would leave its sentinel never told, and nothing could rebuild it,
+so the transaction is swept: `wake.after-event.before-queue` is reached with the event written and its wakes not yet,
+and a kill there must leave neither. A replayed delivery is fenced ahead of the proposals, so it queues nothing again.
+
 ## Tenant deletion: close, drain, complete
 
 Deleting a tenant (`blizzard/src/winter_fleet/hub/domain/tenancy/teardown.py`) runs three phases, each committing on its

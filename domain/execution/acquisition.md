@@ -67,6 +67,10 @@ judged against the current route at the write, not the route seen when rekey was
 on the observed route's identity, so a replacement route is refused even when held by the same runner; ordinary rekey
 has no such observation fence.
 
+In a chunk that runs as a person or an identity, a claim onto a step that acts on the hub also gives that step its
+[grant](../work/accountability.md#what-a-step-may-do), in the same act as the route. Whatever gives the tenure back ends
+the grant with it.
+
 Tenure is sticky: consecutive node-steps of a chunk run on the holding runner, never re-queued between nodes.
 
 ## Shell and agent eligibility

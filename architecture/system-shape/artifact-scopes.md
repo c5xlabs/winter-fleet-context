@@ -16,10 +16,10 @@ attempt on that mint, even a lease pinned to a mint the graph's name has since m
 repeatedly (a docket, a rubric) would otherwise put a round-trip — and a hub outage — in the path of prose the runner
 already holds.
 
-**Scope.** Node scope keeps its hub-proxied forward (the worker holds no hub credential of its own), so only the graph
-half is local; node-scope artifacts are produced per attempt, the hub alone holds their newest version, and the mint
-itself remains the hub's — the rule binds only the declarations' path from envelope to mint-time pin to the worker's
-read route.
+**Scope.** Node scope keeps its hub-proxied forward (the worker reads through its runner, never with a hub credential),
+so only the graph half is local; node-scope artifacts are produced per attempt, the hub alone holds their newest
+version, and the mint itself remains the hub's — the rule binds only the declarations' path from envelope to mint-time
+pin to the worker's read route.
 
 **Detect.** A graph-scope read path that consults the hub — a proxy forward, an envelope re-fetch, a re-read call, or a
 design leaving the declarations off the envelope; or a graph-scope read that fails when the hub is unreachable.
@@ -50,10 +50,10 @@ together: a delivery script validates a run's submission against exactly the liv
 tightens the format under a mint nobody re-cut.
 
 **Scope.** Binds `ArtifactScope.SYSTEM` reads specifically, not "every hub-proxied forward" generally: node scope is
-also hub-proxied, since the worker holds no hub credential of its own, but a node-scope miss reflects an upstream node's
-own output rather than a staleness risk in a published format. System scope's rule is narrower and stricter than node
-scope's forward happening to reach the hub — it is that no runner-local state may ever answer the call, on purpose, so
-that staleness cannot creep in through a future optimization.
+also hub-proxied, since the worker reads through its runner, never with a hub credential, but a node-scope miss reflects
+an upstream node's own output rather than a staleness risk in a published format. System scope's rule is narrower and
+stricter than node scope's forward happening to reach the hub — it is that no runner-local state may ever answer the
+call, on purpose, so that staleness cannot creep in through a future optimization.
 
 **Detect.** A system-scope read served from anything the runner mirrors ahead of the call — a store row, a pin, a cache
 — rather than a live upstream fetch; a design that answers `--scope system` when the hub is unreachable instead of

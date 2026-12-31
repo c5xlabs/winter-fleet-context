@@ -47,22 +47,49 @@ OpenCode's config names, the trace carrier, the receiver telemetry names, every 
 name in the layer is dropped with a warning at launch; `env_passthrough` drops `OTEL_*` and `ANTHROPIC_MODEL` family
 names with a startup warning.
 
-What a step launches also takes the fleet profile while the `agent-access` flag is on: `ChildEnv.for_fleet_session()`
-sets `WR_FLEET` and removes the hub credential and address in every spelling. It applies last, after the identity and
-the worker-only layer, so neither can put a name back. A session takes it through `SessionSettings.for_step`; an inline
-check and a shell step through `StepToolProfile`, which asks the flag at each launch. A self-test, and the runner's own
-`git`, `winter` and probe children, belong to no step and stay unmarked. A harness that keeps a session's environment on
-its own service, as OpenCode 2 does, must give the turn's environment to every subagent session too, and a takeover must
-replace the whole tree's.
-
-Only a worker with a step grant gets `WH_TOKEN`, `WH_URL` and `WH_TENANT` after that cleanup. The runner holds the grant
-in memory for launch only. Renewal uses the route credential, so a restarted runner can renew a live worker's token
-without storing it.
-
 **Don't.** `env=os.environ`, or a bare `env=dict(os.environ)` — either hands the child the host's token
 (`WR_HOST_TOKEN`), the host's key (`WR_HOST_SECRET_KEY`), and every other daemon secret. Don't give a tool child the
 worker profile: it carries the lease token and the worker-only layer a tool has no use for. Don't restate a refused name
 as a literal list beside the module that writes it.
+
+## Only an acting step's agent gets a hub credential, and gets it last (`bzh:step-hub-credential`)
+
+**Rule.** Hand a hub credential only to the worker of a step that holds a step grant, at its launch and at each resume,
+and apply it after the per-spawn identity and the worker-only layer. Every other process a step launches — a builder's
+worker, any judge, inline check or shell step — is marked as the fleet's with every hub credential and address removed.
+The credential is one the hub issues for that step; the runner's own keeps the reach it has and is never what an agent
+acts with.
+
+**Why.** A credential that reaches a builder, or a machine's own sign-in that survives into a session, lets a step act
+as someone nobody chose. Applied before the worker-only layer, the credential could be sent to whatever address an
+operator's settings name.
+
+**Exception.** On OpenCode 2 a new subagent's first commands run before the driver can reach its session
+([../../domain/execution/envelope.md](../../domain/execution/envelope.md#access-to-the-hub)).
+
+**Scope.** Binds while the `agent-access` flag is on; off, nothing is marked, removed or handed over. A self-test, and
+the runner's own `git`, `winter` and probe children, belong to no step and stay unmarked. A sentinel's tool child
+(`src/winter_fleet/runner/sentinels/tool_server.py`) belongs to no step, but it carries the mark and the credential of
+its own wake. A takeover's shell gets neither the mark nor the credential, so its person acts as themselves.
+
+**Detect.** `tests/unit/runner/harness/test_fleet_session_environment.py` (`blizzard:unit-test-scoped`) and
+`tests/component/runner/lifecycle/test_fleet_session_launch.py` (`blizzard:component-test-scoped`) cover the launches
+that exist. By eye: a step launch that skips `SessionSettings.for_step` or `StepToolProfile`; an `access=` passed for a
+judge or a check; an environment change made after `SessionEnvironment.worker()` returns; a step token written to the
+store, a file or a log; a hub route that accepts a runner's credential for something an agent does.
+
+**Do.** A session takes `settings.for_step(marked=..., access=...)`, and an inline check or shell step
+`StepToolProfile`, which asks the flag at each launch. `ChildEnv.for_fleet_session()` marks and cleans, and
+`SessionEnvironment.worker()` adds the credential after it. The runner holds the token in memory for the launch alone;
+renewal uses the route credential, so a restarted runner renews a live worker's token without having stored it. A
+harness that keeps a session's environment on its own service, as OpenCode 2 does, gives the turn's environment to every
+subagent session too, and a takeover replaces the whole tree's.
+
+**Don't.** `settings.for_step(marked=True, access=access)` for a judge — it reads a transcript and picks a choice, and
+nothing it does needs the hub.
+
+**See also.** `bzh:worker-env-allowlist` above builds the profiles this one is applied over; `bzh:held-work-covers`
+([./held-work.md](./held-work.md)) guards what an agent holding the credential is told to do.
 
 ## Every child launches through one seam (`bzh:runner-child-launch`)
 
