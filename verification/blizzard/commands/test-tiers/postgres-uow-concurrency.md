@@ -51,6 +51,7 @@ guard are the code under test. Cases run on it, each reporting `PASS` or `FAIL` 
   | Two slug moves onto one slug, of projects and work sources | The first takes it; the second is refused as slug-taken, and no former-slug row holds the slug.                        |
   | A slug move onto a slug being left, of both kinds          | Both land; the slug names its new holder alone.                                                                        |
   | Two definitions of one sentinel                            | The first creates it; the second finds it unchanged. An event then queues it one wake.                                 |
+  | Two takes of one sentinel's seat                           | The first holds it; the second is told it is held. Also on the seat's lease key alone.                                 |
   | Two projects reversing their interleaved queue entries     | Both reversals persist in the original project slots, including on the ranking key alone.                              |
 
   Both membership races meet at the identity lock, which an identity unit takes before its tenant's row. Every other

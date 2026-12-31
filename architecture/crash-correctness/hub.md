@@ -372,6 +372,20 @@ and `write_delivery_plan`. A wake that went missing would leave its sentinel nev
 so the transaction is swept: `wake.after-event.before-queue` is reached with the event written and its wakes not yet,
 and a kill there must leave neither. A replayed delivery is fenced ahead of the proposals, so it queues nothing again.
 
+## A sentinel's seat, its conversation and the wake in hand
+
+A runner's take, a wake's close and a conversation's end (`taking.py`, `holding.py` and `ending.py` in
+`blizzard/src/winter_fleet/hub/domain/sentinels/`) each write several records that must agree: the seat's named lease,
+the conversation, and the wake in hand. Each is one tenant unit under the lease's keyed lock, so all of it commits or
+none: no window. The transactions are swept because half of one could not be repaired: a wake offered to a conversation
+never opened (`sentinel.take.after-offer.before-open`) would leave the queue for nobody, a wake closed without its
+recorded answer (`sentinel.close.after-close.before-next`) could not answer the repeated call, and a conversation ended
+without its lease released (`sentinel.end.after-wake.before-release`) would keep the seat from every runner.
+
+A crash between two of a runner's calls needs no repair at restart. The lease expires, and the `sentinels` sweep or the
+next take, whichever comes first, ends the conversation as lost with its runner: a wake that never started returns to
+its place in the queue, and a started one is closed and never handed over again.
+
 ## Tenant deletion: close, drain, complete
 
 Deleting a tenant (`blizzard/src/winter_fleet/hub/domain/tenancy/teardown.py`) runs three phases, each committing on its
