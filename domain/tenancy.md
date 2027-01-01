@@ -98,8 +98,9 @@ invitations, automation identities and access keys. They can all be moved to ano
 area. If any one cannot be moved, none are.
 
 Defining roles, granting in one project and managing automation identities are open only while the `project-access` flag
-is on. Turning it off leaves only tenant-wide grants of the built-in roles, and never turns off the check: grants
-already made stay in force.
+is on. While it is off, nobody can newly grant or invite someone to a role in one project or a role the tenant defined;
+a built-in role across the tenant can still be given. Grants already made stay in force, and an invitation already sent
+still grants what it names when it is accepted.
 
 ## Automation identities
 
