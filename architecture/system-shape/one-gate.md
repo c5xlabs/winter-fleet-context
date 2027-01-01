@@ -45,7 +45,8 @@ route raising after `Access.sees` or `Access.allows` answers no without `Access.
 hidden-record `404` and names no area.
 
 **See also.** `bzh:held-work-covers` ([./held-work.md](./held-work.md)) — the second check a write that steers work
-owes.
+owes; `bzh:mint-names-person` ([./work-and-its-person.md](./work-and-its-person.md)) — who a chunk or cadence the route
+creates answers to.
 
 ## A gated route that changes something records its act (`bzh:gated-change-records-act`)
 

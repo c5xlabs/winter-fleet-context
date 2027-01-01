@@ -590,6 +590,13 @@ runner works in the other. It fails on an id, slug, or name of the other project
 changes, and on a record of the other project answered otherwise than a missing one. A new route owes an entry in
 `tests/service/fleet/auth/project-wall-requests.ts`: the test fails on a declared route without one.
 
+**A departed person's work** (`tests/service/fleet/auth/departed-person.spec.ts`) runs a real hub with
+`access.start_check` at `enforce` and a real runner. One test removes a person while their chunks are ready, building,
+at a gate and in the landing line, and their cadence is due. The running build finishes, nothing else of theirs starts
+that day or the next while other members' work does, and a handover lets each step run exactly once. The other takes a
+person's verbs away and keeps them a member, and all their work goes on. A new kind of start owes a point in this spec's
+`POINTS`.
+
 ### blizzard:service-test-scoped
 
 `mise run playwright -- --project=<service project> <spec paths>` runs the named Playwright service specs only, and
