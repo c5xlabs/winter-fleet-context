@@ -9,8 +9,9 @@ default urgency ([work/chunk.md](./work/chunk.md#urgency)). An **errand** is one
 A cadence belongs to one project ([projects.md](./projects.md)), fixed when it is made, and its slug is unique within
 that project, retired cadences included. Its name is a free display name.
 
-A cadence answers to the person who created it, whoever edits it later, until their work is handed over, and every chunk
-it mints answers to that person too ([work/accountability.md](./work/accountability.md)).
+A cadence answers to the person who created it, whoever edits it later, until a handover or a carry-over gives it to
+another. A chunk it mints answers to the cadence's person at that moment, and then changes person as any chunk does
+([work/accountability.md](./work/accountability.md)).
 
 Each chunk takes the cadence's [run-as choice](./work/accountability.md#what-a-step-may-do) when minted. Editing the
 cadence leaves existing chunks alone. A configuration file names an identity by name, and the person applying the file

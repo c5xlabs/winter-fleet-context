@@ -81,11 +81,12 @@ may make other members admins. They reach nothing beyond their tenant.
 
 ## Verbs and roles
 
-A **verb** names one kind of act, such as seeing work, controlling chunks, reordering the queue or managing users. Every
-act in a tenant falls under one verb. The set is fixed by the product, and a tenant never extends it. Some verbs count
-in a project or across the tenant; the rest act on what the tenant owns and count only across it. An act that does two
-things asks for both verbs: a cadence that promotes what it mints also takes the verb that promotes, and a configuration
-file takes the verb of every change in it, where one change the person may not make refuses the whole file.
+A **verb** names one kind of act, such as seeing work, controlling chunks, reordering the queue or managing users. An
+act in a tenant falls under one verb, except that a person needs none to manage their own access keys. The set is fixed
+by the product, and a tenant never extends it. Some verbs count in a project or across the tenant; the rest act on what
+the tenant owns and count only across it. An act that does two things asks for both verbs: a cadence that promotes what
+it mints also takes the verb that promotes, and a configuration file takes the verb of every change in it, where one
+change the person may not make refuses the whole file.
 
 A **role** is a named set of verbs, and belongs to one tenant. Two tenants that each define a role of one name share
 nothing but the name. A tenant may define roles beside the built-in three, and may change or remove any role but
@@ -97,7 +98,8 @@ invitations, automation identities and access keys. They can all be moved to ano
 area. If any one cannot be moved, none are.
 
 Defining roles, granting in one project and managing automation identities are open only while the `project-access` flag
-is on. Turning it off takes away the ways to grant, never the check: grants already made stay in force.
+is on. Turning it off leaves only tenant-wide grants of the built-in roles, and never turns off the check: grants
+already made stay in force.
 
 ## Automation identities
 

@@ -13,8 +13,9 @@ accumulates belongs to that project through it, and [../projects.md](../projects
 project owns what else about a chunk may cross projects. Which project an ingest goes into, and when it is refused
 instead, is owned by [../projects.md](../projects.md) §Which project an ingest goes into.
 
-A chunk answers to one person: whoever ingested it, then whoever promoted it. Each of its steps starts only after the
-hub checks that this person still belongs to the tenant ([./accountability.md](./accountability.md)).
+A chunk answers to one person: at first whoever ingested it, or the cadence's person when a cadence minted it. A
+promotion, a grouping into it once promoted, a handover or a carry-over can move it to another. Each of its steps starts
+only after the hub checks that this person still belongs to the tenant ([./accountability.md](./accountability.md)).
 
 ## Work refs
 

@@ -51,10 +51,12 @@ work for a chunk or a cadence, inside the locked unit that records the start. Wh
 can cross the removal it was meant to see.
 
 **Scope.** A start is a visit to a node or a cadence's mint. A visit is judged once: while the chunk has a live
-`step_starts` row (`has_live_step`), its retries, resumed sessions and later polls are not judged again. An offer or a
-listing leaves work out with `StartCheck.withheld`, which takes no lock and decides nothing: the start still asks.
-`PersonLeft` is the only refusal; a person who lost every verb is admitted, and is refused later at the act they may not
-do. What each kind of start does when it is held is the domain model's
+`step_starts` row (`has_live_step`), its retries, resumed sessions and later polls are not judged again. An offer leaves
+out every chunk whose start would be refused because its person left. `StartCheck.withheld` names those only when the
+hub enforces, and none under `log`, so an offer also leaves out, under `log`, the chunks in `StartCheck.departed` whose
+next step acts on the hub, as `_withheld` in `src/winter_fleet/hub/api/queue.py` does. Neither takes a lock or decides
+anything: the start still asks. `PersonLeft` is the only refusal; a person who lost every verb is admitted, and is
+refused later at the act they may not do. What each kind of start does when it is held is the domain model's
 ([../../domain/work/accountability.md](../../domain/work/accountability.md#later-starts)).
 
 A new start goes through the seam for its kind:
@@ -66,8 +68,9 @@ A new start goes through the seam for its kind:
 | A step the hub runs                            | `IFlowStarts` in `FlowLineReconciler`, before submission and first turn |
 | A cadence's mint                               | `StartCheck.judge` on the cadence, in the unit that mints               |
 
-Every write that ends a visit calls `end_visit` itself. A live row left behind reads as a visit already judged, so the
-next start would skip the check.
+Every write that ends a visit calls `end_visit` itself, except `_repin_by_restart`, whose caller `record_restart` ends
+the visit in the same transaction. A live row left behind reads as a visit already judged, so the next start would skip
+the check.
 
 **Detect.** The census in `tests/guards/test_step_start_census.py` (`blizzard:unit-test-scoped`) fails a write to a
 table that ends a visit without `end_visit`, and any such write missing from its list. The invariant
@@ -78,8 +81,8 @@ ask: *where is the verdict, and was it read under this lock?*
 **Do.** `verdict = self._starts.judge(cadence, transaction=locked)`, then
 `if isinstance(verdict, PersonLeft) and self._starts.enforces(): raise CadencePersonLeft`, before the mint in that unit.
 
-**Don't.** Test membership in the route, compare the person's verbs, or call `withheld` before the unit and start on its
-answer.
+**Don't.** Test membership in the route, compare the person's verbs, or call `withheld` or `departed` before the unit
+and start on its answer.
 
 **See also.** `bzh:write-reestablishes-read` ([./exclusive-writes.md](./exclusive-writes.md)) — why the verdict is read
 under the lock; `bzh:held-work-covers` ([./held-work.md](./held-work.md)) — who may change work whose steps act on the
@@ -87,6 +90,6 @@ hub.
 
 ## Known debt
 
-- **A sentinel's person is not in the census** (`bzh:mint-names-person`). `hub/domain/sentinels/service.py` records it
-  through `IWriteAccountableRepository` in the unit that creates the sentinel, not in the store function that inserts
-  the row, and `TABLES` names only `chunks` and `cadences`.
+- **A sentinel's person is not in the census** (`bzh:mint-names-person`).
+  `src/winter_fleet/hub/domain/sentinels/service.py` records it through `IWriteAccountableRepository` in the unit that
+  creates the sentinel, not in the store function that inserts the row, and `TABLES` names only `chunks` and `cadences`.
