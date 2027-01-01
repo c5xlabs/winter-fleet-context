@@ -105,7 +105,7 @@ operational log already filters by runner.
 **Detect.** A member added to `Via` in `src/winter_fleet/hub/auth/reach.py` that `Principal.access_key()` does not
 exclude; a member added there or to `Actor` that has no `ViaKind` or no `act_by` branch in
 `src/winter_fleet/hub/domain/accountability/model.py`; a new credential resolved to `via=Session()`; a kind other than a
-session's or a runner's absent from `_ACTOR_KINDS` in `src/winter_fleet/hub/api/events.py`; an `Act` built with a
+session's or a runner's absent from `_actor_filter` in `src/winter_fleet/hub/api/events.py`; an `Act` built with a
 literal `via`.
 
 **Do.** `Agent` in `Via`, `ViaKind.AGENT`, the `isinstance(actor.via, Agent)` branch that records the chunk and node,
@@ -116,9 +116,6 @@ act it makes then reads as theirs.
 
 ## Known debt
 
-- **Access keys have no actor selector** (`bzh:caller-kind-on-acts`). `_ACTOR_KINDS` in
-  `src/winter_fleet/hub/api/events.py` accepts `agents` and `identity:<id>` only, so an act done with a key is recorded
-  under `ViaKind.KEY` but the events feed cannot be narrowed to that key.
-- **Sentinels have no actor selector** (`bzh:caller-kind-on-acts`). The same `_ACTOR_KINDS` has no `sentinel:<id>`, and
-  `GET /api/events/actors` lists no sentinel, so an act recorded under `ViaKind.SENTINEL` is found by its identity
-  alone.
+- **Sentinels have no actor selector** (`bzh:caller-kind-on-acts`). `_actor_filter` in
+  `src/winter_fleet/hub/api/events.py` takes no `sentinel:<id>`, and `GET /api/events/actors` lists no sentinel, so an
+  act recorded under `ViaKind.SENTINEL` is found by its identity alone.

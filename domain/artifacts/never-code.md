@@ -27,8 +27,10 @@ calls and their output included, verbatim, so code the agent wrote or read can a
 tool call's output capped on its own, a tool call's input under no cap of its own but yielding to the per-record cap,
 marked truncated when it does, and the whole bounded by the lane's per-record, per-chunk, and per-runner-day caps. They
 are readable by a person holding the transcript-read permission, and by the owning runner for its own lease's segments.
-Transcript content has no designed path outside the lane — none uncapped, unpermissioned, or attached to anything other
-than a segment — and every other artifact kind stays under never-code. Transcripts earn their exception because what the
+What a sentinel says is kept the same way, under the same permission and caps, as its conversation's own record
+([../work/accountability.md](../work/accountability.md#what-a-sentinel-may-do)). Transcript content has no designed path
+outside these two — none uncapped, unpermissioned, or attached to anything other than a segment or a sentinel's
+conversation — and every other artifact kind stays under never-code. Transcripts earn their exception because what the
 agent actually did exists nowhere else once a runner rotates its session files; the lane's caps bound how much of it the
 hub holds, and its read gates bound who reads it.
 
