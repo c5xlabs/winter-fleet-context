@@ -72,3 +72,8 @@ Pause does not freeze the chunk: an operator restart recorded while paused still
 re-enters the moved node instead of the parked session ([../work/restart.md](../work/restart.md)). The pause outranks
 the restart's fence: the fenced-out worker is parked, not killed, and the runner honors the move — preempting the worker
 and re-entering the node — on the tick after the pause lifts.
+
+On a hub that enforces the start check, removing a chunk's accountable person while it is paused withdraws the start of
+a step no runner has yet reported beginning. Resuming does not start that step: the claim stays held, and the step waits
+until the work answers to a member again, by a handover or the person's return, or the hub stops enforcing, which frees
+any step that does not act on the hub ([../work/accountability.md](../work/accountability.md#handing-work-over)).

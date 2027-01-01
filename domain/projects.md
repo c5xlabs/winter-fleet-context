@@ -2,9 +2,9 @@
 
 A **project** is a body of work inside one tenant — `blizzard`, `winter`, `celestial-frontier` — that the hub carries
 from the moment its items are ingested, through the runner that claims them and the repositories they land in, to the
-garden that tends it. A tenant holds many projects. A project is becoming an area inside the tenant, not only a lens
-over it: what a narrowed read shows is [§A project as an area](#a-project-as-an-area)'s, and the tenant stays the
-boundary between fleets ([tenancy.md](./tenancy.md)). Part of the [domain model](./index.md).
+garden that tends it. A tenant holds many projects. A project is an area inside the tenant: a person reaches it only
+through a grant that covers it ([§A project as an area](#a-project-as-an-area)). The tenant stays the boundary between
+fleets ([tenancy.md](./tenancy.md)). Part of the [domain model](./index.md).
 
 ## A project's id, slug, and name
 
@@ -226,7 +226,11 @@ board says so.
 
 ## A project as an area
 
-A read may be narrowed to the projects a caller may see. Through such a read:
+A person reaches a project through a role granted across the tenant or in that project
+([tenancy.md §Memberships and roles](./tenancy.md#memberships-and-roles)). A project no grant of theirs covers is hidden
+from them: asking for it, or for anything in it, answers as if it did not exist.
+
+Their reads are narrowed to the projects they may see. Through such a read:
 
 - **A visible project's work shows.** Its chunks and everything hanging from them, the records it owns, and the work
   sources and repositories it holds a standing link to; one it has unlinked shows again only once relinked.

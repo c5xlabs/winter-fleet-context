@@ -28,6 +28,16 @@ The four sweep guards, each the mechanical signature of a defect class otherwise
   of `web:structural-gate`'s real-timer scoping; a missing exclude would run a real-Chromium spec inside the merge gate
   while exempting it from the sweep.
 
+Four censuses ride the tier too, each for one access rule, whose Detect slot says what the census cannot see. The act
+census checks every gated route and keeps no list. The other three also fail on code their list does not name, so a new
+route, insert or write is added there:
+
+- `tests/unit/hub/api/test_route_classification.py` — every hub route's gate (`bzh:one-gate`).
+- `tests/unit/hub/api/test_act_census.py` — every gated change's recorded act (`bzh:gated-change-records-act`).
+- `tests/guards/test_accountable_census.py` — every function that inserts a chunk or a cadence, and the person it writes
+  (`bzh:mint-names-person`).
+- `tests/guards/test_step_start_census.py` — every write that ends a visit to a node (`bzh:start-asks-check`).
+
 The tier's other named coverage:
 
 - `test_produces_coverage_agreement.py` — drives the hub backstop (`Produces.rejection`,
