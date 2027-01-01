@@ -139,6 +139,9 @@ runner claiming it already knows the one workspace its work will happen in; the 
 - **One project, one binding.** A runner that binds the same project twice by name halts before it registers. Two
   distinct entries the hub resolves to one project leave the runner registered but claiming nothing until one is
   removed.
+- **One project, one sentinels entry.** The sentinels a runner lists follow the same rule: the same entry written twice
+  is refused before it registers, and two entries the hub resolves to one project leave it registered but given no
+  sentinel until one is removed.
 - **A binding the host does not serve never halts a runner.** A binding naming a workspace the host holds no active
   record of claims nothing, while the runner keeps running and its other bindings keep claiming; a runner naming a
   subscription the host holds no active record of runs as naming none — it declares no subscription and no
