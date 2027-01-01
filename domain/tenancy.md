@@ -100,7 +100,7 @@ area. If any one cannot be moved, none are.
 Defining roles, granting in one project and managing automation identities are open only while the `project-access` flag
 is on. While it is off, nobody can newly grant or invite someone to a role in one project or a role the tenant defined;
 a built-in role across the tenant can still be given. Grants already made stay in force, and an invitation already sent
-still grants what it names when it is accepted.
+still grants what it names when it is accepted, though its role can no longer be changed.
 
 ## Automation identities
 
@@ -136,8 +136,8 @@ tenant, and only hub administrators read them.
 ## Invitations
 
 The hub is invite-only: signing in proves who a person is and never lets them in. An invitation admits one email address
-into one tenant with one role, either across the tenant or in a single project. The role can change while the invitation
-is open. The same link admits the person with the role it names when they accept.
+into one tenant with one role, either across the tenant or in a single project. While the invitation is open its role
+can change, if `project-access` is on. The same link admits the person with the role it names when they accept.
 
 - **Who manages one.** A tenant-wide manager may offer only a role within their reach in the invitation's area. Editing
   or revoking also requires reach over the role already offered. A hub administrator can manage invitations in any

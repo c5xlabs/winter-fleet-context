@@ -11,8 +11,9 @@ owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`).
 **Rule.** Write the person a new chunk or cadence answers to in the function that inserts its row, on the same
 connection, with `insert_accountable` (`src/winter_fleet/hub/store/internal/accountable_rows.py`). The service that
 mints decides who that is: the caller, `person_of(by)`, when someone asked for the work, and the person the starting
-record answers to when a record started it. It passes them as an `AnswersTo` with the cause, and with the act's id when
-the mint is an act.
+record answers to when a record started it. For a chunk it passes them as an `AnswersTo` with the cause, and with the
+act's id when the mint is an act. For a cadence it passes the `ConfigChange` that creates it: `insert_cadence` takes the
+person from its `actor`, a user id, and the act from its `act_id`.
 
 **Why.** A start is judged by this person, so a record inserted without one answers to the operator, who is no member
 once sign-in is on, and its work is held with nobody at fault. A person written in a later transaction leaves that gap
