@@ -9,6 +9,9 @@ default urgency ([work/chunk.md](./work/chunk.md#urgency)). An **errand** is one
 A cadence belongs to one project ([projects.md](./projects.md)), fixed when it is made, and its slug is unique within
 that project, retired cadences included. Its name is a free display name.
 
+A cadence answers to the person who created it, whoever edits it later, until their work is handed over, and every chunk
+it mints answers to that person too ([work/accountability.md](./work/accountability.md)).
+
 Each chunk takes the cadence's [run-as choice](./work/accountability.md#what-a-step-may-do) when minted. Editing the
 cadence leaves existing chunks alone. A configuration file names an identity by name, and the person applying the file
 must cover the choice. Editing or enabling a cadence that does not run as a builder takes
@@ -45,6 +48,10 @@ worked out each time it is asked.
 
 A moment the hub did not see is not lost. The errand is owed one run, minted the first time the hub looks after that
 moment, however late, and never one run for each moment it missed.
+
+A cadence whose person has left the tenant mints nothing on a hub that enforces the start check, and its errand then
+owes that same one run once someone takes the cadence over or the person returns
+([work/accountability.md](./work/accountability.md#later-starts)).
 
 Each due errand's run is minted as a hand-started run is, meeting the same refusals. A chore that admits its work to the
 queue admits its run as it is minted; any other chore's run rests behind the promote gate.
