@@ -91,17 +91,18 @@ A runner's claim starts a step, so it is judged by the chunk's person, under the
 as the route. A removal from the tenant takes the same tenant's lock, so a claim and a removal never cross: the claim is
 judged wholly before the removal or wholly after it. A member passes whatever they may do; one holding no verb passes
 too. Only a person with no membership fails. For a step that needs a grant the hub always enforces the check. For other
-steps the outcome depends on how the hub is composed:
+steps the outcome follows the hub's `access.start_check` setting, read at each request or pass, so a change needs no
+restart:
 
-- **Warning**: the claim goes ahead and the hub logs `start-unattributed`
+- **`log`**, the default: the claim goes ahead and the hub logs `start-unattributed`
   ([../operations.md](../operations.md#event-kinds)), once per chunk per UTC day.
-- **Enforcing**: the claim is refused in the type of an unmet prerequisite, which every runner reads as "not now". No
+- **`enforce`**: the claim is refused in the type of an unmet prerequisite, which every runner reads as "not now". No
   peek offers the chunk, and it is left out before a hold is judged, so it never stands in front of other work.
 
 ## Later starts
 
-A running step finishes even if its person leaves. The hub checks each new visit against the person then accountable. By
-default it only warns unless the step needs a grant. When it enforces and that person has no membership:
+A running step finishes even if its person leaves. The hub checks each new visit against the person then accountable.
+Under `log` it only warns unless the step needs a grant. When it enforces and that person has no membership:
 
 - **Runner:** The hub checks the next runner step when it accepts a completion or moves a held chunk onto that step
   after a hub step, a landing, a bounce or a restart. The move stands. The runner lets go unless the next step or the
@@ -127,7 +128,8 @@ ends the member's grants and live streams.
 When the check enforces, removal withdraws a runner visit's start if the [chunk is paused](../execution/pause.md) and no
 runner has reported a lease for that visit. The route stays held. Resuming alone cannot start the step. A late report
 restores the start only if the lease predates the withdrawal. The flow driver checks held work on each pass and wakes
-when membership or accountability changes.
+when membership, accountability or the setting changes, so work held under `enforce` starts soon after a return to
+`log`.
 
 Handover covers every cadence still present and every unfinished chunk. Done, stopped and deleted chunks are finished.
 For each record the caller must also hold every permission the work would run with under the taker. This includes hub
