@@ -16,8 +16,10 @@ projects. `Access` is the only code that compares a verb with a reach, but for t
 `hub/auth/grants.py`, which weigh the actor's reach against another holder's or a role's inside the identity unit and
 which a route answers through `Access.lacking`; a second verb an act needs beside its gate — a cadence whose chore
 promotes its chunk, an urgency retire that moves chunks, a dependency's prerequisite, each change of an applied
-configuration document (`bzh:config-apply`) — is asked of the same `Access`. Runner, host and hub-level gates
-(`require_runner_principal`, `require_host_principal`, `require_hub`) stay outside it.
+configuration document (`bzh:config-apply`) — is asked of the same `Access`. A route only a credential itself may use
+declares `key_itself()` or `sentinel_itself()` instead. `sentinel_itself(else_=verb)` also admits whoever holds the verb
+in some area, and the route narrows what each may read. Runner, host and hub-level gates (`require_runner_principal`,
+`require_host_principal`, `require_hub`) stay outside it.
 
 **Why.** One place judges in one order: a verb held in no area is refused `403` before anything is read; the record or
 project is then located, and one in a project the caller does not reach answers exactly as a missing one, so a refusal
@@ -92,7 +94,7 @@ identity they came as.
 own `ViaKind`, its own branch in `act_by`, and an actor selector on the events feed, in the change that admits it.
 
 **Why.** An act is how an operator tells what software did from what a person did. A caller resolved as a session blames
-the person, and `Principal.access_key()` takes any `Via` that is neither a session nor an agent for an access key.
+the person, and `Principal.access_key()` takes any `Via` it does not exclude for an access key.
 
 **Scope.** A caller that acts for a person is a `Principal` with its own `Via` member. One that can act with no person
 named cannot be a `Principal`, which needs a user id, so it is its own member of `Actor`, as `RunnerActor` is. A new act
@@ -117,3 +119,6 @@ act it makes then reads as theirs.
 - **Access keys have no actor selector** (`bzh:caller-kind-on-acts`). `_ACTOR_KINDS` in
   `src/winter_fleet/hub/api/events.py` accepts `agents` and `identity:<id>` only, so an act done with a key is recorded
   under `ViaKind.KEY` but the events feed cannot be narrowed to that key.
+- **Sentinels have no actor selector** (`bzh:caller-kind-on-acts`). The same `_ACTOR_KINDS` has no `sentinel:<id>`, and
+  `GET /api/events/actors` lists no sentinel, so an act recorded under `ViaKind.SENTINEL` is found by its identity
+  alone.
