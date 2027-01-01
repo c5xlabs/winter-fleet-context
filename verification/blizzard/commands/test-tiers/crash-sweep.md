@@ -127,11 +127,15 @@ explains:
   hub is killed with a raised proposal written and its wake not yet, both in one open transaction. After the kill and an
   unarmed restart neither is left, and the repeated request writes both.
   `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
-- `sentinel.`, the spans inside a runner's take, close and end of a sentinel, armed on the hub, is swept by
-  `test_kill9_at_sentinel_crash_point` over all three of its members — `sentinel.take.after-offer.before-open`,
+- `sentinel.`, armed on the hub, is swept by two tests. The spans inside a runner's take, close and end of a sentinel
+  are swept by `test_kill9_at_sentinel_crash_point` — `sentinel.take.after-offer.before-open`,
   `sentinel.close.after-close.before-next` and `sentinel.end.after-wake.before-release`. After the kill the seat's
   lease, conversations and wakes read as they did before the call; the call repeated at an unarmed restart has its whole
-  effect once. `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
+  effect once. The spans inside a change of lifetime scope and an interval falling due,
+  `sentinel.rescope.after-definition.before-move` and `sentinel.interval.after-due.before-wake`, are swept by
+  `test_kill9_at_sentinel_queue_crash_point`: after the kill the definitions, the due times and the wakes read as they
+  did before, and the change made again has its whole effect once.
+  `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
 - `trace.`, the trace export sweep's after-export, before-cursor window armed on the hub, is swept by
   `test_kill9_at_trace_crash_point` over its lone member, `trace.after-export.before-cursor`: tracing is enabled against
   an in-test OTLP sink before any step closes, since the cursor opens at enable time, with a zero settle window. After

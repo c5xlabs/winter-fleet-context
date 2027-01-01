@@ -386,6 +386,18 @@ A crash between two of a runner's calls needs no repair at restart. The lease ex
 next take, whichever comes first, ends the conversation as lost with its runner: a wake that never started returns to
 its place in the queue, and a started one is closed and never handed over again.
 
+## A sentinel's queue, moved or added to by the hub alone
+
+A change of lifetime scope (`SentinelAuthoring` in `service.py`, `WakeMoving` in `moving.py`) writes the new definition
+and moves the waiting wakes in one tenant unit: no window. A kill at `sentinel.rescope.after-definition.before-move`
+must leave neither, since wakes left at the former scope's seats would never be offered. The take reads the definition
+and the open conversations inside its own unit, and both units lock the tenant's row, so no seat of the new scope is
+given out while a conversation of the old one is open.
+
+An interval falling due (`IntervalWakes` in `intervals.py`) records the moment and queues the wake in one unit for each
+sentinel: no window. A kill at `sentinel.interval.after-due.before-wake` must leave neither, since a moment recorded
+without its wake is a wake lost until the next falls due. The next pass of the `sentinels` sweep finds it due again.
+
 ## Tenant deletion: close, drain, complete
 
 Deleting a tenant (`blizzard/src/winter_fleet/hub/domain/tenancy/teardown.py`) runs three phases, each committing on its

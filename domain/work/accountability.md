@@ -80,7 +80,9 @@ runner was lost, the record says it may be incomplete. A conversation has an are
 event finds the identity reaching further, and never narrowed. Two different projects widen it to the tenant. A person
 reads it by holding the permission to read transcripts across that whole area, so narrowing an identity opens none of
 its past. To anyone else it does not exist. Only a person who views the whole tenant is told which runner ran it. A
-sentinel reads back its own conversations, within its identity's present area, whatever its role holds.
+sentinel reads back the conversations of the seat it runs at, within its identity's present area, whatever its role
+holds. A change of lifetime scope moves it to new seats, and the old seats' conversations stay on record for people to
+read.
 
 ## Who can steer the work
 
