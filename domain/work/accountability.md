@@ -133,6 +133,6 @@ when membership, accountability or the setting changes, so work held under `enfo
 
 Handover covers every cadence still present and every unfinished chunk, and every sentinel while the `sentinels` flag is
 on. Done, stopped and deleted chunks are finished. For each record the caller must also hold every permission the work
-would run with under the taker. This includes hub permissions when the work runs as its accountable person. Cadences and
-sentinels pass first so a chunk they make answers to the taker. Each batch checks who still answers for the work under
-lock. A promotion that changed the person stands, and repeating an interrupted handover moves only what remains.
+would run with under the taker. This includes hub permissions when the work runs as its accountable person. Cadences
+pass first so a run they mint answers to the taker. Each batch checks who still answers for the work under lock. A
+promotion that changed the person stands, and repeating an interrupted handover moves only what remains.
