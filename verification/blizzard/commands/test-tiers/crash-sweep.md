@@ -132,6 +132,11 @@ explains:
   `sentinel.close.after-close.before-next` and `sentinel.end.after-wake.before-release`. After the kill the seat's
   lease, conversations and wakes read as they did before the call; the call repeated at an unarmed restart has its whole
   effect once. `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
+- `sentineldrive.`, the windows of a sentinel's session, armed on the runner's `SentinelDriver` and its tick's settling
+  step, is swept by `test_kill9_at_sentinel_driver_crash_point` over all ten of its members. A process of its own drives
+  one event through a stub `claude` and a fake hub, and is killed at the point. After an unarmed restart no process of
+  the session runs, nothing of its directory or socket is left, and the conversation has ended and is never resumed.
+  `blizzard-context/architecture/crash-correctness/runner.md` owns the exempt windows.
 - `trace.`, the trace export sweep's after-export, before-cursor window armed on the hub, is swept by
   `test_kill9_at_trace_crash_point` over its lone member, `trace.after-export.before-cursor`: tracing is enabled against
   an in-test OTLP sink before any step closes, since the cursor opens at enable time, with a zero settle window. After

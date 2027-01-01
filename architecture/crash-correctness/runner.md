@@ -335,6 +335,21 @@ and owes no registry point. The park stays after it, and the points `usagelimit.
 the lease unparked, and the next pass classifies the exit again, replays the mark as a no-op under its invocation key,
 and completes the park. No brake is engaged on either side of the gap.
 
+## The sentinel conversation
+
+The windows a launched sentinel session opens are armed as the `sentineldrive.` family, in
+`blizzard/src/winter_fleet/runner/sentinels/driver.py` and `recovery.py` beside it. As a runner starts,
+`SentinelRecovery` stops the recorded process group of every conversation its store holds open, charges what the model
+used, and removes what the session kept on disk. Three windows are exempt:
+
+- **Between the hub's answer to a take and the conversation's row.** Nothing of the session exists yet, and the
+  credential was in memory alone. The hub ends a conversation nobody renews after 120 seconds and keeps its unstarted
+  wake queued, so the whole loss is that wait.
+- **Between a limited run's stop and its mark.** A restart charges the run and writes no mark for it, since the mark
+  only spares the next start the limit it would meet by itself.
+- **Between the buffered turns' deletion and the conversations'**, in `ConversationStore.prune_conversations`. Both
+  deletions commit in one transaction, so there is **no window at all**.
+
 ## The identity-failure-mark-before-close gap
 
 `ReapSweep.run`'s provisional-generation branch and `Spawner.spawn`'s `WorkerIdentityError` handler
