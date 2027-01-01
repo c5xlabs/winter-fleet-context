@@ -22,7 +22,9 @@ these rules do not yet hold.
    an external effect and its durable record is either a crash point under the lane's own family prefix
    (`bzh:crash-point-registry`) or a recorded exemption in the daemon's register.
 3. **One failure shape per sink class.** The lane takes the shape its sink class names below, and takes its retry state
-   from `blizzard/src/winter_fleet/foundation/lane_retry.py` rather than keeping its own.
+   from `blizzard/src/winter_fleet/foundation/lane_retry.py` rather than keeping its own. `SentinelDriver` is the one
+   exception: it keeps the instants its conversation's renewal, next call and give-up fall due, which the lease's
+   seconds set rather than an outage's length, and which end with that conversation.
 4. **Isolation.** A lane's failure never escapes into its host's other work. The hub runs each `Sweep` as its own task
    while `SweepRoster.pass_every_tenant` catches ordinary pass failures; the flow driver catches each tick and each
    turn's task on its own. A requested single-tenant pass can propagate an exception. A runner tick-step lane catches
@@ -32,10 +34,10 @@ these rules do not yet hold.
    lane is a step of that runner's tick, and the host's own lane, `HostLaneDrain`, is a step of the host tick, which
    runs on its own driver beside the runners' ticks. Either way the hub client bounds each call. A lane whose sink is
    operator-configured, such as an exporter, runs on a dedicated driver, so a stalled sink never holds a tick.
-   `SentinelDriver` (`blizzard/src/winter_fleet/runner/sentinels/driver.py`) is the runner's one exception: its only
-   sink is the hub, yet each conversation has a driver of its own on its own thread. It renews the conversation's seat
-   every 20 seconds and reads a live session's output as it is printed, and a tick can take longer than the 120 seconds
-   the hub holds the seat. Each of its hub calls is bounded by what is left of the lease, its windows are the
+   `SentinelDriver` (`blizzard/src/winter_fleet/runner/sentinels/driver.py`) is the runner's one exception here: its
+   only sink is the hub, yet each conversation has a driver of its own on its own thread. It renews the conversation's
+   seat every 20 seconds and reads a live session's output as it is printed, and a tick can take longer than the 120
+   seconds the hub holds the seat. Each of its hub calls is bounded by what is left of the lease, its windows are the
    `sentineldrive.` crash-point family, and a driver that fails ends its own conversation alone. What it leaves for the
    hub to be told goes back to the rule: `SentinelSettlement`, in the same package, is a step of the runner's tick. On
    the hub, every lane is a `SweepRoster` entry, stepped by a `Sweep` when timed and by the sweep routes on request,
