@@ -127,11 +127,15 @@ explains:
   hub is killed with a raised proposal written and its wake not yet, both in one open transaction. After the kill and an
   unarmed restart neither is left, and the repeated request writes both.
   `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
-- `sentinel.`, the spans inside a runner's take, close and end of a sentinel, armed on the hub, is swept by
-  `test_kill9_at_sentinel_crash_point` over all three of its members — `sentinel.take.after-offer.before-open`,
+- `sentinel.`, armed on the hub, is swept by two tests. The spans inside a runner's take, close and end of a sentinel
+  are swept by `test_kill9_at_sentinel_crash_point` — `sentinel.take.after-offer.before-open`,
   `sentinel.close.after-close.before-next` and `sentinel.end.after-wake.before-release`. After the kill the seat's
   lease, conversations and wakes read as they did before the call; the call repeated at an unarmed restart has its whole
-  effect once. `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
+  effect once. The spans inside a change of lifetime scope and an interval falling due,
+  `sentinel.rescope.after-definition.before-move` and `sentinel.interval.after-due.before-wake`, are swept by
+  `test_kill9_at_sentinel_queue_crash_point`: after the kill the definitions, the due times and the wakes read as they
+  did before, and the change made again has its whole effect once.
+  `blizzard-context/architecture/crash-correctness/hub.md` owns the ground.
 - `sentineldrive.`, the windows of a sentinel's session, armed on the runner's `SentinelDriver` and its tick's settling
   step, is swept by `test_kill9_at_sentinel_driver_crash_point` over all ten of its members. A process of its own drives
   one event through a stub `claude` and a fake hub, and is killed at the point. After an unarmed restart no process of
