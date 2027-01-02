@@ -142,6 +142,10 @@ runner claiming it already knows the one workspace its work will happen in; the 
 - **One project, one sentinels entry.** The sentinels a runner lists follow the same rule: the same entry written twice
   is refused before it registers, and two entries the hub resolves to one project leave it registered but given no
   sentinel until one is removed.
+- **Sentinels are taken after chunks, behind the same gate.** Once it has filled its agents, a runner takes every
+  sentinel with an event waiting, unless what holds back a new chunk holds it back too: a pause, its schedule, its
+  budget or a spent subscription. One whose entry counts uses an agent, for chunks as for sentinels; any other uses
+  none. A host without a current hub client takes none, and its status says why.
 - **A binding the host does not serve never halts a runner.** A binding naming a workspace the host holds no active
   record of claims nothing, while the runner keeps running and its other bindings keep claiming; a runner naming a
   subscription the host holds no active record of runs as naming none — it declares no subscription and no

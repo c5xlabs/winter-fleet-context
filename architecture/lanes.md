@@ -38,14 +38,17 @@ these rules do not yet hold.
    only sink is the hub, yet each conversation has a driver of its own on its own thread. It renews the conversation's
    seat every 20 seconds and reads a live session's output as it is printed, and a tick can take longer than the 120
    seconds the hub holds the seat. Each of its hub calls is bounded by what is left of the lease, its windows are the
-   `sentineldrive.` crash-point family, and a driver that fails ends its own conversation alone. What it leaves for the
-   hub to be told goes back to the rule: `SentinelSettlement`, in the same package, is a step of the runner's tick. On
-   the hub, every lane is a `SweepRoster` entry, stepped by a `Sweep` when timed and by the sweep routes on request,
-   except one. `FlowDriver` (`blizzard/src/winter_fleet/hub/delivery/flow_driver.py`) is the one hub lane that is not a
-   `Sweep` or a `SweepRoster` entry: in timed mode its own coroutine, started in the hub's lifespan beside the sweeps'
-   tasks and awaited before the action loop stops, steps its `tick` through `asyncio.to_thread`. It runs turn tasks
-   under the `flow.` crash-point family: each tick's writes are store transactions with no external effect, and each
-   turn's task drives a pass whose effect writes keep the `action.` family.
+   `sentineldrive.` crash-point family, and a driver that fails ends its own conversation alone. It keeps each turn in
+   the runner's store as the turn ends, and `TurnStream` (`turns.py`, in the same package) sends the kept ones on a
+   further thread, so a hub that is slow or down holds up neither the session nor the renewals. What either leaves for
+   the hub goes back to the rule: `SentinelSettlement`, in the same package, is a step of the runner's tick and sends a
+   bounded number of kept turns each pass. `Sentinels`, the step that takes conversations, moves no facts and is not a
+   lane. On the hub, every lane is a `SweepRoster` entry, stepped by a `Sweep` when timed and by the sweep routes on
+   request, except one. `FlowDriver` (`blizzard/src/winter_fleet/hub/delivery/flow_driver.py`) is the one hub lane that
+   is not a `Sweep` or a `SweepRoster` entry: in timed mode its own coroutine, started in the hub's lifespan beside the
+   sweeps' tasks and awaited before the action loop stops, steps its `tick` through `asyncio.to_thread`. It runs turn
+   tasks under the `flow.` crash-point family: each tick's writes are store transactions with no external effect, and
+   each turn's task drives a pass whose effect writes keep the `action.` family.
 
 The failure shapes, by sink class:
 

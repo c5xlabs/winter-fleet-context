@@ -36,6 +36,12 @@ A hub profile lives in `service/hub/` alone. A `service/fleet/` subfolder named 
 `service-fleet` on the default profile's hubs, and a fleet test the cross-check raises to `fresh-hub` boots the profile
 its project maps to.
 
+The `sentinels` profile is the `auth` profile with the `sentinels` and `project-access` flags on. A spec that runs a
+sentinel belongs in `fleet/sentinels/`, whose host sets `runnerSentinels: true` beside its `runner[].sentinels` entries:
+the option gives the host a hub client it accepts and the variables a sentinel's mock session needs. What a session does
+is a script in the sentinel's instructions, which `blizzard-mock:/src/blizzard_mock/harness/README.md` describes. No
+other profile turns either flag on.
+
 ## Environment fences
 
 A profile cannot carry environment, so `tests/harness/profiles.ts` names the variables a profile's hubs start with. The
