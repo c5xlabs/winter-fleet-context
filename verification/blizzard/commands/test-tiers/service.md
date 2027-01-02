@@ -79,7 +79,7 @@ component checker exercises flow invariants independently.
 
 **Sentinels** run on the `sentinels` hub profile, as `mise run playwright -- --project=service-fleet-sentinels`, with
 `mock-claude-code` as each session and this tree's `winter hub` as its one tool.
-`tests/service/fleet/sentinels/first-path.spec.ts` takes a routine's two proposals through two conversations and checks
+`tests/service/fleet/sentinels/first-path.spec.ts` takes a routine's two proposals through one conversation and checks
 what an identity may not reach. `tests/service/fleet/sentinels/interrupted.spec.ts` covers a lost runner, an expired
 sign-in, an event past its time limit, and a session that reports a shell. `tests/service/runner/sentinels.spec.ts` runs
 a sentinel on a runner that binds no workspace, against the mock hub.

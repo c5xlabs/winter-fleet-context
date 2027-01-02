@@ -351,6 +351,16 @@ place, which makes the repeat harmless, and the runner numbers on from what its 
 go out from the tick's settling step until a day after the conversation ended, when the hub refuses them and
 `prune_conversations` drops them.
 
+What a run of the model used is charged to the store first and sent from there, in order, before the close that judges
+the sentinel's limit. The row's `invocations_taken` counts what the hub took, so a kill at
+`sentineldrive.invocation.after-accept.before-record` sends a run again. The hub keeps the first report of an invocation
+id, which is the conversation and the run's generation, so the repeat counts nothing. What is still unsent goes out from
+the settling step, as turns do.
+
+A session that goes on to a next event has the hub's close of the last one answered before its own row names the next. A
+kill at `sentineldrive.next.after-close.before-record` leaves that wake offered and never started, so the restart ends
+the conversation and the hub puts the wake back in its place.
+
 Two windows are exempt:
 
 - **Between the hub's answer to a take and the conversation's row.** Nothing of the session exists yet, and the

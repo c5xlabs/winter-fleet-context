@@ -86,6 +86,11 @@ it saves no merged text, or the notes are corrected again meanwhile, the person'
 A sentinel can send its operators a report, on its own or about one chunk or proposal it sees. Nobody else can send one,
 and nothing else a sentinel says or does counts as a report.
 
+A sentinel may have a daily spend limit. All its conversations count toward it together, over every runner and project,
+at billed cost and, where none is reported, an estimate. A run whose cost is known neither way counts nothing. The limit
+is judged as an event closes, so the event that reaches it is finished. The sentinel is then paused with the amount, its
+events go on queuing, and only a person resumes it. What it spent before that no longer counts toward the limit.
+
 The hub keeps what was said in a conversation, and takes the last of it up to a day after the conversation ends. If the
 runner was lost, the record says it may be incomplete. A conversation has an area: its identity's, widened when a later
 event finds the identity reaching further, and never narrowed. Two different projects widen it to the tenant. A person

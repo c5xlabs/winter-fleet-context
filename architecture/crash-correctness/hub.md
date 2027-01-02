@@ -383,6 +383,10 @@ a wake closed without its recorded answer (`sentinel.close.after-close.before-ne
 and a conversation ended without its lease released (`sentinel.end.after-wake.before-release`) would keep the seat from
 every runner.
 
+A close is also where a sentinel over its spend limit is paused (`SpendLimit` in `spending.py`), in the close's own
+unit, so its recorded answer and the pause agree. What a run spent is one insert of its own, keyed by the conversation
+and the invocation: no window, and a repeated report changes nothing.
+
 A close that answers `notes_conflict` writes nothing, so a repeated one is judged afresh. Notes saved during a wake stay
 on the wake until its close, and any other ending leaves the seat's notes as they were.
 
