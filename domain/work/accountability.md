@@ -92,10 +92,11 @@ event finds the identity reaching further, and never narrowed. Two different pro
 reads it by holding the permission to read transcripts across that whole area, so narrowing an identity opens none of
 its past. To anyone else it does not exist. Its notes have an area of their own, and a conversation opened with them has
 at least that area. What it saves and reports has the conversation's area, and a correction has the identity's present
-one. Notes are read with the permission to read transcripts, and reports with the permission to view the fleet. Only a
-reader who views the whole tenant, a sentinel included, is told which runner ran it. A sentinel reads back the
-conversations of the seat it runs at, within its identity's present area, whatever its role holds. A change of lifetime
-scope moves it to new seats, and the old seats' conversations stay on record for people to read.
+one. A correction made while a conversation runs at the seat widens that conversation to cover it, since the sentinel
+may be given the text. Notes are read with the permission to read transcripts, and reports with the permission to view
+the fleet. Only a reader who views the whole tenant, a sentinel included, is told which runner ran it. A sentinel reads
+back the conversations of the seat it runs at, within its identity's present area, whatever its role holds. A change of
+lifetime scope moves it to new seats, and the old seats' conversations stay on record for people to read.
 
 ## Who can steer the work
 
