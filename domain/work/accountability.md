@@ -61,6 +61,29 @@ checks as a member, and needs the corresponding hub permission for a hub action.
 grant or role. Without sign-in its person is the operator, still limited by the identity. Each act names the agent's
 chunk and node, the identity if any, and the person. Work the agent queues answers to that person.
 
+## What a sentinel may do
+
+While the `sentinels` flag is on, a sentinel also acts on behalf of a person, through the identity its definition names.
+It reaches what the person and the identity both hold, read afresh when each event is offered to it. A grant widened
+after that gives the event nothing more. It never holds a hub permission, acts only in its own tenant, and cannot change
+its own grant or definition to give itself more.
+
+Each conversation has one credential. It works while the runner holds the sentinel and an event it was given has started
+and not closed, and never longer than a minute past that event's time limit. Losing the hold ends it at once, and what
+was already done stands. The hub checks it before sign-in or a session cookie, so a sentinel is never taken for the
+operator, even on a hub without sign-in. A credential that has ended is refused outright.
+
+Each act names the sentinel, the event it was working on, the identity and the person.
+
+The hub keeps what was said in a conversation, and takes the last of it up to a day after the conversation ends. If the
+runner was lost, the record says it may be incomplete. A conversation has an area: its identity's, widened when a later
+event finds the identity reaching further, and never narrowed. Two different projects widen it to the tenant. A person
+reads it by holding the permission to read transcripts across that whole area, so narrowing an identity opens none of
+its past. To anyone else it does not exist. Only a reader who views the whole tenant, a sentinel included, is told which
+runner ran it. A sentinel reads back the conversations of the seat it runs at, within its identity's present area,
+whatever its role holds. A change of lifetime scope moves it to new seats, and the old seats' conversations stay on
+record for people to read.
+
 ## Who can steer the work
 
 With `agent-access` on, changing instructions for work that runs as a person or identity requires every permission that
