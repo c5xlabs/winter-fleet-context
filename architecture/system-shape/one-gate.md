@@ -100,7 +100,8 @@ the person, and `Principal.access_key()` takes any `Via` it does not exclude for
 named cannot be a `Principal`, which needs a user id, so it is its own member of `Actor`, as `RunnerActor` is. A new act
 by an existing caller needs none of this: it passes the caller's `Principal` to `act_by`
 (`bzh:gated-change-records-act`). An access key keeps its own kind whoever holds it. A runner needs no selector: the
-operational log already filters by runner.
+operational log already filters by runner. A sentinel is selected by its id, as `sentinel:<id>`, and `agents` takes its
+acts in with the agents'.
 
 **Detect.** A member added to `Via` in `src/winter_fleet/hub/auth/reach.py` that `Principal.access_key()` does not
 exclude; a member added there or to `Actor` that has no `ViaKind` or no `act_by` branch in
@@ -113,9 +114,3 @@ and the `agents` selector.
 
 **Don't.** Resolve a new assistant's token to a `Principal` with `via=Session()` because it acts for a person — every
 act it makes then reads as theirs.
-
-## Known debt
-
-- **Sentinels have no actor selector** (`bzh:caller-kind-on-acts`). `_actor_filter` in
-  `src/winter_fleet/hub/api/events.py` takes no `sentinel:<id>`, and `GET /api/events/actors` lists no sentinel, so an
-  act recorded under `ViaKind.SENTINEL` is found by its identity alone.

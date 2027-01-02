@@ -73,16 +73,30 @@ and not closed, and never longer than a minute past that event's time limit. Los
 was already done stands. The hub checks it before sign-in or a session cookie, so a sentinel is never taken for the
 operator, even on a hub without sign-in. A credential that has ended is refused outright.
 
-Each act names the sentinel, the event it was working on, the identity and the person.
+Each act names the sentinel, its conversation, the event it was working on, the identity and the person. One done
+through the sentinel's hub tool also names the call that did it, and so the turn that made the call once that turn
+arrives. A call named by anyone else is not recorded.
+
+A sentinel keeps notes from one event to the next, one text for each of its seats. What it saves during an event becomes
+the seat's notes only when the event finishes; an event cut short leaves those from before. A person who may edit the
+sentinel, and do all that its identity may, can correct them at any time, and a correction is never silently
+overwritten. If one was made while the sentinel worked, the same conversation is asked once to merge the two texts. If
+it saves no merged text, or the notes are corrected again meanwhile, the person's text stands.
+
+A sentinel can send its operators a report, on its own or about one chunk or proposal it sees. Nobody else can send one,
+and nothing else a sentinel says or does counts as a report.
 
 The hub keeps what was said in a conversation, and takes the last of it up to a day after the conversation ends. If the
 runner was lost, the record says it may be incomplete. A conversation has an area: its identity's, widened when a later
 event finds the identity reaching further, and never narrowed. Two different projects widen it to the tenant. A person
 reads it by holding the permission to read transcripts across that whole area, so narrowing an identity opens none of
-its past. To anyone else it does not exist. Only a reader who views the whole tenant, a sentinel included, is told which
-runner ran it. A sentinel reads back the conversations of the seat it runs at, within its identity's present area,
-whatever its role holds. A change of lifetime scope moves it to new seats, and the old seats' conversations stay on
-record for people to read.
+its past. To anyone else it does not exist. Its notes have an area of their own, and a conversation opened with them has
+at least that area. What it saves and reports has the conversation's area, and a correction has the identity's present
+one. A correction made while a conversation runs at the seat widens that conversation to cover it, since the sentinel
+may be given the text. Notes are read with the permission to read transcripts, and reports with the permission to view
+the fleet. Only a reader who views the whole tenant, a sentinel included, is told which runner ran it. A sentinel reads
+back the conversations of the seat it runs at, within its identity's present area, whatever its role holds. A change of
+lifetime scope moves it to new seats, and the old seats' conversations stay on record for people to read.
 
 ## Who can steer the work
 
