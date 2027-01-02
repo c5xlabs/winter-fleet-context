@@ -339,11 +339,19 @@ and completes the park. No brake is engaged on either side of the gap.
 ## The sentinel conversation
 
 The windows a launched sentinel session opens are armed as the `sentineldrive.` family, in
-`blizzard/src/winter_fleet/runner/sentinels/driver.py` and `recovery.py` beside it. As a runner starts,
+`blizzard/src/winter_fleet/runner/sentinels/driver.py`, and `turns.py` and `recovery.py` beside it. As a runner starts,
 `SentinelRecovery` stops the recorded process group of every conversation its store holds open, charges what the model
-used, and removes what any conversation still on record left on disk. A turn that merges corrected notes is a second
-launch of the same session, recorded as one. Its output file is named by how many transcript lines came before it
-(`conversation_files.py`), so a restart charges that turn for its own lines alone. Two windows are exempt:
+used, keeps the turns its transcript still holds, and removes what any conversation still on record left on disk. A turn
+that merges corrected notes is a second launch of the same session, recorded as one. Its output file is named by how
+many transcript lines came before it (`conversation_files.py`), so a restart charges that turn for its own lines alone.
+
+A turn is in the store before it is sent and leaves it once the hub answers, so a kill at
+`sentineldrive.turns.after-accept.before-drop` sends turns the hub has. The hub keeps the first turn it was given for a
+place, which makes the repeat harmless, and the runner numbers on from what its own row says it kept. Turns still unsent
+go out from the tick's settling step until a day after the conversation ended, when the hub refuses them and
+`prune_conversations` drops them.
+
+Two windows are exempt:
 
 - **Between the hub's answer to a take and the conversation's row.** Nothing of the session exists yet, and the
   credential was in memory alone. The hub ends a conversation nobody renews after 120 seconds and keeps its unstarted
