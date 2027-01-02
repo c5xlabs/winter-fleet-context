@@ -164,12 +164,13 @@ window but only below the lowest still-pending seq, and `prune_heartbeats` / `pr
 their table to every lease's or slug's newest row past a shorter window, as `prune_execution_observations` does to each
 lease's newest row and its newest warning row. Credential-renewal pruning removes superseded old claims and their
 outcomes, retaining the newest claims per slug; subscription and runner usage-limit prunes retain the newest marks and
-clears per slug or runner. The last-pass instant lives in memory, on a long-lived holder the loop's composition root
-builds once, and is recorded once every lane has been attempted whatever each one's outcome. A restart forgets it, so
-the first tick after one runs a full pass. Each store prune runs in its own transaction, so a `kill -9` anywhere around
-it leaves its tables as they were before the transaction or as they would be after — never a partially-applied prune.
-That is a **no-window** write: there is no second half a crash could separate it from, and so no
-`bzh:crash-point-registry` entry is owed.
+clears per slug or runner. `prune_conversations` drops, in one transaction, the buffered turns of a sentinel
+conversation a day after it ended and the conversation itself after 30 days; an open one is kept whatever its age. The
+last-pass instant lives in memory, on a long-lived holder the loop's composition root builds once, and is recorded once
+every lane has been attempted whatever each one's outcome. A restart forgets it, so the first tick after one runs a full
+pass. Each store prune runs in its own transaction, so a `kill -9` anywhere around it leaves its tables as they were
+before the transaction or as they would be after — never a partially-applied prune. That is a **no-window** write: there
+is no second half a crash could separate it from, and so no `bzh:crash-point-registry` entry is owed.
 
 None of the store prunes can delete a row a live reader still depends on. The outbound prune's pending-floor check keeps
 every row a still-open fact might need, and it also keeps an acked `completion.submitted` or `decision.submitted` row
@@ -334,6 +335,19 @@ and owes no registry point. The park stays after it, and the points `usagelimit.
 `usagelimit.judge-after-mark.before-park` cover the gap between mark and park: a crash there leaves the floor marked and
 the lease unparked, and the next pass classifies the exit again, replays the mark as a no-op under its invocation key,
 and completes the park. No brake is engaged on either side of the gap.
+
+## The sentinel conversation
+
+The windows a launched sentinel session opens are armed as the `sentineldrive.` family, in
+`blizzard/src/winter_fleet/runner/sentinels/driver.py` and `recovery.py` beside it. As a runner starts,
+`SentinelRecovery` stops the recorded process group of every conversation its store holds open, charges what the model
+used, and removes what any conversation still on record left on disk. Two windows are exempt:
+
+- **Between the hub's answer to a take and the conversation's row.** Nothing of the session exists yet, and the
+  credential was in memory alone. The hub ends a conversation nobody renews after 120 seconds and keeps its unstarted
+  wake queued, so the whole loss is that wait.
+- **Between a limited run's stop and its mark.** A restart charges the run and writes no mark for it, since the mark
+  only spares the next start the limit it would meet by itself.
 
 ## The identity-failure-mark-before-close gap
 

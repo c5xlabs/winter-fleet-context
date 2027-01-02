@@ -148,7 +148,7 @@ durable invariants:
 - no double delivery, with per-repo lands idempotent;
 - every derived status computable with exactly one match;
 - a gapless outbound-buffer sequence, per runner;
-- usage attributed exactly once per `(lease, generation, kind)`;
+- usage attributed exactly once per `(owner, generation, kind)`, the owner a lease or a sentinel conversation;
 - every source a chunk's work refs name is linked to the chunk's project, the originating ref by the instant the chunk
   was minted (`hub:chunk-sources-linked`);
 - every per-repository landing that names its repository record names one the chunk's project had linked when the
