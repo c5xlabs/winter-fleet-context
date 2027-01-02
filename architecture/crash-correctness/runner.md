@@ -346,8 +346,8 @@ used, keeps the turns its transcript still holds, and removes what any conversat
 A turn is in the store before it is sent and leaves it once the hub answers, so a kill at
 `sentineldrive.turns.after-accept.before-drop` sends turns the hub has. The hub keeps the first turn it was given for a
 place, which makes the repeat harmless, and the runner numbers on from what its own row says it kept. Turns still unsent
-go out from the tick's settling step until a day after the conversation ended, when the hub refuses them and they are
-dropped.
+go out from the tick's settling step until a day after the conversation ended, when the hub refuses them and
+`prune_conversations` drops them.
 
 Two windows are exempt:
 
