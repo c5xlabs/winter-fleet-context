@@ -53,6 +53,7 @@ guard are the code under test. Cases run on it, each reporting `PASS` or `FAIL` 
   | Two definitions of one sentinel                            | The first creates it; the second finds it unchanged. An event then queues it one wake.                                 |
   | Two takes of one sentinel's seat                           | The first holds it; the second is told it is held. Also on the seat's lease key alone.                                 |
   | Two ships of one conversation's turns                      | Each turn is kept once, as first sent, and each is told the first place still empty.                                   |
+  | Two reports of what one sentinel's run cost                | Both are taken; the run is kept once, at the cost first sent.                                                          |
   | A take of a sentinel, then a change of its lifetime scope  | The take opens its conversation; the change then lands, and the project's seat is held until that ends.                |
   | Two projects reversing their interleaved queue entries     | Both reversals persist in the original project slots, including on the ranking key alone.                              |
 
