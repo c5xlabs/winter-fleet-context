@@ -4,12 +4,12 @@ A **lane** is a periodic pass or store-and-forward pass that moves facts toward 
 the `Sweep` driver is a lane. `SweepRoster` (`blizzard/src/winter_fleet/hub/domain/sweeps/`), registered once per
 process in `hub/domain/sweeps/wiring.py`, owns that roster — read it there for the members — and `Sweep.all`
 (`blizzard/src/winter_fleet/hub/app.py`) yields its timed members. On the runner, every pass that moves facts off the
-runner is one: `OutboundDrain`, `TranscriptDrain`, `LeaseTraceSweep`, and a registered host's own `HostLaneDrain`. The
-loop's phases, the samplers, and `Retention` are not lanes. `bzh:steppable-loop` in
-[`./crash-correctness.md`](./crash-correctness.md) lists the loop's phases and governs them; `bzh:probe-gated-pass`
-below governs the cost of converging and pruning passes, including `Retention`. Each rule follows the slot skeleton
-owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`). [Known debt](#known-debt) lists the code these rules do not
-yet hold.
+runner is one: `OutboundDrain`, `TranscriptDrain`, `SentinelSettlement`, `SentinelDriver`, `LeaseTraceSweep`, and a
+registered host's own `HostLaneDrain`. The loop's phases, the samplers, and `Retention` are not lanes.
+`bzh:steppable-loop` in [`./crash-correctness.md`](./crash-correctness.md) lists the loop's phases and governs them;
+`bzh:probe-gated-pass` below governs the cost of converging and pruning passes, including `Retention`. Each rule follows
+the slot skeleton owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`). [Known debt](#known-debt) lists the code
+these rules do not yet hold.
 
 ## What a lane owes around its body (`bzh:lane-contract`)
 
@@ -22,7 +22,9 @@ yet hold.
    an external effect and its durable record is either a crash point under the lane's own family prefix
    (`bzh:crash-point-registry`) or a recorded exemption in the daemon's register.
 3. **One failure shape per sink class.** The lane takes the shape its sink class names below, and takes its retry state
-   from `blizzard/src/winter_fleet/foundation/lane_retry.py` rather than keeping its own.
+   from `blizzard/src/winter_fleet/foundation/lane_retry.py` rather than keeping its own. `SentinelDriver` is the one
+   exception: it keeps the instants its conversation's renewal, next call and give-up fall due, which the lease's
+   seconds set rather than an outage's length, and which end with that conversation.
 4. **Isolation.** A lane's failure never escapes into its host's other work. The hub runs each `Sweep` as its own task
    while `SweepRoster.pass_every_tenant` catches ordinary pass failures; the flow driver catches each tick and each
    turn's task on its own. A requested single-tenant pass can propagate an exception. A runner tick-step lane catches
@@ -31,21 +33,27 @@ yet hold.
 5. **Hosting.** On the runner, a lane whose only sink is the hub is a step of the pass that owns its rows: a runner's
    lane is a step of that runner's tick, and the host's own lane, `HostLaneDrain`, is a step of the host tick, which
    runs on its own driver beside the runners' ticks. Either way the hub client bounds each call. A lane whose sink is
-   operator-configured, such as an exporter, runs on a dedicated driver, so a stalled sink never holds a tick. On the
-   hub, every lane is a `SweepRoster` entry, stepped by a `Sweep` when timed and by the sweep routes on request, except
-   one. `FlowDriver` (`blizzard/src/winter_fleet/hub/delivery/flow_driver.py`) is the one hub lane that is not a `Sweep`
-   or a `SweepRoster` entry: in timed mode its own coroutine, started in the hub's lifespan beside the sweeps' tasks and
-   awaited before the action loop stops, steps its `tick` through `asyncio.to_thread`. It runs turn tasks under the
-   `flow.` crash-point family: each tick's writes are store transactions with no external effect, and each turn's task
-   drives a pass whose effect writes keep the `action.` family.
+   operator-configured, such as an exporter, runs on a dedicated driver, so a stalled sink never holds a tick.
+   `SentinelDriver` (`blizzard/src/winter_fleet/runner/sentinels/driver.py`) is the runner's one exception here: its
+   only sink is the hub, yet each conversation has a driver of its own on its own thread. It renews the conversation's
+   seat every 20 seconds and reads a live session's output as it is printed, and a tick can take longer than the 120
+   seconds the hub holds the seat. Each of its hub calls is bounded by what is left of the lease, its windows are the
+   `sentineldrive.` crash-point family, and a driver that fails ends its own conversation alone. What it leaves for the
+   hub to be told goes back to the rule: `SentinelSettlement`, in the same package, is a step of the runner's tick. On
+   the hub, every lane is a `SweepRoster` entry, stepped by a `Sweep` when timed and by the sweep routes on request,
+   except one. `FlowDriver` (`blizzard/src/winter_fleet/hub/delivery/flow_driver.py`) is the one hub lane that is not a
+   `Sweep` or a `SweepRoster` entry: in timed mode its own coroutine, started in the hub's lifespan beside the sweeps'
+   tasks and awaited before the action loop stops, steps its `tick` through `asyncio.to_thread`. It runs turn tasks
+   under the `flow.` crash-point family: each tick's writes are store transactions with no external effect, and each
+   turn's task drives a pass whose effect writes keep the `action.` family.
 
 The failure shapes, by sink class:
 
-| Sink class                                                  | Shape                                                                                                                                                                                                                                                              | Lanes                                                                                                                                          |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Operator-configured, with an outage the operator can act on | Whole-pass backoff and an **outage latch**: one failed event when an outage starts, one recovered event when it ends. The first pass seeds the latch from the newest persisted latch, so a restart mid-outage is silent.                                           | Hub trace export sweep, hub egress sweep, runner `LeaseTraceSweep`                                                                             |
-| Per-item outcomes against a forge                           | Per-item backoff, persisted as attempt history and computed with the shared formula, plus per-item events. No latch: one item failing does not mean the sink is down. A forge rate-budget deferral holds the item to its `resume_at` without spending its backoff. | Close drain                                                                                                                                    |
-| The hub as sink, or a local-store converging pass           | Retry on the next pass, with no backoff and no latch. Hub calls are individually bounded, and an announcement would ride the channel that is failing.                                                                                                              | `OutboundDrain`, `TranscriptDrain`, `HostLaneDrain`, annotation and event-derivation reconcilers, tenant teardown, cadence sweep, `FlowDriver` |
+| Sink class                                                  | Shape                                                                                                                                                                                                                                                              | Lanes                                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operator-configured, with an outage the operator can act on | Whole-pass backoff and an **outage latch**: one failed event when an outage starts, one recovered event when it ends. The first pass seeds the latch from the newest persisted latch, so a restart mid-outage is silent.                                           | Hub trace export sweep, hub egress sweep, runner `LeaseTraceSweep`                                                                                                                                      |
+| Per-item outcomes against a forge                           | Per-item backoff, persisted as attempt history and computed with the shared formula, plus per-item events. No latch: one item failing does not mean the sink is down. A forge rate-budget deferral holds the item to its `resume_at` without spending its backoff. | Close drain                                                                                                                                                                                             |
+| The hub as sink, or a local-store converging pass           | Retry on the next pass, with no backoff and no latch. Hub calls are individually bounded, and an announcement would ride the channel that is failing.                                                                                                              | `OutboundDrain`, `TranscriptDrain`, `SentinelSettlement`, `SentinelDriver` within its lease, `HostLaneDrain`, annotation and event-derivation reconcilers, tenant teardown, cadence sweep, `FlowDriver` |
 
 **Why.** A lane runs unattended for as long as its sink is down, so every clause bounds a cost that otherwise grows
 without limit: an unbounded pass starves its host, an unreplayable item corrupts on the crash the sweep arms, an
